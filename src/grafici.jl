@@ -7,7 +7,7 @@ ENV["GKSwstype"] = "100"    # GR senza finestra: i grafici sono solo salvati
 using Plots, Plots.Measures, Printf, CSV, DataFrames
 
 #= GRAFICI DI CONTROLLO DELLE TABELLE
-    Legge SOLO i file già salvati in output/<cartella> (da main_sezioni.jl e main_diversione.jl):
+    Legge SOLO i file già salvati in output/<cartella> (da main_sezioni_BM.jl e main_diversione.jl):
         localslope_xcoord.csv, topologia_sezioni.csv, tabella_sezioni.csv, scala_diversione.csv
     e salva i grafici in output/<cartella>/grafici:
         profilo_<asta>.png          talweg, argini e livello massimo in tabella lungo l'asta
@@ -254,7 +254,7 @@ function main()
     println()
 end
 
-# eseguito solo se lanciato direttamente: W_check.jl include questo file per riusarne le funzioni
+# eseguito solo se lanciato direttamente: W_check_BM.jl include questo file per riusarne le funzioni
 if abspath(PROGRAM_FILE) == @__FILE__
     main()
 end

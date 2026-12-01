@@ -10,52 +10,74 @@ serie di **nodestring** (le sezioni). Ogni scalino dà, per ogni sezione, un pun
 "livello → area, larghezza, …". Mettendo in fila gli scalini si ottiene, per ogni sezione, una
 tabella in funzione del livello idrometrico (WSE) che il modello 1D può interpolare.
 
+Gli script sono di due famiglie, riconoscibili dal suffisso:
+
+- **`_BM` (BASEMENT)**: le tabelle vengono dalle grandezze integrali che BASEMENT registra sulle
+  nodestring a ogni scalino. È l'approccio descritto nella maggior parte di questo README.
+- **`_EN` (ENGELUND)**: le tabelle si calcolano con un metodo di Engelund modificato, partendo
+  dalla geometria delle nodestring presa direttamente dalla mesh di calcolo. È in sviluppo: per ora
+  esiste la ricostruzione della geometria delle sezioni (fase 1), descritta in
+  [Geometria delle nodestring dalla mesh](#geometria-delle-nodestring-dalla-mesh-nodestring_mapperjl).
+  La cartella [ENGELUND/](ENGELUND/) contiene lo script di Engelund originale (sezioni da punti
+  `Station`/`Elevation`), usato come riferimento.
+
 ## Gli script
 
 Gli script sono in [src/](src/) e sono indipendenti: ognuno si lancia da terminale con
 `julia --project=. src/<script>.jl [<cartella>]` e scrive solo nella cartella `output/<cartella>`.
+Fanno eccezione gli script della geometria delle nodestring, che non dipendono dal caso: leggono
+la mesh da `input/mesh/` e scrivono in `output/nodestrings/`.
 
 | Script | Legge | Scrive | Scopo |
 |---|---|---|---|
-| [main_sezioni.jl](src/main_sezioni.jl) | `input/<caso>` | `tabella_sezioni.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv` | calcola le tabelle delle sezioni per il modello 1D |
+| [main_sezioni_BM.jl](src/main_sezioni_BM.jl) | `input/<caso>` | `tabella_sezioni.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv` | calcola le tabelle delle sezioni per il modello 1D |
 | [main_diversione.jl](src/main_diversione.jl) | `input/<caso>` | `scala_diversione.csv` | scala di deflusso portata-portata della diversione Brenta nuovo / Brenta vecchio |
 | [grafici.jl](src/grafici.jl) | `output/<caso>` | `grafici/` | grafici di controllo delle tabelle già calcolate |
-| [W_check.jl](src/W_check.jl) | `output/<caso>` | `W_check/` | cerca i picchi della larghezza W che creano problemi nel modello 1D |
-| [W_check_sezioni.jl](src/W_check_sezioni.jl) | `output/<caso>` | `W_check_sezioni/` | stesso controllo, solo sulle sezioni indicate come argomenti |
+| [W_check_BM.jl](src/W_check_BM.jl) | `output/<caso>` | `W_check/` | cerca i picchi della larghezza W che creano problemi nel modello 1D |
+| [W_check_sezioni_BM.jl](src/W_check_sezioni_BM.jl) | `output/<caso>` | `W_check_sezioni/` | stesso controllo, solo sulle sezioni indicate come argomenti |
+| [nodestring_mapper.jl](src/nodestring_mapper.jl) | `input/mesh/*computational-mesh.2dm` | `output/nodestrings/nodestring_piatte.jld2`, `nodestring_inclinate.jld2` | geometria delle sezioni dalla mesh, per gli script `_EN` |
+| [test_mapper.jl](src/test_mapper.jl) | `output/nodestrings/*.jld2` | `output/nodestrings/test_mapper.svg` | controllo visivo di 10 sezioni a caso della geometria |
 
 I primi due lavorano sui risultati 2D, gli altri due **solo sugli output già salvati**, quindi si
 possono rilanciare in ogni momento senza rifare il calcolo. Comandi pronti da copiare, dalla
 cartella del progetto, nell'ordine in cui vanno lanciati per il caso `Brenta_caldonazzo_borgo`:
 
 ```bash
-julia --project=. src/main_sezioni.jl Brenta_caldonazzo_borgo
+julia --project=. src/main_sezioni_BM.jl Brenta_caldonazzo_borgo
 julia --project=. src/main_diversione.jl Brenta_caldonazzo_borgo
 julia --project=. src/grafici.jl Brenta_caldonazzo_borgo
-julia --project=. src/W_check.jl Brenta_caldonazzo_borgo
+julia --project=. src/W_check_BM.jl Brenta_caldonazzo_borgo
 ```
 
 Tutti e quattro insieme:
 
 ```bash
-for s in main_sezioni main_diversione grafici W_check; do julia --project=. src/$s.jl Brenta_caldonazzo_borgo || break; done
+for s in main_sezioni_BM main_diversione grafici W_check_BM; do julia --project=. src/$s.jl Brenta_caldonazzo_borgo || break; done
 ```
 
 Per ricontrollare solo alcune sezioni, per esempio dopo averle corrette a mano:
 
 ```bash
-julia --project=. src/W_check_sezioni.jl Brenta_caldonazzo_borgo B13100 B32300
+julia --project=. src/W_check_sezioni_BM.jl Brenta_caldonazzo_borgo B13100 B32300
 ```
 
-`main_diversione.jl`, `grafici.jl` e `W_check.jl` hanno `Brenta_caldonazzo_borgo` come cartella predefinita e si possono lanciare
-anche senza argomento; `main_sezioni.jl` no (il suo caso predefinito è `S_0050_6000_q2`). Il
+`main_diversione.jl`, `grafici.jl` e `W_check_BM.jl` hanno `Brenta_caldonazzo_borgo` come cartella predefinita e si possono lanciare
+anche senza argomento; `main_sezioni_BM.jl` no (il suo caso predefinito è `S_0050_6000_q2`). Il
 calcolo delle tabelle richiede alcuni minuti, gli altri script pochi secondi più la compilazione
 di Julia.
+
+Geometria delle nodestring per gli script `_EN` (da rifare solo se cambia la mesh):
+
+```bash
+julia --project=. src/nodestring_mapper.jl
+julia --project=. src/test_mapper.jl
+```
 
 ---
 
 ## Indice
 
-1. [Calcolo delle tabelle (`main_sezioni.jl`)](#calcolo-delle-tabelle-main_sezionijl)
+1. [Calcolo delle tabelle (`main_sezioni_BM.jl`)](#calcolo-delle-tabelle-main_sezioni_bmjl)
 2. [Grandezze tabellate](#grandezze-tabellate)
 3. [Input](#input)
 4. [Output](#output)
@@ -64,16 +86,18 @@ di Julia.
 7. [Controlli e avvisi](#controlli-e-avvisi)
 8. [Diversione Brenta nuovo / Brenta vecchio (`main_diversione.jl`)](#diversione-brenta-nuovo--brenta-vecchio-main_diversionejl)
 9. [Grafici di controllo (`grafici.jl`)](#grafici-di-controllo-graficijl)
-10. [Controllo della larghezza W (`W_check.jl`)](#controllo-della-larghezza-w-w_checkjl)
-11. [Controllo di W su sezioni scelte (`W_check_sezioni.jl`)](#controllo-di-w-su-sezioni-scelte-w_check_sezionijl)
-12. [Struttura della cartella](#struttura-della-cartella)
-13. [Note e limitazioni](#note-e-limitazioni)
+10. [Controllo della larghezza W (`W_check_BM.jl`)](#controllo-della-larghezza-w-w_check_bmjl)
+11. [Controllo di W su sezioni scelte (`W_check_sezioni_BM.jl`)](#controllo-di-w-su-sezioni-scelte-w_check_sezioni_bmjl)
+12. [Geometria delle nodestring dalla mesh (`nodestring_mapper.jl`)](#geometria-delle-nodestring-dalla-mesh-nodestring_mapperjl)
+13. [Controllo della geometria (`test_mapper.jl`)](#controllo-della-geometria-test_mapperjl)
+14. [Struttura della cartella](#struttura-della-cartella)
+15. [Note e limitazioni](#note-e-limitazioni)
 
 ---
 
-## Calcolo delle tabelle (`main_sezioni.jl`)
+## Calcolo delle tabelle (`main_sezioni_BM.jl`)
 
-Il calcolo delle tabelle è in [src/main_sezioni.jl](src/main_sezioni.jl). In ordine:
+Il calcolo delle tabelle è in [src/main_sezioni_BM.jl](src/main_sezioni_BM.jl). In ordine:
 
 1. **Controllo dei file di input.** Verifica che esistano `centerpoints.csv`, `bankpoints.csv`
    e un file per ogni sezione elencata in `centerpoints.csv` (più mesh e risultati 2D se β è
@@ -285,6 +309,10 @@ Requisiti:
 
 ### Mesh `.2dm` e risultati `.h5` (solo con `β_dal_2D = true`)
 
+Per `main_sezioni_BM.jl` mesh e risultati vanno nella cartella del caso, insieme. La mesh usata
+dagli script `_EN` sta invece in `input/mesh/` (vedi
+[Geometria delle nodestring dalla mesh](#geometria-delle-nodestring-dalla-mesh-nodestring_mapperjl)).
+
 - **Mesh** in formato SMS 2dm: nodi `ND`, triangoli `E3T` numerati in ordine e nodestring
   `NS n1 n2 … -nk nome`. Ogni sezione di `centerpoints.csv` deve essere una nodestring con lo
   stesso nome.
@@ -303,7 +331,10 @@ Requisiti:
 | Cartella | Sezioni | Scalini | Note |
 |---|---|---|---|
 | `Brenta_caldonazzo_borgo` | 738 in `centerpoints.csv` su due aste, B (B00000–B33800) e V (V00000–V03000), ogni 50 m; **414 con risultati** (B00000–B17650, V00050–V03000), prefisso `scalini_` | 21 + riga iniziale | caso attuale; contiene la diversione Brenta nuovo / Brenta vecchio; niente mesh/`.h5` |
-| `S_0050_6000_q2` | 120, ogni 50 m (S0050–S6000), prefisso `ns_50_scalini_` | 52 + riga iniziale, scalini di ~2 m³/s | caso predefinito di `main_sezioni.jl`; c'è la mesh ma non il `.h5` (serve solo con β dal 2D) |
+| `S_0050_6000_q2` | 120, ogni 50 m (S0050–S6000), prefisso `ns_50_scalini_` | 52 + riga iniziale, scalini di ~2 m³/s | caso predefinito di `main_sezioni_BM.jl`; c'è la mesh ma non il `.h5` (serve solo con β dal 2D) |
+| `Brenta_completo_20` | 738 su due aste, B (677, B00000–B33800) e V (61, V00000–V03000), ogni 50 m, prefisso `scalini_` | 21 + riga iniziale | niente mesh/`.h5` |
+| `Brenta_completo_40` | stesse 738 sezioni, prefisso `scalini_40_` | 41 + riga iniziale | niente mesh/`.h5`; i risultati sono in `BM_results/inputs/scalini_40_results.h5` |
+| `mesh` | – | – | non è un caso: contiene la mesh di calcolo `10_computational-mesh.2dm` del Brenta completo (738 nodestring di sezione), letta da `nodestring_mapper.jl` |
 | `Brenta_minimum` | 735 su tre aste: N (321), V (60), B (354), ogni ~50 m (prefisso `minimum_scalini_`) | 21 + riga iniziale | niente mesh/`.h5` |
 
 I file delle sezioni di `Brenta_caldonazzo_borgo` sono estratti da
@@ -338,14 +369,14 @@ suffisso `_beta`). Contenuto completo, con i file di tutti gli script:
 
 ```
 output/<caso>/
-├── tabella_sezioni.csv        # main_sezioni.jl: tabella unica per il modello 1D
-├── localslope_xcoord.csv      # main_sezioni.jl: geometria longitudinale
-├── topologia_sezioni.csv      # main_sezioni.jl: numero progressivo → nome e asta della sezione
+├── tabella_sezioni.csv        # main_sezioni_BM.jl: tabella unica per il modello 1D
+├── localslope_xcoord.csv      # main_sezioni_BM.jl: geometria longitudinale
+├── topologia_sezioni.csv      # main_sezioni_BM.jl: numero progressivo → nome e asta della sezione
 ├── scala_diversione.csv       # main_diversione.jl
 ├── grafici/                   # grafici.jl
-├── W_check/                   # W_check.jl
-├── W_check_sezioni/           # W_check_sezioni.jl
-└── <nome sezione>/            # main_sezioni.jl, solo con CartelleSezioni = true
+├── W_check/                   # W_check_BM.jl
+├── W_check_sezioni/           # W_check_sezioni_BM.jl
+└── <nome sezione>/            # main_sezioni_BM.jl, solo con CartelleSezioni = true
     ├── tabella.csv            # tabella completa della sezione
     ├── area_bagnata.svg
     ├── larghezza_bagnata.svg
@@ -357,7 +388,7 @@ output/<caso>/
     └── beta.svg               # solo con β_dal_2D = true
 ```
 
-Con più aste e `AsteUnite = false` i file di `main_sezioni.jl` stanno invece in
+Con più aste e `AsteUnite = false` i file di `main_sezioni_BM.jl` stanno invece in
 `output/<caso>/<asta>/` (vedi [Più aste](#più-aste)). Gli altri script leggono solo la struttura
 con le aste unite.
 
@@ -426,15 +457,19 @@ S0050          53  0.00xxx  0.00xxx    xx.xx    xx.xx    1.000    1.000
 
 | Cartella | Origine |
 |---|---|
-| `Brenta_caldonazzo_borgo` | caso `Brenta_caldonazzo_borgo`, β = 1, aste unite, senza cartelle per sezione; contiene anche gli output di `main_diversione.jl`, `grafici.jl` e `W_check.jl` |
+| `Brenta_caldonazzo_borgo` | caso `Brenta_caldonazzo_borgo`, β = 1, aste unite, senza cartelle per sezione; contiene anche gli output di `main_diversione.jl`, `grafici.jl` e `W_check_BM.jl` |
 | `S_50m_q2` | caso `S_0050_6000_q2`, β = 1, con una cartella per sezione |
+| `Brenta_completo_20` | caso `Brenta_completo_20`, con gli output di `main_diversione.jl`, `grafici.jl`, `W_check_BM.jl` e `W_check_sezioni_BM.jl` |
+| `Brenta_completo_40_BM` | caso `Brenta_completo_40` con gli script `_BM` |
+| `Brenta_completo_40_EN` | caso `Brenta_completo_40` con gli script `_EN` (per ora vuota) |
+| `nodestrings` | geometria delle nodestring dalla mesh, comune a tutti i casi: `nodestring_piatte.jld2`, `nodestring_inclinate.jld2`, `test_mapper.svg` |
 
 ---
 
 ## Come lanciarlo
 
 Serve **Julia ≥ 1.12** (il `Manifest.toml` è generato con Julia 1.12.6). Le dipendenze sono in
-[Project.toml](Project.toml): CSV, DataFrames, HDF5, Plots, Printf, Infiltrator.
+[Project.toml](Project.toml): CSV, DataFrames, HDF5, JLD2, Plots, Printf, Infiltrator.
 
 La prima volta, dalla cartella del progetto:
 
@@ -445,13 +480,13 @@ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 Comando pronto da copiare per il caso attuale:
 
 ```bash
-julia --project=. src/main_sezioni.jl Brenta_caldonazzo_borgo
+julia --project=. src/main_sezioni_BM.jl Brenta_caldonazzo_borgo
 ```
 
 In generale il caso si sceglie dalla riga di comando, senza modificare lo script:
 
 ```bash
-julia --project=. src/main_sezioni.jl <cartella di input> [<cartella di output>]
+julia --project=. src/main_sezioni_BM.jl <cartella di input> [<cartella di output>]
 ```
 
 | Argomento | Significato |
@@ -462,11 +497,11 @@ julia --project=. src/main_sezioni.jl <cartella di input> [<cartella di output>]
 Esempi:
 
 ```bash
-julia --project=. src/main_sezioni.jl Brenta_caldonazzo_borgo     # → output/Brenta_caldonazzo_borgo
-julia --project=. src/main_sezioni.jl Brenta_minimum              # → output/Brenta_minimum
-julia --project=. src/main_sezioni.jl S_0050_6000_q2 S_50m_q2     # → output/S_50m_q2
-julia --project=. src/main_sezioni.jl                             # caso predefinito: S_0050_6000_q2 → output/S_50m_q2
-julia --project=. src/main_sezioni.jl --help                      # uso e cartelle disponibili in input/
+julia --project=. src/main_sezioni_BM.jl Brenta_caldonazzo_borgo     # → output/Brenta_caldonazzo_borgo
+julia --project=. src/main_sezioni_BM.jl Brenta_minimum              # → output/Brenta_minimum
+julia --project=. src/main_sezioni_BM.jl S_0050_6000_q2 S_50m_q2     # → output/S_50m_q2
+julia --project=. src/main_sezioni_BM.jl                             # caso predefinito: S_0050_6000_q2 → output/S_50m_q2
+julia --project=. src/main_sezioni_BM.jl --help                      # uso e cartelle disponibili in input/
 ```
 
 All'avvio lo script stampa la cartella di input, il prefisso dei file delle sezioni che ha
@@ -483,7 +518,7 @@ In alternativa, dal REPL (utile per avere i grafici a schermo). Il caso si scegl
 ```julia
 julia> ]activate .
 julia> append!(empty!(ARGS), ["Brenta_caldonazzo_borgo"])   # facoltativo: senza, caso predefinito
-julia> include("src/main_sezioni.jl")                      # esegue già main(; dosave=true)
+julia> include("src/main_sezioni_BM.jl")                      # esegue già main(; dosave=true)
 julia> tabelle, tabella_unica, geometria = main(; doplot=true)   # rilancia mostrando i grafici
 ```
 
@@ -500,7 +535,7 @@ e restituisce `(tabelle, tabella_unica, geometria)`: un `Dict` nome → `DataFra
 la tabella unica e la tabella della geometria. Con più aste restituisce invece un `Dict`
 asta → `(tabelle, tabella_unica, geometria)`.
 
-> L'ultima riga di `main_sezioni.jl` è `main(; dosave=true)`: con `include` o lanciandolo da terminale,
+> L'ultima riga di `main_sezioni_BM.jl` è `main(; dosave=true)`: con `include` o lanciandolo da terminale,
 > l'elaborazione parte subito e **salva**.
 
 Con `β_dal_2D = true` viene letto anche il file HDF5 (~130 MB per `q2`): il calcolo è più lento
@@ -510,7 +545,7 @@ e richiede più memoria.
 
 ## Parametri di configurazione
 
-Sono le costanti in testa a [src/main_sezioni.jl](src/main_sezioni.jl). Il caso da elaborare **non** si cambia
+Sono le costanti in testa a [src/main_sezioni_BM.jl](src/main_sezioni_BM.jl). Il caso da elaborare **non** si cambia
 qui ma dalla riga di comando (vedi [Come lanciarlo](#come-lanciarlo)).
 
 | Costante | Significato |
@@ -694,29 +729,29 @@ anomale.
 | `SezioniDiversione` | `["B13200", "B13250", "V00050"]` | sezioni della diversione, sempre disegnate e segnate sul profilo; vettore vuoto se non c'è diversione |
 | `NSezioniAnomale` | 12 | quante sezioni più anomale disegnare |
 
-Le funzioni di `grafici.jl` (lettura degli output, `plot_sezione`, …) sono riusate da `W_check.jl`,
+Le funzioni di `grafici.jl` (lettura degli output, `plot_sezione`, …) sono riusate da `W_check_BM.jl`,
 che include il file: per questo `main()` parte solo quando `grafici.jl` è lanciato direttamente.
 
 ---
 
-## Controllo della larghezza W (`W_check.jl`)
+## Controllo della larghezza W (`W_check_BM.jl`)
 
 Nel modello 1D la larghezza W e la sua derivata W_s sono interpolate in funzione del livello. Se in
 una sezione W sale e poi torna indietro in pochi centimetri di livello, W_s diventa enorme e cambia
 segno, e il modello 1D ne risente. Per esempio in `B13100` W passa da 10,82 a 12,82 m e torna a
-10,82 m in 5 cm di livello, con W_s = −368. [src/W_check.jl](src/W_check.jl) cerca questi casi in
+10,82 m in 5 cm di livello, con W_s = −368. [src/W_check_BM.jl](src/W_check_BM.jl) cerca questi casi in
 tutte le sezioni.
 
 Comando pronto da copiare:
 
 ```bash
-julia --project=. src/W_check.jl Brenta_caldonazzo_borgo
+julia --project=. src/W_check_BM.jl Brenta_caldonazzo_borgo
 ```
 
 Forma generale:
 
 ```bash
-julia --project=. src/W_check.jl [<cartella di output>]   # predefinita: Brenta_caldonazzo_borgo
+julia --project=. src/W_check_BM.jl [<cartella di output>]   # predefinita: Brenta_caldonazzo_borgo
 ```
 
 Come `grafici.jl`, legge solo gli output già salvati in `output/<cartella>` (lo include e ne usa le
@@ -781,23 +816,23 @@ La cartella predefinita è quella di `grafici.jl` (`OutputDefault`). Il controll
 
 ---
 
-## Controllo di W su sezioni scelte (`W_check_sezioni.jl`)
+## Controllo di W su sezioni scelte (`W_check_sezioni_BM.jl`)
 
-[src/W_check_sezioni.jl](src/W_check_sezioni.jl) fa lo stesso controllo di `W_check.jl` (stessi
+[src/W_check_sezioni_BM.jl](src/W_check_sezioni_BM.jl) fa lo stesso controllo di `W_check_BM.jl` (stessi
 criteri e tolleranze, vedi sopra), ma **solo sulle sezioni passate come argomenti** invece di
 cercarle da solo. Serve soprattutto a ricontrollare le sezioni corrette a mano nei file di input,
-dopo aver rilanciato `main_sezioni.jl`.
+dopo aver rilanciato `main_sezioni_BM.jl`.
 
 Comando pronto da copiare:
 
 ```bash
-julia --project=. src/W_check_sezioni.jl Brenta_caldonazzo_borgo B13100 B32300
+julia --project=. src/W_check_sezioni_BM.jl Brenta_caldonazzo_borgo B13100 B32300
 ```
 
 Forma generale:
 
 ```bash
-julia --project=. src/W_check_sezioni.jl <cartella di output> <sezione> [<sezione> ...]
+julia --project=. src/W_check_sezioni_BM.jl <cartella di output> <sezione> [<sezione> ...]
 ```
 
 | Argomento | Significato |
@@ -808,7 +843,7 @@ julia --project=. src/W_check_sezioni.jl <cartella di output> <sezione> [<sezion
 Senza almeno una cartella e una sezione stampa l'uso e si ferma; se una sezione non esiste nella
 cartella si ferma indicando quali nomi non ha trovato.
 
-Differenze rispetto a `W_check.jl`:
+Differenze rispetto a `W_check_BM.jl`:
 - report e grafico sono scritti per **tutte** le sezioni richieste, anche quelle senza anomalie
   (titolo "nessuna anomalia"), così si vede l'esito di ognuna;
 - per ogni sezione il report contiene anche la **tabella di W riga per riga** (riga, WSE, W, W_s),
@@ -832,18 +867,213 @@ Esempio di report per una sezione con un picco:
 > | **5** | **404.724** | **12.821** | **-368.43** |
 > | 6 | 404.730 | 10.821 | 0.00 |
 
-Lo script include `W_check.jl` (che a sua volta include `grafici.jl`) e ne chiama la funzione
-`check(; sezioni, cartella)`; per questo `W_check.jl` e `grafici.jl` eseguono il proprio controllo
+Lo script include `W_check_BM.jl` (che a sua volta include `grafici.jl`) e ne chiama la funzione
+`check(; sezioni, cartella)`; per questo `W_check_BM.jl` e `grafici.jl` eseguono il proprio controllo
 solo quando sono lanciati direttamente.
 
 Flusso tipico per correggere una sezione:
 
 ```bash
-julia --project=. src/W_check.jl Brenta_completo                          # trova le sezioni con picchi
+julia --project=. src/W_check_BM.jl Brenta_completo                          # trova le sezioni con picchi
 # ... correzione a mano dei file in input/Brenta_completo ...
-julia --project=. src/main_sezioni.jl Brenta_completo                     # ricalcola le tabelle
-julia --project=. src/W_check_sezioni.jl Brenta_completo B13100 B32300    # verifica le sezioni corrette
+julia --project=. src/main_sezioni_BM.jl Brenta_completo                     # ricalcola le tabelle
+julia --project=. src/W_check_sezioni_BM.jl Brenta_completo B13100 B32300    # verifica le sezioni corrette
 ```
+
+---
+
+## Geometria delle nodestring dalla mesh (`nodestring_mapper.jl`)
+
+Primo passo degli script `_EN`. Invece di usare le grandezze integrali calcolate da BASEMENT, la
+geometria delle sezioni si ricostruisce dalla **mesh di calcolo**: ogni nodestring di sezione è
+una spezzata di lati della mesh, e i triangoli lungo quei lati hanno una quota costante (il fondo
+di BASEMENT è costante su ogni elemento). Lo script legge la mesh una volta sola e salva tutto in
+due file JLD2, che gli script successivi leggono senza dover ripetere il calcolo.
+
+La mesh, e quindi le sezioni, sono le stesse per tutti i casi del Brenta completo (scalini 20, 40,
+…): per questo la mesh sta in `input/mesh/` e i risultati in `output/nodestrings/`, fuori dalle
+cartelle dei singoli casi. Lo script va rilanciato solo se cambia la mesh.
+
+```bash
+julia --project=. src/nodestring_mapper.jl                              # l'unica mesh di input/mesh/
+julia --project=. src/nodestring_mapper.jl 10_computational-mesh.2dm    # se in input/mesh/ ce n'è più d'una
+```
+
+I percorsi sono relativi alla cartella del progetto, quindi lo script si può lanciare da
+qualunque cartella. Con il Brenta completo (1 038 761 triangoli) impiega pochi secondi più la
+compilazione di Julia. Se in `input/mesh/` ci sono più mesh i file di uscita sono comunque gli
+stessi e vengono sovrascritti: la mesh da cui vengono è scritta nel loro `meta`.
+
+### Input: `input/mesh/*computational-mesh.2dm`
+
+Mesh di calcolo BASEMENT in formato SMS 2dm:
+
+- `ND id x y z`: nodi numerati in ordine. Le quote dei nodi sono nulle e non vengono usate.
+- `E3T id n1 n2 n3 materiale quota`: triangoli numerati in ordine (`NUM_MATERIALS_PER_ELEM 2`: il
+  primo valore è l'indice del materiale, il secondo la **quota del fondo dell'elemento**).
+  Elementi quadrangolari (`E4Q`) non sono ammessi.
+- `NS n1 n2 … -nk nome`: nodestring, anche su più righe; l'ultimo nodo ha il segno meno ed è
+  seguito dal nome.
+
+Sono **sezioni** solo le nodestring il cui nome è una lettera maiuscola seguita da 5 cifre
+(`B00000`, `V03000`, …); le altre (condizioni al contorno, idrometri, controlli di portata) sono
+ignorate. La lettera è l'asta, il numero la progressiva, che si assume crescente verso valle.
+
+### Come funziona
+
+1. **Lettura della mesh**: nodi, triangoli con materiale e quota, nodestring.
+2. **Selezione delle sezioni** e ordinamento per asta e numero.
+3. **Lati e triangoli**: ogni coppia di nodi consecutivi di una nodestring (un **tratto**) deve
+   essere un lato della mesh; con un solo passaggio sui triangoli si trovano i due triangoli che
+   condividono ogni tratto e tutti i triangoli che toccano ogni nodo.
+4. **Monte e valle**: per ogni tratto il triangolo che sta a destra del verso di percorrenza è
+   quello **di monte** (`lato = +1`), l'altro quello **di valle** (`lato = -1`).
+5. **Progressiva** `s` dei nodi lungo la nodestring, da 0 al primo nodo.
+6. **Controllo del verso**: la direzione verso valle, presa dal punto medio della sezione
+   precedente a quello della successiva della stessa asta, deve stare a sinistra del verso di
+   percorrenza. Le sezioni discordi sono segnalate (`verso_ok = false`).
+7. **Scrittura** di `nodestring_piatte.jld2`.
+8. **Sezioni inclinate** (fase 1 di Engelund) e scrittura di `nodestring_inclinate.jld2`.
+
+Lo script si ferma con un errore se due nodi consecutivi non sono un lato della mesh, se un lato
+ha più di due triangoli o se i due triangoli di un tratto stanno dalla stessa parte. Segnala
+(senza fermarsi) i tratti di bordo con un solo triangolo, le sezioni con verso discorde e quelle
+con più tratti alla quota minima. A terminale riassume, per ogni asta, numero di sezioni,
+lunghezza media e numero medio di tratti.
+
+### Convenzioni
+
+- **Verso.** La nodestring si percorre nell'ordine del file. Nel modello BASEMENT tutte le
+  nodestring di sezione hanno `upstream_direction = "right"`: percorrendole, monte sta a destra.
+  Quindi il **primo nodo è in sponda sinistra** (guardando verso valle) e `s` cresce verso la
+  sponda destra.
+- **Triangoli di monte.** Sono quelli che BASEMENT usa per le grandezze integrali della
+  nodestring, e sono quelli usati negli script `_EN`. I triangoli di valle sono salvati comunque.
+- **Normale** `(nx, ny)`: unitaria, perpendicolare al tratto, rivolta verso valle.
+- **Quota** `z`: quella dell'elemento, costante su tutto il triangolo.
+
+### `nodestring_piatte.jld2`
+
+La geometria come la vede BASEMENT: ogni sezione è una serie di **gradini piatti**, uno per
+tratto, alla quota del triangolo di monte. Contiene solo tipi base (niente strutture da
+definire) e si legge con:
+
+```julia
+using JLD2
+d = load("output/nodestrings/nodestring_piatte.jld2")
+S, T = d["sezioni"], d["tratti"]
+S.nome[1], S.s[1]                                     # nome e progressive dei nodi della prima sezione
+monte = filter(i -> T.lato[i] == 1, S.righe[1])        # righe dei triangoli di monte della prima sezione
+T.s1[monte], T.s2[monte], T.z[monte]                   # gradini: da s1 a s2 alla quota z
+```
+
+| Chiave | Tipo | Contenuto |
+|---|---|---|
+| `meta` | `Dict{String,Any}` | file della mesh (`mesh`, `mesh_bytes`, `mesh_mtime`), data (`creato`), numeri di nodi, elementi, sezioni e tratti, descrizione delle `convenzioni`, `avvisi` |
+| `sezioni` | NamedTuple di colonne | una riga per sezione, ordinate per asta e numero |
+| `tratti` | NamedTuple di colonne | una riga per ogni coppia (tratto, triangolo adiacente), ordinate per sezione, tratto e lato (prima monte poi valle) |
+| `elementi` | `Dict{Int,Int}` | per ogni triangolo citato, l'indice della sua prima riga in `tratti` |
+
+Colonne di `sezioni`:
+
+| Colonna | Tipo | Significato |
+|---|---|---|
+| `nome`, `asta`, `numero` | `String`, `String`, `Int` | es. `B01250`, `B`, `1250` |
+| `nodi` | `Vector{Int}` | nodi della nodestring, dalla sponda sinistra |
+| `x`, `y` | `Vector{Float64}` | coordinate dei nodi [m] |
+| `s` | `Vector{Float64}` | progressiva dei nodi lungo la nodestring [m], `s[1] = 0` |
+| `lunghezza` | `Float64` | lunghezza della nodestring [m] |
+| `righe` | `UnitRange{Int}` | righe di `tratti` della sezione |
+| `n_tratti` | `Int` | numero di tratti (nodi − 1) |
+| `verso_ok` | `Bool` | esito del controllo del verso |
+| `elementi_nodi` | `Vector{Vector{Int}}` | per ogni nodo, tutti i triangoli che lo contengono |
+
+Colonne di `tratti`:
+
+| Colonna | Significato |
+|---|---|
+| `sezione`, `nome` | indice della sezione in `sezioni` e suo nome |
+| `tratto` | k: il tratto va dal nodo k al nodo k+1 della nodestring |
+| `lato` | +1 triangolo di monte (a destra), −1 di valle (a sinistra) |
+| `elemento`, `materiale` | numero del triangolo nella mesh e suo materiale |
+| `nodo1`, `nodo2` | nodi del tratto, nell'ordine della nodestring |
+| `s1`, `s2` | progressive dei due nodi [m] |
+| `x1`, `y1`, `x2`, `y2` | coordinate dei due nodi [m] |
+| `L` | lunghezza del tratto [m] |
+| `nx`, `ny` | normale unitaria al tratto, verso valle |
+| `z` | quota del triangolo [m] |
+| `area`, `xc`, `yc` | area [m²] e baricentro del triangolo |
+| `nodo3`, `x3`, `y3` | vertice del triangolo opposto al tratto |
+| `d3` | distanza del vertice opposto dal tratto [m] |
+
+Con `x1, y1, x2, y2, x3, y3` si ridisegnano i triangoli, con `s1, s2, z` il profilo a gradini.
+
+Verifica fatta sul caso `Brenta_completo_40`, confrontando i triangoli di monte con i file delle
+sezioni di BASEMENT all'ultimo scalino: la `Reference elevation` coincide esattamente con la quota
+minima dei triangoli di monte in tutte le 738 sezioni; area bagnata, larghezza bagnata e quota media
+del fondo coincidono nella mediana (le differenze in 42 sezioni vengono dal confronto con il
+livello medio della sezione invece che con quello di ogni elemento).
+
+### `nodestring_inclinate.jld2`
+
+I gradini piatti diventano una **spezzata di tratti inclinati**, che è la geometria su cui lavorerà
+il metodo di Engelund modificato (fase 2). Si usano solo i triangoli di monte:
+
+- ogni triangolo dà un punto **al centro del suo tratto** lungo la nodestring, alla quota
+  dell'elemento;
+- il triangolo **più basso** della sezione dà invece **due punti** alla stessa quota, a **1/4 e 3/4**
+  del suo tratto, così il fondo resta piatto su metà del tratto. A parità di quota minima si prende
+  il primo da sinistra (e la sezione è segnalata).
+
+Ogni sezione ha quindi **n_tratti + 1 punti**, con `s` crescente dalla sponda sinistra. La spezzata
+va dal centro del primo tratto al centro dell'ultimo: le due mezze strisce alle estremità della
+nodestring restano fuori.
+
+```julia
+using JLD2
+I = load("output/nodestrings/nodestring_inclinate.jld2", "sezioni")
+I.nome[1], I.s[1], I.z[1]                              # punti (s, z) della prima sezione
+```
+
+| Chiave | Contenuto |
+|---|---|
+| `meta` | file della mesh e date (come sopra), `n_sezioni`, `origine`, `costruzione`, `sezioni_fondo_pari` (sezioni con più tratti alla quota minima) |
+| `sezioni` | NamedTuple di colonne, una riga per sezione, nello stesso ordine di `nodestring_piatte.jld2` |
+
+Colonne di `sezioni`:
+
+| Colonna | Tipo | Significato |
+|---|---|---|
+| `nome`, `asta`, `numero` | `String`, `String`, `Int` | come in `nodestring_piatte` |
+| `lunghezza` | `Float64` | lunghezza della nodestring [m] |
+| `i_fondo`, `z_fondo` | `Int`, `Float64` | tratto più basso e sua quota [m] |
+| `s`, `z` | `Vector{Float64}` | progressiva [m] e quota [m] dei punti |
+| `x`, `y` | `Vector{Float64}` | coordinate dei punti, sulla nodestring [m] |
+| `tratto`, `elemento` | `Vector{Int}` | tratto e triangolo da cui viene ogni punto |
+
+---
+
+## Controllo della geometria (`test_mapper.jl`)
+
+Controllo visivo dei due file JLD2: sceglie **10 sezioni a caso**, diverse a ogni lancio (i nomi
+sono stampati a terminale), e le disegna leggendo **solo** `nodestring_piatte.jld2` e
+`nodestring_inclinate.jld2`. Se i due file non contengono le stesse sezioni si ferma.
+
+```bash
+julia --project=. src/test_mapper.jl
+```
+
+Scrive `output/nodestrings/test_mapper.svg`, con tre riquadri per sezione:
+
+| Riquadro | Cosa mostra |
+|---|---|
+| pianta | triangoli di monte pieni (colore = quota, giallo il più alto, viola il più basso della sezione), triangoli di valle in grigio, nodestring in rosso, cerchio sul primo nodo (sponda sinistra), freccia verso valle |
+| profilo | quota in funzione di `s`, a gradini: triangoli di monte in nero, di valle tratteggiati, nodi in rosso |
+| inclinata | spezzata di `nodestring_inclinate` in blu sopra i gradini di monte in grigio, con i due punti del fondo in arancione |
+
+Cosa deve risultare: triangoli di monte sempre a destra del verso di percorrenza e freccia
+verso valle dalla parte opposta; nel profilo alveo al centro e sponde ai lati; spezzata che passa
+per il centro di ogni gradino con il fondo piatto fra 1/4 e 3/4 del tratto più basso.
 
 ---
 
@@ -855,13 +1085,20 @@ calcolo_tabelle_2Dto1D/
 ├── Project.toml          # dipendenze Julia
 ├── Manifest.toml         # versioni esatte (non versionato, vedi .gitignore)
 ├── src/
-│   ├── main_sezioni.jl   # tabelle delle sezioni per il modello 1D
-│   ├── main_diversione.jl # scala di deflusso della diversione Brenta nuovo / Brenta vecchio
-│   ├── grafici.jl        # grafici di controllo dagli output (incluso da W_check.jl)
-│   ├── W_check.jl        # controllo dei picchi della larghezza W (incluso da W_check_sezioni.jl)
-│   └── W_check_sezioni.jl # controllo di W sulle sezioni passate come argomenti
-├── input/                # un caso per sottocartella (vedi "Input")
-├── output/               # un caso per sottocartella (vedi "Output")
+│   ├── main_sezioni_BM.jl      # tabelle delle sezioni per il modello 1D (BASEMENT)
+│   ├── main_diversione.jl      # scala di deflusso della diversione Brenta nuovo / Brenta vecchio
+│   ├── grafici.jl              # grafici di controllo dagli output (incluso da W_check_BM.jl)
+│   ├── W_check_BM.jl           # controllo dei picchi della larghezza W (incluso da W_check_sezioni_BM.jl)
+│   ├── W_check_sezioni_BM.jl   # controllo di W sulle sezioni passate come argomenti
+│   ├── nodestring_mapper.jl    # geometria delle nodestring dalla mesh (per gli script _EN)
+│   └── test_mapper.jl          # controllo visivo della geometria delle nodestring
+├── input/
+│   ├── mesh/                   # mesh di calcolo *computational-mesh.2dm, comune a tutti i casi
+│   └── <caso>/                 # un caso per sottocartella (vedi "Input")
+├── output/
+│   ├── nodestrings/            # nodestring_piatte.jld2, nodestring_inclinate.jld2, test_mapper.svg
+│   └── <caso>[_BM|_EN]/        # un caso per sottocartella (vedi "Output")
+├── ENGELUND/                   # script di Engelund originale con input e output di prova (riferimento)
 └── BM_results/           # estrazione dei risultati BASEMENT (.h5 → CSV delle sezioni), progetto a parte
 ```
 

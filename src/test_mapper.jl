@@ -1,26 +1,33 @@
 #= TEST_MAPPER
     Controllo visivo della topologia prodotta da nodestring_mapper.jl. Sceglie 10 sezioni a caso
-    (diverse a ogni lancio) e le disegna leggendo SOLO output/<caso>_EN/topologia_nodestring.jld2.
-    Per ogni sezione due riquadri:
+    (diverse a ogni lancio) e le disegna leggendo SOLO output/nodestrings/nodestring_piatte.jld2 e
+    output/nodestrings/nodestring_inclinate.jld2. Per ogni sezione tre riquadri:
     - pianta: triangoli di monte (pieni, colore = quota) e di valle (contorno), nodestring, nodi,
       primo nodo (sponda sinistra, cerchio) e freccia verso valle (normale media dei tratti);
     - profilo: quota z in funzione della progressiva s, a gradini, dei triangoli di monte (continua,
-      quelli usati) e di valle (tratteggiata).
-    Salva output/<caso>_EN/test_mapper.svg.
+      quelli usati) e di valle (tratteggiata);
+    - sezione inclinata: spezzata fra i punti di nodestring_inclinate (blu), con i due punti del
+      fondo evidenziati, sopra i gradini di monte (grigio chiaro).
+    Salva output/nodestrings/test_mapper.svg.
 
-    Uso:  julia --project=. src/test_mapper.jl [<caso>]        (predefinito Brenta_completo_40)
+    Uso:  julia --project=. src/test_mapper.jl
 =#
 
 using JLD2, Plots, Random, Printf
 
 const N_SEZIONI = 10
 
-function main(caso)
-    folder = joinpath("output", caso * "_EN")
-    file = joinpath(folder, "topologia_nodestring.jld2")
-    isfile(file) || (println(stderr, "ERRORE: $file inesistente, lanciare prima nodestring_mapper.jl"); exit(1))
-    d = load(file)
+function main()
+    folder = joinpath(dirname(@__DIR__), "output", "nodestrings")
+    files = joinpath.(folder, ("nodestring_piatte.jld2", "nodestring_inclinate.jld2"))
+    for f in files
+        isfile(f) || (println(stderr, "ERRORE: $f inesistente, lanciare prima nodestring_mapper.jl"); exit(1))
+    end
+    d = load(files[1])
     S, T = d["sezioni"], d["tratti"]
+    I = load(files[2], "sezioni")
+    mesh = d["meta"]["mesh"]
+    I.nome == S.nome || (println(stderr, "ERRORE: i due file non hanno le stesse sezioni, rilanciare nodestring_mapper.jl"); exit(1))
 
     scelte = sort(randperm(length(S.nome))[1:min(N_SEZIONI, length(S.nome))])
     println("Sezioni: ", join(S.nome[scelte], " "))
@@ -76,18 +83,30 @@ function main(caso)
         plot!(p2, gradini(monte)...; color = :black, lw = 1.5)
         vline!(p2, S.s[j]; color = :red, alpha = 0.25, lw = 0.5)
 
-        push!(pannelli, p1, p2)
+        # --- sezione inclinata
+        p3 = plot(; legend = false, title = @sprintf("%s inclinata  (%d punti)", S.nome[j], length(I.s[j])),
+                  titlefontsize = 9, tickfontsize = 6, xlabel = "s dalla sponda sinistra [m]",
+                  ylabel = "z [m]", guidefontsize = 7, xlims = (0, S.lunghezza[j]))
+        plot!(p3, gradini(monte)...; color = :gray70, lw = 1)
+        plot!(p3, I.s[j], I.z[j]; color = :blue, lw = 1.5)
+        scatter!(p3, I.s[j], I.z[j]; color = :blue, ms = 3, msw = 0)
+        f = findall(==(I.i_fondo[j]), I.tratto[j])
+        scatter!(p3, I.s[j][f], I.z[j][f]; color = :orange, ms = 4, msw = 0)
+
+        push!(pannelli, p1, p2, p3)
     end
 
     legenda = "pianta: triangoli di monte pieni (colore = quota), di valle grigi; nodestring rossa,\n" *
-              "cerchio = primo nodo (sponda sx), freccia = verso valle.  profilo: monte nero, valle tratteggiato"
-    fig = plot(pannelli...; layout = (length(scelte), 2), size = (1100, 330 * length(scelte) + 60),
-               plot_title = "test_mapper - $caso\n$legenda", plot_titlefontsize = 9,
-               plot_titlevspan = 60 / (330 * length(scelte) + 60),
+              "cerchio = primo nodo (sponda sx), freccia = verso valle.  profilo: monte nero, valle tratteggiato.\n" *
+              "inclinata: spezzata blu fra i centri dei tratti, punti arancioni a 1/4 e 3/4 del tratto più basso"
+    fig = plot(pannelli...; layout = (length(scelte), 3), size = (1600, 330 * length(scelte) + 75),
+               plot_title = "test_mapper - $mesh\n$legenda", plot_titlefontsize = 9,
+               plot_titlevspan = 75 / (330 * length(scelte) + 75),
                left_margin = 5Plots.mm, bottom_margin = 3Plots.mm)
     out = joinpath(folder, "test_mapper.svg")
     savefig(fig, out)
     println("Scritto $out")
 end
 
-main(isempty(ARGS) ? "Brenta_completo_40" : ARGS[1])
+isempty(ARGS) || (println(stderr, "Uso: julia --project=. src/test_mapper.jl  (nessun argomento)"); exit(1))
+main()

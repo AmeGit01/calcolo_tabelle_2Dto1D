@@ -1,12 +1,19 @@
 #= NODESTRING_MAPPER
-    Legge la mesh di calcolo BASEMENT (input/<caso>/*computational-mesh.2dm) e costruisce, una volta
+    Legge la mesh di calcolo BASEMENT (input/mesh/*computational-mesh.2dm) e costruisce, una volta
     per tutte, la topologia delle sezioni: per ogni nodestring di sezione (nome = una lettera
     maiuscola + 5 cifre, es. B01250) i suoi nodi, la distanza progressiva lungo la nodestring e, per
     ogni coppia di nodi consecutivi (tratto = lato della mesh), i due triangoli che condividono il
     lato, con la loro quota (costante sull'elemento). Il risultato è salvato in
-    output/<caso>_EN/topologia_nodestring.jld2 e basta da solo a ricostruire la geometria delle sezioni.
+    output/nodestrings/nodestring_piatte.jld2 e basta da solo a ricostruire la geometria delle sezioni.
+    Poi trasforma ogni sezione da gradini piatti a tratti inclinati e salva
+    output/nodestrings/nodestring_inclinate.jld2 (vedi SEZIONI INCLINATE in fondo).
 
-    Uso:  julia --project=. src/nodestring_mapper.jl <caso>        (es. Brenta_completo_40)
+    La mesh e quindi le sezioni sono comuni a tutti i casi (scalini 20, 40, ...): i due file servono a
+    tutti gli script _EN e vanno rifatti solo se cambia la mesh.
+
+    Uso:  julia --project=. src/nodestring_mapper.jl [<mesh>.2dm]
+          senza argomento usa l'unico *computational-mesh.2dm di input/mesh/; con più mesh in
+          input/mesh/ va indicato il nome del file (i file di uscita vengono sovrascritti).
 
     CONVENZIONI
     - Verso: la nodestring si percorre nell'ordine del file. Nel modello BASEMENT le nodestring di
@@ -35,6 +42,19 @@
                  (baricentro), nodo3, x3, y3 (vertice opposto al tratto), d3 (distanza del vertice
                  opposto dal tratto, > 0).
     - "elementi" Dict{Int,Int} che dà, per ogni triangolo citato, l'indice della sua prima riga in "tratti".
+
+    SEZIONI INCLINATE (nodestring_inclinate.jld2)
+    Si usano solo i triangoli di monte. Ogni triangolo diventa un punto (s, z) al centro del suo tratto
+    lungo la nodestring, con la quota dell'elemento; fa eccezione il triangolo più basso della sezione
+    (a parità di quota il primo da sinistra), che diventa due punti alla stessa quota, a 1/4 e a 3/4
+    del suo tratto, così il fondo resta piatto su metà del tratto. La sezione è la spezzata che unisce
+    i punti: n_tratti + 1 punti, da s = L1/2 a s = lunghezza - Ln/2 (le due mezze strisce estreme
+    restano fuori). Contenuto:
+    - "meta"     Dict{String,Any}: come sopra più la descrizione della costruzione.
+    - "sezioni"  NamedTuple di colonne, una riga per sezione (stesso ordine di nodestring_piatte):
+                 nome, asta, numero, lunghezza (della nodestring), i_fondo (tratto più basso),
+                 z_fondo, s, z, x, y (i punti, Vector{Float64}), tratto ed elemento di origine di
+                 ogni punto (Vector{Int}).
 =#
 
 using JLD2, Printf, Dates
@@ -92,13 +112,25 @@ end
 
 cross2(ax, ay, bx, by) = ax * by - ay * bx
 
-function main(caso)
-    InputFolder = joinpath("input", caso)
-    OutputFolder = joinpath("output", caso * "_EN")
+const ProjectFolder = dirname(@__DIR__)
+const InputFolder = joinpath(ProjectFolder, "input", "mesh")
+const OutputFolder = joinpath(ProjectFolder, "output", "nodestrings")
+
+function main(args)
     isdir(InputFolder) || stop_with("ERRORE: cartella $InputFolder inesistente")
-    meshes = filter(f -> endswith(f, "computational-mesh.2dm"), readdir(InputFolder))
-    length(meshes) == 1 || stop_with("ERRORE: in $InputFolder serve esattamente un file *computational-mesh.2dm, trovati: $meshes")
-    MeshPath = joinpath(InputFolder, only(meshes))
+    if isempty(args)
+        meshes = filter(f -> endswith(f, "computational-mesh.2dm"), readdir(InputFolder))
+        length(meshes) == 1 || stop_with("ERRORE: in $InputFolder serve esattamente un file " *
+            "*computational-mesh.2dm (trovati: $meshes); altrimenti indicarne il nome come argomento")
+        MeshName = only(meshes)
+    elseif length(args) == 1
+        MeshName = basename(args[1])
+        endswith(MeshName, ".2dm") || stop_with("ERRORE: $MeshName non è un file .2dm")
+    else
+        stop_with("Uso: julia --project=. src/nodestring_mapper.jl [<mesh>.2dm]")
+    end
+    MeshPath = joinpath(InputFolder, MeshName)
+    isfile(MeshPath) || stop_with("ERRORE: $MeshPath inesistente")
 
     t0 = time()
     println("Lettura di $MeshPath ...")
@@ -211,8 +243,7 @@ function main(caso)
     for (i, e) in enumerate(T.elemento); get!(elementi, e, i); end
 
     meta = Dict{String,Any}(
-        "caso" => caso,
-        "mesh" => only(meshes),
+        "mesh" => MeshName,
         "mesh_bytes" => filesize(MeshPath),
         "mesh_mtime" => string(unix2datetime(mtime(MeshPath))),
         "creato" => string(now()),
@@ -229,8 +260,18 @@ function main(caso)
         "avvisi" => avvisi)
 
     mkpath(OutputFolder)
-    out = joinpath(OutputFolder, "topologia_nodestring.jld2")
+    out = joinpath(OutputFolder, "nodestring_piatte.jld2")
     jldsave(out; meta, sezioni = S, tratti = T, elementi)
+
+    I, pari = inclina(S, T)
+    meta_i = Dict{String,Any}(k => meta[k] for k in ("mesh", "mesh_bytes", "mesh_mtime", "creato", "n_sezioni"))
+    meta_i["origine"] = "nodestring_piatte.jld2, solo triangoli di monte"
+    meta_i["costruzione"] = "un punto per triangolo di monte al centro del tratto (quota dell'elemento); il " *
+        "triangolo più basso (a parità il primo da sinistra) dà due punti a 1/4 e 3/4 del tratto. " *
+        "Sezione = spezzata fra i punti, s dalla sponda sinistra come in nodestring_piatte."
+    meta_i["sezioni_fondo_pari"] = pari
+    out_i = joinpath(OutputFolder, "nodestring_inclinate.jld2")
+    jldsave(out_i; meta = meta_i, sezioni = I)
 
     # riepilogo
     for a in unique(S.asta)
@@ -247,8 +288,39 @@ function main(caso)
         foreach(a -> println("  ", a), first(avvisi, 30))
         length(avvisi) > 30 && println("  ... (tutti in meta[\"avvisi\"])")
     end
-    @printf("Scritto %s (%.1f s)\n", out, time() - t0)
+    isempty(pari) || println("  $(length(pari)) sezioni con più tratti alla quota minima (usato il primo): ",
+                             join(first(pari, 10), " "), length(pari) > 10 ? " ..." : "")
+    @printf("Scritti %s e %s (%.1f s)\n", out, out_i, time() - t0)
 end
 
-length(ARGS) == 1 || stop_with("Uso: julia --project=. src/nodestring_mapper.jl <caso>")
-main(ARGS[1])
+#= SEZIONI INCLINATE
+    Dai gradini piatti (triangoli di monte) ai punti della spezzata: vedi l'intestazione.
+    Restituisce le colonne delle sezioni e i nomi di quelle con più tratti alla quota minima.
+=#
+function inclina(S, T)
+    I = (nome = String[], asta = String[], numero = Int[], lunghezza = Float64[], i_fondo = Int[],
+         z_fondo = Float64[], s = Vector{Float64}[], z = Vector{Float64}[], x = Vector{Float64}[],
+         y = Vector{Float64}[], tratto = Vector{Int}[], elemento = Vector{Int}[])
+    pari = String[]
+    for j in eachindex(S.nome)
+        r = filter(i -> T.lato[i] == 1, collect(S.righe[j]))
+        T.tratto[r] == 1:S.n_tratti[j] || error("$(S.nome[j]): manca un triangolo di monte")
+        zf = minimum(T.z[r])
+        kf = findfirst(i -> T.z[i] == zf, r)
+        count(i -> T.z[i] == zf, r) > 1 && push!(pari, S.nome[j])
+        s, z, x, y, tr, el = Float64[], Float64[], Float64[], Float64[], Int[], Int[]
+        for (k, i) in enumerate(r)
+            for f in (k == kf ? (0.25, 0.75) : (0.5,))
+                push!(s, T.s1[i] + f * (T.s2[i] - T.s1[i])); push!(z, T.z[i])
+                push!(x, T.x1[i] + f * (T.x2[i] - T.x1[i])); push!(y, T.y1[i] + f * (T.y2[i] - T.y1[i]))
+                push!(tr, k); push!(el, T.elemento[i])
+            end
+        end
+        push!(I.nome, S.nome[j]); push!(I.asta, S.asta[j]); push!(I.numero, S.numero[j])
+        push!(I.lunghezza, S.lunghezza[j]); push!(I.i_fondo, kf); push!(I.z_fondo, zf)
+        push!(I.s, s); push!(I.z, z); push!(I.x, x); push!(I.y, y); push!(I.tratto, tr); push!(I.elemento, el)
+    end
+    return I, pari
+end
+
+main(ARGS)

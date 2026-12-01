@@ -15,7 +15,7 @@
       report_W_check.md   elenco delle sezioni con descrizione breve degli eventi
       sezioni/<nome>.png  grafici come in grafici/sezioni, con le righe anomale in arancione
 
-    Uso:  julia --project=. src/W_check.jl [<cartella di output>]   (predefinita: Brenta_caldonazzo_borgo)
+    Uso:  julia --project=. src/W_check_BM.jl [<cartella di output>]   (predefinita: Brenta_caldonazzo_borgo)
 =#
 include(joinpath(@__DIR__, "grafici.jl"))     # carica(), righe(), plot_sezione(), costanti e cartelle
 
@@ -70,7 +70,7 @@ end
 #= Controllo e scrittura di report, CSV e grafici in `cartella`.
     sezioni = nothing: tutte le sezioni, con report e grafico solo per quelle con anomalie.
     sezioni = vettore di nomi: solo quelle, sempre con report e grafico (anche senza anomalie) e con la
-              tabella di W riga per riga (usato da W_check_sezioni.jl).
+              tabella di W riga per riga (usato da W_check_sezioni_BM.jl).
 =#
 function check(; sezioni=nothing, cartella=CheckFolder)
     geo, tab = carica()
@@ -135,8 +135,8 @@ function tabella_W(t, evid)
     return md
 end
 
-# eseguito solo se lanciato direttamente: W_check_sezioni.jl include questo file
+# eseguito solo se lanciato direttamente: W_check_sezioni_BM.jl include questo file
 if abspath(PROGRAM_FILE) == @__FILE__
-    length(ARGS) <= 1 || error("Uso: julia --project=. src/W_check.jl [<cartella di output>]")
+    length(ARGS) <= 1 || error("Uso: julia --project=. src/W_check_BM.jl [<cartella di output>]")
     check()
 end
