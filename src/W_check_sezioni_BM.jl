@@ -19,6 +19,6 @@ if length(ARGS) < 2 || any(in(("-h", "--help")), ARGS)
     exit(length(ARGS) < 2 ? 1 : 0)
 end
 
-include(joinpath(@__DIR__, "W_check.jl"))    # eventi_W(), check(), tolleranze; legge la cartella da ARGS[1]
+include(joinpath(@__DIR__, "W_check_BM.jl"))    # eventi_W(), check(), tolleranze; legge la cartella da ARGS[1]
 
 check(; sezioni=unique(String.(ARGS[2:end])), cartella=joinpath(Folder, "W_check_sezioni"))
