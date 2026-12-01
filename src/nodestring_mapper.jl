@@ -1,0 +1,254 @@
+#= NODESTRING_MAPPER
+    Legge la mesh di calcolo BASEMENT (input/<caso>/*computational-mesh.2dm) e costruisce, una volta
+    per tutte, la topologia delle sezioni: per ogni nodestring di sezione (nome = una lettera
+    maiuscola + 5 cifre, es. B01250) i suoi nodi, la distanza progressiva lungo la nodestring e, per
+    ogni coppia di nodi consecutivi (tratto = lato della mesh), i due triangoli che condividono il
+    lato, con la loro quota (costante sull'elemento). Il risultato è salvato in
+    output/<caso>_EN/topologia_nodestring.jld2 e basta da solo a ricostruire la geometria delle sezioni.
+
+    Uso:  julia --project=. src/nodestring_mapper.jl <caso>        (es. Brenta_completo_40)
+
+    CONVENZIONI
+    - Verso: la nodestring si percorre nell'ordine del file. Nel modello BASEMENT le nodestring di
+      sezione hanno upstream_direction = "right": percorrendole monte sta a destra, quindi il primo
+      nodo è sulla sponda SINISTRA (guardando verso valle) e la progressiva s cresce verso destra.
+      Lo script controlla il verso anche geometricamente con le sezioni vicine della stessa asta
+      (si assume che il numero nel nome cresca verso valle) e segnala le sezioni discordi.
+    - lato = +1: triangolo a destra del tratto = MONTE (è quello che BASEMENT usa per le grandezze
+      integrali della nodestring); lato = -1: triangolo a sinistra = VALLE.
+    - (nx, ny) è la normale unitaria al tratto rivolta verso valle (a sinistra del verso di percorrenza).
+    - Le quote dei nodi nella mesh sono nulle: la quota è quella dell'elemento (ultimo valore di E3T,
+      il penultimo è l'indice del materiale).
+
+    CONTENUTO DEL FILE JLD2 (solo tipi base: si legge con `using JLD2; d = load(file)`)
+    - "meta"     Dict{String,Any}: file della mesh, data, convenzioni, numeri di controllo.
+    - "sezioni"  NamedTuple di colonne, una riga per sezione (ordinate per asta e numero):
+                 nome, asta, numero, nodi (Vector{Int}), x, y, s (progressiva dei nodi, s[1] = 0),
+                 lunghezza, righe (UnitRange delle righe di "tratti" della sezione), n_tratti,
+                 verso_ok (controllo geometrico del verso), elementi_nodi (per ogni nodo tutti i
+                 triangoli che lo contengono).
+    - "tratti"   NamedTuple di colonne, una riga per coppia (tratto, triangolo adiacente), ordinate per
+                 sezione, tratto e lato (prima monte poi valle):
+                 sezione (indice in "sezioni"), nome, tratto (k: fra il nodo k e k+1), lato (+1/-1),
+                 elemento (numero del triangolo nella mesh), nodo1, nodo2, s1, s2, x1, y1, x2, y2,
+                 L (lunghezza del tratto), nx, ny, z (quota dell'elemento), materiale, area, xc, yc
+                 (baricentro), nodo3, x3, y3 (vertice opposto al tratto), d3 (distanza del vertice
+                 opposto dal tratto, > 0).
+    - "elementi" Dict{Int,Int} che dà, per ogni triangolo citato, l'indice della sua prima riga in "tratti".
+=#
+
+using JLD2, Printf, Dates
+
+const PATTERN = r"^[A-Z][0-9]{5}$"
+
+function stop_with(msg)
+    println(stderr, msg)
+    exit(1)
+end
+
+#= LETTURA DEL FILE 2DM
+    Nodi (x, y), triangoli (3 nodi, materiale, quota) e nodestring (nome => nodi in ordine). Una
+    nodestring può proseguire su più righe NS: finisce col nodo negativo, seguito dal nome.
+=#
+function read_2dm(path)
+    X, Y = Float64[], Float64[]
+    tri = NTuple{3,Int}[]
+    mat = Int[]
+    zel = Float64[]
+    strings = Dict{String,Vector{Int}}()
+    order = String[]
+    cur = Int[]
+    for line in eachline(path)
+        t = split(line)
+        isempty(t) && continue
+        if t[1] == "ND"
+            parse(Int, t[2]) == length(X) + 1 || error("$path: nodi non numerati in ordine (nodo $(t[2]))")
+            push!(X, parse(Float64, t[3])); push!(Y, parse(Float64, t[4]))
+        elseif t[1] == "E3T"
+            parse(Int, t[2]) == length(tri) + 1 || error("$path: triangoli non numerati in ordine ($(t[2]))")
+            length(t) >= 7 || error("$path: E3T $(t[2]) senza materiale e quota")
+            push!(tri, (parse(Int, t[3]), parse(Int, t[4]), parse(Int, t[5])))
+            push!(mat, parse(Int, t[6])); push!(zel, parse(Float64, t[7]))
+        elseif t[1] == "NS"
+            fine = false
+            for v in t[2:end]
+                n = tryparse(Int, v)
+                if n === nothing
+                    fine || error("$path: nome di nodestring '$v' non preceduto dal nodo finale negativo")
+                    haskey(strings, v) && error("$path: nodestring $v ripetuta")
+                    strings[v] = cur; push!(order, v)
+                    cur = Int[]; fine = false
+                else
+                    push!(cur, abs(n)); fine = n < 0
+                end
+            end
+        elseif t[1] == "E4Q"
+            error("$path: elementi quadrangolari non gestiti (la mesh di BASEMENT è di soli triangoli)")
+        end
+    end
+    isempty(cur) || error("$path: ultima nodestring non chiusa")
+    return X, Y, tri, mat, zel, strings, order
+end
+
+cross2(ax, ay, bx, by) = ax * by - ay * bx
+
+function main(caso)
+    InputFolder = joinpath("input", caso)
+    OutputFolder = joinpath("output", caso * "_EN")
+    isdir(InputFolder) || stop_with("ERRORE: cartella $InputFolder inesistente")
+    meshes = filter(f -> endswith(f, "computational-mesh.2dm"), readdir(InputFolder))
+    length(meshes) == 1 || stop_with("ERRORE: in $InputFolder serve esattamente un file *computational-mesh.2dm, trovati: $meshes")
+    MeshPath = joinpath(InputFolder, only(meshes))
+
+    t0 = time()
+    println("Lettura di $MeshPath ...")
+    X, Y, tri, mat, zel, strings, order = read_2dm(MeshPath)
+    @printf("  %d nodi, %d triangoli, %d nodestring (%.1f s)\n", length(X), length(tri), length(order), time() - t0)
+
+    # sezioni: nome lettera + 5 cifre, ordinate per asta e numero
+    nomi = sort(filter(n -> occursin(PATTERN, n), order); by = n -> (n[1], parse(Int, n[2:end])))
+    isempty(nomi) && stop_with("ERRORE: nessuna nodestring di sezione in $MeshPath")
+    scartate = filter(n -> !occursin(PATTERN, n), order)
+    println("  $(length(nomi)) nodestring di sezione, $(length(scartate)) altre ignorate")
+
+    # lati e nodi richiesti -> triangoli che li contengono (un solo passaggio sui triangoli)
+    edges = Dict{Tuple{Int,Int},Vector{Int}}()
+    node_el = Dict{Int,Vector{Int}}()
+    for n in nomi
+        ns = strings[n]
+        length(ns) >= 2 || stop_with("ERRORE: la nodestring $n ha meno di due nodi")
+        allunique(ns) || stop_with("ERRORE: la nodestring $n passa due volte per lo stesso nodo")
+        all(1 .<= ns .<= length(X)) || stop_with("ERRORE: la nodestring $n cita nodi inesistenti")
+        for (p, q) in zip(ns[1:end-1], ns[2:end]); edges[minmax(p, q)] = Int[]; end
+        for p in ns; node_el[p] = Int[]; end
+    end
+    for (e, (a, b, c)) in enumerate(tri)
+        for (p, q) in ((a, b), (b, c), (c, a))
+            v = get(edges, minmax(p, q), nothing)
+            v === nothing || push!(v, e)
+        end
+        for p in (a, b, c)
+            v = get(node_el, p, nothing)
+            v === nothing || push!(v, e)
+        end
+    end
+
+    # colonne di "tratti"
+    T = (sezione = Int[], nome = String[], tratto = Int[], lato = Int[], elemento = Int[],
+         nodo1 = Int[], nodo2 = Int[], s1 = Float64[], s2 = Float64[],
+         x1 = Float64[], y1 = Float64[], x2 = Float64[], y2 = Float64[],
+         L = Float64[], nx = Float64[], ny = Float64[], z = Float64[], materiale = Int[], area = Float64[],
+         xc = Float64[], yc = Float64[], nodo3 = Int[], x3 = Float64[], y3 = Float64[], d3 = Float64[])
+    S = (nome = String[], asta = String[], numero = Int[], nodi = Vector{Int}[], x = Vector{Float64}[],
+         y = Vector{Float64}[], s = Vector{Float64}[], lunghezza = Float64[], righe = UnitRange{Int}[],
+         n_tratti = Int[], verso_ok = Bool[], elementi_nodi = Vector{Vector{Int}}[])
+    avvisi = String[]
+
+    for (j, n) in enumerate(nomi)
+        ns = strings[n]
+        xs, ys = X[ns], Y[ns]
+        s = [0.0; cumsum(hypot.(diff(xs), diff(ys)))]
+        primo = length(T.sezione) + 1
+        for k in 1:length(ns)-1
+            p, q = ns[k], ns[k+1]
+            dx, dy = xs[k+1] - xs[k], ys[k+1] - ys[k]
+            L = hypot(dx, dy)
+            L > 0 || stop_with("ERRORE: $n tratto $k di lunghezza nulla")
+            nx, ny = -dy / L, dx / L                     # normale a sinistra del verso = verso valle
+            lato_el = edges[minmax(p, q)]
+            isempty(lato_el) && stop_with("ERRORE: $n, i nodi $p-$q (tratto $k) non sono un lato della mesh")
+            length(lato_el) > 2 && stop_with("ERRORE: $n, il lato $p-$q appartiene a più di due triangoli")
+            righe_k = Tuple{Int,Int}[]                   # (lato, elemento)
+            for e in lato_el
+                (a, b, c) = tri[e]
+                r = a ∉ (p, q) ? a : b ∉ (p, q) ? b : c
+                lato = cross2(dx, dy, X[r] - xs[k], Y[r] - ys[k]) < 0 ? 1 : -1   # a destra = monte
+                push!(righe_k, (lato, e))
+            end
+            length(unique(first.(righe_k))) == length(righe_k) ||
+                stop_with("ERRORE: $n tratto $k, i due triangoli stanno dalla stessa parte (mesh non valida)")
+            length(righe_k) == 1 &&
+                push!(avvisi, "$n tratto $k (nodi $p-$q): lato di bordo, solo il triangolo di " *
+                              (righe_k[1][1] == 1 ? "monte" : "valle"))
+            for (lato, e) in sort(righe_k; rev = true)  # prima monte (+1) poi valle (-1)
+                (a, b, c) = tri[e]
+                r = a ∉ (p, q) ? a : b ∉ (p, q) ? b : c
+                area = abs(cross2(X[b] - X[a], Y[b] - Y[a], X[c] - X[a], Y[c] - Y[a])) / 2
+                d3 = abs(cross2(dx, dy, X[r] - xs[k], Y[r] - ys[k])) / L
+                push!(T.sezione, j); push!(T.nome, n); push!(T.tratto, k); push!(T.lato, lato)
+                push!(T.elemento, e); push!(T.nodo1, p); push!(T.nodo2, q)
+                push!(T.s1, s[k]); push!(T.s2, s[k+1])
+                push!(T.x1, xs[k]); push!(T.y1, ys[k]); push!(T.x2, xs[k+1]); push!(T.y2, ys[k+1])
+                push!(T.L, L); push!(T.nx, nx); push!(T.ny, ny)
+                push!(T.z, zel[e]); push!(T.materiale, mat[e]); push!(T.area, area)
+                push!(T.xc, (X[a] + X[b] + X[c]) / 3); push!(T.yc, (Y[a] + Y[b] + Y[c]) / 3)
+                push!(T.nodo3, r); push!(T.x3, X[r]); push!(T.y3, Y[r]); push!(T.d3, d3)
+            end
+        end
+        push!(S.nome, n); push!(S.asta, n[1:1]); push!(S.numero, parse(Int, n[2:end]))
+        push!(S.nodi, ns); push!(S.x, xs); push!(S.y, ys); push!(S.s, s); push!(S.lunghezza, s[end])
+        push!(S.righe, primo:length(T.sezione)); push!(S.n_tratti, length(ns) - 1)
+        push!(S.verso_ok, true)
+        push!(S.elementi_nodi, [sort(node_el[p]) for p in ns])
+    end
+
+    # controllo geometrico del verso: la direzione verso valle (dal punto medio della sezione
+    # precedente a quello della successiva, stessa asta) deve stare a sinistra del verso di percorrenza
+    mid(j) = ((S.x[j][1] + S.x[j][end]) / 2, (S.y[j][1] + S.y[j][end]) / 2)
+    for j in eachindex(S.nome)
+        prev = j > 1 && S.asta[j-1] == S.asta[j] ? j - 1 : j
+        next = j < length(S.nome) && S.asta[j+1] == S.asta[j] ? j + 1 : j
+        prev == next && continue
+        (xa, ya), (xb, yb) = mid(prev), mid(next)
+        d = (S.x[j][end] - S.x[j][1], S.y[j][end] - S.y[j][1])
+        if cross2(d..., xb - xa, yb - ya) <= 0
+            S.verso_ok[j] = false
+            push!(avvisi, "$(S.nome[j]): verso discorde con le sezioni vicine (monte non a destra?)")
+        end
+    end
+
+    elementi = Dict{Int,Int}()
+    for (i, e) in enumerate(T.elemento); get!(elementi, e, i); end
+
+    meta = Dict{String,Any}(
+        "caso" => caso,
+        "mesh" => only(meshes),
+        "mesh_bytes" => filesize(MeshPath),
+        "mesh_mtime" => string(unix2datetime(mtime(MeshPath))),
+        "creato" => string(now()),
+        "n_nodi_mesh" => length(X),
+        "n_elementi_mesh" => length(tri),
+        "n_sezioni" => length(S.nome),
+        "n_tratti" => sum(S.n_tratti),
+        "n_righe_tratti" => length(T.sezione),
+        "convenzioni" => "Nodestring percorsa nell'ordine del file (upstream_direction = right): primo nodo in " *
+            "sponda sinistra guardando verso valle, s cresce verso destra. lato=+1 triangolo a destra = monte " *
+            "(usato da BASEMENT per le grandezze integrali), lato=-1 a sinistra = valle. (nx,ny) normale verso " *
+            "valle. z = quota dell'elemento (costante sul triangolo). Righe di 'tratti' ordinate per sezione, " *
+            "tratto, lato (monte prima).",
+        "avvisi" => avvisi)
+
+    mkpath(OutputFolder)
+    out = joinpath(OutputFolder, "topologia_nodestring.jld2")
+    jldsave(out; meta, sezioni = S, tratti = T, elementi)
+
+    # riepilogo
+    for a in unique(S.asta)
+        idx = findall(==(a), S.asta)
+        @printf("  asta %s: %d sezioni (%s ... %s), lunghezza media %.1f m, %.1f tratti/sezione\n", a,
+            length(idx), S.nome[idx[1]], S.nome[idx[end]], sum(S.lunghezza[idx]) / length(idx),
+            sum(S.n_tratti[idx]) / length(idx))
+    end
+    nb = count(==(1), T.lato); nv = count(==(-1), T.lato)
+    @printf("  %d tratti: %d triangoli di monte, %d di valle\n", meta["n_tratti"], nb, nv)
+    println("  verso discorde in $(count(!, S.verso_ok)) sezioni")
+    if !isempty(avvisi)
+        println("AVVISI ($(length(avvisi))):")
+        foreach(a -> println("  ", a), first(avvisi, 30))
+        length(avvisi) > 30 && println("  ... (tutti in meta[\"avvisi\"])")
+    end
+    @printf("Scritto %s (%.1f s)\n", out, time() - t0)
+end
+
+length(ARGS) == 1 || stop_with("Uso: julia --project=. src/nodestring_mapper.jl <caso>")
+main(ARGS[1])
