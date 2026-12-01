@@ -15,9 +15,11 @@ Gli script sono di due famiglie, riconoscibili dal suffisso:
 - **`_BM` (BASEMENT)**: le tabelle vengono dalle grandezze integrali che BASEMENT registra sulle
   nodestring a ogni scalino. È l'approccio descritto nella maggior parte di questo README.
 - **`_EN` (ENGELUND)**: le tabelle si calcolano con un metodo di Engelund modificato, partendo
-  dalla geometria delle nodestring presa direttamente dalla mesh di calcolo. È in sviluppo: per ora
-  esiste la ricostruzione della geometria delle sezioni (fase 1), descritta in
-  [Geometria delle nodestring dalla mesh](#geometria-delle-nodestring-dalla-mesh-nodestring_mapperjl).
+  dalla geometria delle nodestring presa direttamente dalla mesh di calcolo. Due fasi: la
+  ricostruzione della geometria delle sezioni (fase 1,
+  [Geometria delle nodestring dalla mesh](#geometria-delle-nodestring-dalla-mesh-nodestring_mapperjl))
+  e il calcolo delle tabelle con Engelund (fase 2,
+  [Tabelle con Engelund](#tabelle-con-engelund-main_engelundjl)).
   La cartella [ENGELUND/](ENGELUND/) contiene lo script di Engelund originale (sezioni da punti
   `Station`/`Elevation`), usato come riferimento.
 
@@ -36,6 +38,7 @@ la mesh da `input/mesh/` e scrivono in `output/nodestrings/`.
 | [W_check_BM.jl](src/W_check_BM.jl) | `output/<caso>` | `W_check/` | cerca i picchi della larghezza W che creano problemi nel modello 1D |
 | [W_check_sezioni_BM.jl](src/W_check_sezioni_BM.jl) | `output/<caso>` | `W_check_sezioni/` | stesso controllo, solo sulle sezioni indicate come argomenti |
 | [nodestring_mapper.jl](src/nodestring_mapper.jl) | `input/mesh/*computational-mesh.2dm` | `output/nodestrings/nodestring_piatte.jld2`, `nodestring_inclinate.jld2` | geometria delle sezioni dalla mesh, per gli script `_EN` |
+| [main_engelund.jl](src/main_engelund.jl) | `input/<caso>`, `output/nodestrings/nodestring_inclinate.jld2` | `output/<caso>_EN/`: `tabella_sezioni.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv`, `avvisi.txt`, `grafici/` | tabelle delle sezioni con Engelund, sulla geometria inclinata |
 | [test_mapper.jl](src/test_mapper.jl) | `output/nodestrings/*.jld2` | `output/nodestrings/test_mapper.svg` | controllo visivo di 10 sezioni a caso della geometria |
 
 I primi due lavorano sui risultati 2D, gli altri due **solo sugli output già salvati**, quindi si
@@ -73,6 +76,12 @@ julia --project=. src/nodestring_mapper.jl
 julia --project=. src/test_mapper.jl
 ```
 
+Tabelle con Engelund per un caso (predefinito `Brenta_completo_40`, circa un minuto con i grafici):
+
+```bash
+julia --project=. src/main_engelund.jl Brenta_completo_40
+```
+
 ---
 
 ## Indice
@@ -90,8 +99,9 @@ julia --project=. src/test_mapper.jl
 11. [Controllo di W su sezioni scelte (`W_check_sezioni_BM.jl`)](#controllo-di-w-su-sezioni-scelte-w_check_sezioni_bmjl)
 12. [Geometria delle nodestring dalla mesh (`nodestring_mapper.jl`)](#geometria-delle-nodestring-dalla-mesh-nodestring_mapperjl)
 13. [Controllo della geometria (`test_mapper.jl`)](#controllo-della-geometria-test_mapperjl)
-14. [Struttura della cartella](#struttura-della-cartella)
-15. [Note e limitazioni](#note-e-limitazioni)
+14. [Tabelle con Engelund (`main_engelund.jl`)](#tabelle-con-engelund-main_engelundjl)
+15. [Struttura della cartella](#struttura-della-cartella)
+16. [Note e limitazioni](#note-e-limitazioni)
 
 ---
 
@@ -461,7 +471,7 @@ S0050          53  0.00xxx  0.00xxx    xx.xx    xx.xx    1.000    1.000
 | `S_50m_q2` | caso `S_0050_6000_q2`, β = 1, con una cartella per sezione |
 | `Brenta_completo_20` | caso `Brenta_completo_20`, con gli output di `main_diversione.jl`, `grafici.jl`, `W_check_BM.jl` e `W_check_sezioni_BM.jl` |
 | `Brenta_completo_40_BM` | caso `Brenta_completo_40` con gli script `_BM` |
-| `Brenta_completo_40_EN` | caso `Brenta_completo_40` con gli script `_EN` (per ora vuota) |
+| `Brenta_completo_40_EN` | caso `Brenta_completo_40` con `main_engelund.jl` |
 | `nodestrings` | geometria delle nodestring dalla mesh, comune a tutti i casi: `nodestring_piatte.jld2`, `nodestring_inclinate.jld2`, `test_mapper.svg` |
 
 ---
@@ -1077,6 +1087,113 @@ per il centro di ogni gradino con il fondo piatto fra 1/4 e 3/4 del tratto più 
 
 ---
 
+## Tabelle con Engelund (`main_engelund.jl`)
+
+Fase 2 degli script `_EN`. Calcola le tabelle delle sezioni per il modello 1D con il metodo di
+Engelund applicato alla **geometria inclinata** di `nodestring_inclinate.jld2`, usando i **livelli
+(WSE) e le portate (Q) degli scalini BASEMENT** del caso. Rispetto a `main_sezioni_BM.jl` cambia
+quindi da dove vengono le grandezze geometriche: non più dalle grandezze integrali di BASEMENT, ma
+dalla geometria della sezione.
+
+```bash
+julia --project=. src/main_engelund.jl [<caso>]        # predefinito Brenta_completo_40
+```
+
+**Input**: da `input/<caso>/` gli stessi file di `main_sezioni_BM.jl` (`centerpoints.csv`,
+`bankpoints.csv`, `<prefisso><nome>.csv`, di cui usa `Mean wse [m]`, `Discharge [m3/s]`,
+`Wetted area [m2]` per riconoscere le righe asciutte e `Reference elevation [m]` per il
+controllo); da `output/nodestrings/` il file `nodestring_inclinate.jld2`. Ogni sezione di
+`centerpoints.csv` deve esserci in `nodestring_inclinate.jld2`.
+
+**Output** in `output/<caso>_EN/`, con lo stesso formato e la stessa numerazione di quelli `_BM`:
+
+| File | Contenuto |
+|---|---|
+| `tabella_sezioni.csv` | `sezione,WSE,Ω,Ω_s,β,β_s,γ_den,γ_den_s,W,W_s,RH,RH_s,ΔQ,ΔQ_s`: stesse colonne e stesso ordine della tabella `_BM`, con `γ_den` al posto di `jden` |
+| `localslope_xcoord.csv` | come in `_BM`; il talweg è la quota minima della sezione inclinata |
+| `topologia_sezioni.csv` | come in `_BM` |
+| `avvisi.txt` | tutti gli avvisi (a terminale solo il riepilogo per tipo) |
+| `grafici/<nome>.svg` | un grafico per sezione (vedi sotto) |
+
+### Come funziona
+
+1. **Lettura** di geometria, sezioni e argini, con i controlli su file e colonne; le aste sono
+   riconosciute dalla lettera del nome e le sezioni ordinate per `s_m`, come in `_BM`.
+2. **Controllo della quota di riferimento**: la `Reference elevation` di BASEMENT deve coincidere
+   con la quota più bassa della sezione (`z_fondo`), entro `tol_zref`. Se non coincide è solo un
+   avviso. Su `Brenta_completo_40` coincide in tutte le 738 sezioni.
+3. **Pendenza del pelo libero** `S` di ogni sezione a ogni scalino, dal profilo dei livelli lungo
+   l'asta, come `iWSE` in `_BM` (differenze centrate, unilaterali agli estremi o vicino a sezioni
+   asciutte). Le pendenze non positive, con cui γ_den non avrebbe senso, sono interpolate in WSE fra
+   i livelli validi della stessa sezione e segnalate. Nell'ultima sezione di ogni asta `S` è la
+   pendenza media del fondo dell'asta (condizione di uscita del modello 1D, come in `_BM`).
+4. **Geometria con Engelund**, pannello per pannello (tratto fra due punti consecutivi della
+   spezzata), per ogni WSE. Su ogni pannello i tiranti agli estremi sono h = WSE − z; se un estremo
+   è asciutto il pannello è tagliato dove incontra il pelo libero. Della parte bagnata (larghezza
+   dy, tiranti a e b) si sommano:
+   - area Ω += (a + b)/2 · dy
+   - contorno bagnato p += √(dy² + (b − a)²)
+   - larghezza in superficie W += dy
+
+   e poi RH = Ω/p. Oltre gli estremi della spezzata la sezione non continua: se il livello li
+   supera l'area si ferma alla loro verticale, senza contorno aggiunto (come nello script
+   [ENGELUND/ENGELUND.jl](ENGELUND/ENGELUND.jl)).
+5. **β = 1**, deliberatamente, senza nessun calcolo.
+6. **γ_den** (l'ex `jden`, rinominato per non confonderlo con quello di `_BM`) per l'intera
+   sezione, con la portata dello scalino:
+
+   γ_den = Q² / (g · Ω² · S),   cioè il termine d'attrito del modello 1D è j = u·|u| / (g·γ_den)
+
+   e il **Ks equivalente** di Manning/Strickler, Ks² = Q² / (Ω² · RH^(4/3) · S). Lo script
+   verifica che γ_den = Ks² · RH^(4/3) / g (scarto relativo massimo stampato a terminale, ~1e-16).
+   Ks compare solo nei grafici.
+7. **ΔQ** con la sezione a monte allo stesso scalino, come in `_BM`.
+8. **Righe asciutte** (scalini in cui BASEMENT dà area nulla): la prima ha livello `h_dry` sopra il
+   fondo, le successive sono interpolate fino al primo scalino bagnato. La geometria è calcolata
+   esattamente con Engelund, Ks va da `Ks_dry` a quello del primo scalino bagnato e
+   γ_den = Ks² · RH^(4/3) / g.
+9. **Livelli strettamente crescenti**: le righe con WSE non superiore ai precedenti sono scartate e
+   segnalate, come in `_BM`.
+10. **Derivate** `_s` rispetto al livello, alle differenze in avanti (l'ultima riga ripete la
+    penultima).
+11. **Scrittura** dei file e dei grafici.
+
+### Grafici
+
+Un file `grafici/<nome>.svg` per sezione, con nove riquadri: la sezione inclinata con i livelli
+degli scalini, poi, in funzione del WSE, Q, Ω (con l'area bagnata di BASEMENT tratteggiata per
+confronto), p, W, RH, S, Ks e γ_den. Le righe asciutte ricostruite sono segnate da un cerchio
+rosso. I 738 grafici del Brenta occupano circa 330 MB; con `Grafici = false` non vengono creati.
+
+### Parametri
+
+Costanti in testa a [src/main_engelund.jl](src/main_engelund.jl):
+
+| Costante | Significato |
+|---|---|
+| `CasoDefault` | caso elaborato senza argomenti |
+| `Grafici` | `true`: scrive i grafici per sezione |
+| `g` | accelerazione di gravità [m/s²] |
+| `tol_zref` | scarto tollerato fra `Reference elevation` e quota minima della sezione [m] |
+| `Ks_lim` | intervallo di plausibilità di Ks, usato solo per gli avvisi |
+| `h_dry`, `Ks_dry` | tirante e Ks della prima riga asciutta ricostruita |
+
+### Risultati su `Brenta_completo_40`
+
+Confronto con `output/Brenta_completo_40_BM/` sulle righe con lo stesso livello (30 050 righe),
+come quantili 5 / 25 / 50 / 75 / 95 %:
+
+| Rapporto EN/BM | Quantili | Commento |
+|---|---|---|
+| Ω | 0,85 / 0,94 / 0,97 / 0,99 / 1,03 | nel 62 % delle righe il livello supera almeno un estremo della spezzata, e le due mezze strisce estreme restano fuori |
+| RH | 0,70 / 0,91 / 0,99 / 1,03 / 1,12 | |
+| γ_den / jden | 0,65 / 0,91 / 1,09 / 1,38 / 3,18 | la differenza viene soprattutto dalla pendenza: S (pelo libero) qui, J (energia) in `_BM` |
+
+Ks equivalente: mediana 28, 5–95 % fra 14 e 57 (in `_BM` 27, fra 12 e 39). Avvisi: 727 pendenze
+non positive sostituite, 208 righe scartate perché il livello non cresce, 2616 Ks fuori da 10–50.
+
+---
+
 ## Struttura della cartella
 
 ```
@@ -1091,6 +1208,7 @@ calcolo_tabelle_2Dto1D/
 │   ├── W_check_BM.jl           # controllo dei picchi della larghezza W (incluso da W_check_sezioni_BM.jl)
 │   ├── W_check_sezioni_BM.jl   # controllo di W sulle sezioni passate come argomenti
 │   ├── nodestring_mapper.jl    # geometria delle nodestring dalla mesh (per gli script _EN)
+│   ├── main_engelund.jl        # tabelle delle sezioni con Engelund (_EN)
 │   └── test_mapper.jl          # controllo visivo della geometria delle nodestring
 ├── input/
 │   ├── mesh/                   # mesh di calcolo *computational-mesh.2dm, comune a tutti i casi
