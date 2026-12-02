@@ -7,10 +7,11 @@
     - geometria con Engelund, pannello per pannello (tratto fra due punti della spezzata): area Ω,
       contorno bagnato p, larghezza in superficie W, raggio idraulico RH = Ω/p;
     - β = 1, deliberatamente (nessun calcolo);
-    - per l'intera sezione, con la portata dello scalino e la pendenza del pelo libero S:
-          γ_den = Q² / (g Ω² S)
+    - per l'intera sezione, con la portata dello scalino e la pendenza del pelo libero S = dWSE/ds
+      (NEGATIVA quando il livello scende verso valle, la stessa convenzione di local_slope):
+          γ_den = Q² / (g Ω² |S|) = Q² / (g Ω² (-S))
       equivalente a γ_den = Ks² RH^(4/3) / g con il Ks equivalente di Manning/Strickler
-          Ks² = Q² / (Ω² RH^(4/3) S)
+          Ks² = Q² / (Ω² RH^(4/3) |S|)
       (lo script verifica che le due espressioni coincidano; Ks compare solo nei grafici).
     γ_den è l'ex jden degli script _BM (rinominato per non confonderli): il termine d'attrito del
     modello 1D è j = u|u| / (g γ_den).
@@ -84,8 +85,8 @@ function slope(y, x)
 end
 
 #= PENDENZA DEL PELO LIBERO LUNGO L'ASTA (come negli script _BM)
-    WSE e wet: una riga per scalino, una colonna per sezione, da monte verso valle. Positiva se il
-    livello scende verso valle; differenze centrate se le due adiacenti sono bagnate, altrimenti
+    WSE e wet: una riga per scalino, una colonna per sezione, da monte verso valle. S = dWSE/ds,
+    NEGATIVA se il livello scende verso valle (s cresce verso valle); differenze centrate se le due adiacenti sono bagnate, altrimenti
     unilaterale; NaN se la sezione è asciutta o isolata.
 =#
 function free_surface_slope(WSE, wet, s)
@@ -96,23 +97,24 @@ function free_surface_slope(WSE, wet, s)
         up = (j > 1 && wet[k, j-1]) ? j - 1 : j
         dn = (j < ns && wet[k, j+1]) ? j + 1 : j
         up == dn && continue
-        S[k, j] = (WSE[k, up] - WSE[k, dn]) / (s[dn] - s[up])
+        S[k, j] = (WSE[k, dn] - WSE[k, up]) / (s[dn] - s[up])
     end
     return S
 end
 
-#= PENDENZE NON POSITIVE (come fix_slope! degli script _BM)
-    Con S ≤ 0 (o non definita) γ_den non ha senso: S viene interpolata in WSE fra i livelli validi
-    più vicini della stessa sezione; con un solo livello valido si prende quello; senza nessuno la
-    pendenza media del fondo dell'asta. Ogni sostituzione è segnalata.
+#= PENDENZE NON NEGATIVE: CONTROPENDENZE (come fix_slope! degli script _BM)
+    Una pendenza S ≥ 0 (o non definita) è un livello che non scende verso valle: γ_den verrebbe
+    negativo o infinito. S viene interpolata in WSE fra i livelli validi (S < 0) più vicini della
+    stessa sezione; con un solo livello valido si prende quello; senza nessuno la pendenza media del
+    fondo dell'asta (i_fondo, negativa). Ogni sostituzione è segnalata.
 =#
 function fix_slope!(S, WSE, wet, nomi, i_fondo)
     avvisi = String[]
     nl, ns = size(S)
     orig = copy(S)
     for j in 1:ns, k in 1:nl
-        (wet[k, j] && !(orig[k, j] > 0.0)) || continue
-        ok(m) = wet[m, j] && orig[m, j] > 0.0
+        (wet[k, j] && !(orig[k, j] < 0.0)) || continue
+        ok(m) = wet[m, j] && orig[m, j] < 0.0
         b = findfirst(ok, k+1:nl); b = b === nothing ? nothing : k + b
         a = findlast(ok, 1:k-1)
         if a !== nothing && b !== nothing
@@ -121,13 +123,13 @@ function fix_slope!(S, WSE, wet, nomi, i_fondo)
         elseif a !== nothing || b !== nothing
             m = something(a, b)
             nuova, da = orig[m, j], "presa dalla riga $m"
-        elseif i_fondo > 0.0
+        elseif i_fondo < 0.0
             nuova, da = i_fondo, "pendenza media del fondo"
         else
-            stop_with("ERRORE: la sezione $(nomi[j]) non ha nessuna pendenza positiva e la pendenza media del fondo " *
-                      "dell'asta non è positiva: controllare che s_m cresca verso valle")
+            stop_with("ERRORE: la sezione $(nomi[j]) non ha nessuna pendenza negativa e la pendenza media del fondo " *
+                      "dell'asta non è negativa: controllare che s_m cresca verso valle")
         end
-        push!(avvisi, @sprintf("%-6s riga %2d  WSE=%8.3f  S=%9.6f non positiva, sostituita con %.6f (%s)",
+        push!(avvisi, @sprintf("%-6s riga %2d  WSE=%8.3f  S=%+.6f non negativa (contropendenza), sostituita con %+.6f (%s)",
             nomi[j], k, WSE[k, j], orig[k, j], nuova, da))
         S[k, j] = nuova
     end
@@ -161,11 +163,12 @@ function process_reach(nomi, s, dati, geo, z_argine)
         end
         WSE[.!wet[:, j], j] .= talweg[j]        # righe asciutte: BASEMENT scrive 0
     end
-    i_media = (talweg[1] - talweg[end]) / (s[end] - s[1])
-    talweg[end] < talweg[1] || push!(avvisi, @sprintf("%-6s il talweg sale da monte (%.2f) a valle (%.2f)", nomi[end], talweg[1], talweg[end]))
+    # pendenza media del fondo sull'intera asta, negativa se il fondo scende verso valle
+    i_media = (talweg[end] - talweg[1]) / (s[end] - s[1])
+    i_media < 0 || push!(avvisi, @sprintf("%-6s il talweg sale da monte (%.2f) a valle (%.2f)", nomi[end], talweg[1], talweg[end]))
 
     S = free_surface_slope(WSE, wet, s)
-    append!(avvisi, fix_slope!(S, WSE, wet, nomi, abs(i_media)))
+    append!(avvisi, fix_slope!(S, WSE, wet, nomi, -abs(i_media)))
 
     # ΔQ con la sezione a monte, allo stesso scalino (0 nella prima e se una delle due è asciutta)
     ΔQ = zeros(size(Q))
@@ -174,8 +177,8 @@ function process_reach(nomi, s, dati, geo, z_argine)
     end
 
     # pendenza locale del fondo, negativa se scende verso valle; nell'ultima sezione la media dell'asta
-    local_slope = -vec(free_surface_slope(permutedims(talweg), trues(1, length(nomi)), s))
-    local_slope[end] = -i_media
+    local_slope = vec(free_surface_slope(permutedims(talweg), trues(1, length(nomi)), s))
+    local_slope[end] = i_media
 
     tabelle = Dict{String,DataFrame}()
     err_γ = 0.0
@@ -185,7 +188,7 @@ function process_reach(nomi, s, dati, geo, z_argine)
         η = WSE[:, j]
         Sj = S[:, j]
         # ultima sezione dell'asta: condizione di uscita del modello 1D con la pendenza media del fondo
-        j == length(nomi) && (Sj = fill(abs(i_media), nl))
+        j == length(nomi) && (Sj = fill(-abs(i_media), nl))
         Ω, p, W = zeros(nl), zeros(nl), zeros(nl)
         Ks, γ, Qk = fill(NaN, nl), fill(NaN, nl), copy(Q[:, j])
         ricostruita = falses(nl)
@@ -193,8 +196,8 @@ function process_reach(nomi, s, dati, geo, z_argine)
             Ω[k], p[k], W[k] = engelund(sz, zz, η[k])
             Ω[k] > 0 || stop_with("ERRORE: $n scalino $k, WSE $(η[k]) non bagna la spezzata (Ω = 0)")
             RH = Ω[k] / p[k]
-            γ[k] = Qk[k]^2 / (g * Ω[k]^2 * Sj[k])
-            Ks[k] = sqrt(Qk[k]^2 / (Ω[k]^2 * cbrt(RH)^4 * Sj[k]))
+            γ[k] = Qk[k]^2 / (g * Ω[k]^2 * (-Sj[k]))
+            Ks[k] = sqrt(Qk[k]^2 / (Ω[k]^2 * cbrt(RH)^4 * (-Sj[k])))
             err_γ = max(err_γ, abs(Ks[k]^2 * cbrt(RH)^4 / g / γ[k] - 1))
         end
         # righe asciutte: livello h_dry sopra il fondo nella prima, poi interpolato fino al primo
@@ -206,7 +209,7 @@ function process_reach(nomi, s, dati, geo, z_argine)
             Ks[k] = Ks_dry + θ * (Ks[k1] - Ks_dry)
             RH = Ω[k] / p[k]
             γ[k] = Ks[k]^2 * cbrt(RH)^4 / g
-            Sj[k] = NaN; Qk[k] = Ks[k] * Ω[k] * cbrt(RH)^2 * sqrt(Sj[k1])   # solo per i grafici
+            Sj[k] = NaN; Qk[k] = Ks[k] * Ω[k] * cbrt(RH)^2 * sqrt(-Sj[k1])   # solo per i grafici
             ricostruita[k] = true
         end
         # livelli strettamente crescenti per il modello 1D
@@ -255,9 +258,9 @@ function plot_section(t, n, geo, path)
         pannello(t.p, "Contorno bagnato p", "p [m]"),
         pannello(t.W, "Larghezza W", "W [m]"),
         pannello(t.RH, "Raggio idraulico RH = Ω/p", "RH [m]"),
-        pannello(t.S, "Pendenza del pelo libero S", "S [-]"),
+        pannello(t.S, "Pendenza del pelo libero S (< 0 in discesa)", "S [-]"),
         pannello(t.Ks, "Ks equivalente", "Ks [m^(1/3)/s]"),
-        pannello(t.γ_den, "γ_den = Q²/(g Ω² S)", "γ_den [m]"),
+        pannello(t.γ_den, "γ_den = Q²/(g Ω² |S|)", "γ_den [m]"),
     ]
     fig = plot(pannelli...; layout = (3, 3), size = (1300, 1100), left_margin = 4mm, bottom_margin = 3mm,
                plot_title = "$n - Engelund (cerchi rossi: righe asciutte ricostruite)", plot_titlefontsize = 10)
@@ -335,7 +338,7 @@ function main(caso)
 
     # riepilogo degli avvisi per tipo
     tipi = ["Reference elevation" => "Reference elevation diversa dalla quota minima",
-            "non positiva" => "pendenze non positive sostituite",
+            "contropendenza" => "pendenze non negative (contropendenze) sostituite",
             "livello non crescente" => "righe scartate (livello non crescente)",
             "Ks=" => "Ks fuori da $(Ks_lim)", "talweg sale" => "talweg che sale verso valle"]
     println("Avvisi: $(length(avvisi)) (tutti in avvisi.txt)")

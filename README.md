@@ -1122,11 +1122,15 @@ controllo); da `output/nodestrings/` il file `nodestring_inclinate.jld2`. Ogni s
 2. **Controllo della quota di riferimento**: la `Reference elevation` di BASEMENT deve coincidere
    con la quota più bassa della sezione (`z_fondo`), entro `tol_zref`. Se non coincide è solo un
    avviso. Su `Brenta_completo_40` coincide in tutte le 738 sezioni.
-3. **Pendenza del pelo libero** `S` di ogni sezione a ogni scalino, dal profilo dei livelli lungo
-   l'asta, come `iWSE` in `_BM` (differenze centrate, unilaterali agli estremi o vicino a sezioni
-   asciutte). Le pendenze non positive, con cui γ_den non avrebbe senso, sono interpolate in WSE fra
-   i livelli validi della stessa sezione e segnalate. Nell'ultima sezione di ogni asta `S` è la
-   pendenza media del fondo dell'asta (condizione di uscita del modello 1D, come in `_BM`).
+3. **Pendenza del pelo libero** S = dWSE/ds di ogni sezione a ogni scalino, dal profilo dei
+   livelli lungo l'asta (differenze centrate, unilaterali agli estremi o vicino a sezioni
+   asciutte). Con `s` crescente verso valle, **S è negativa quando il livello scende verso valle**:
+   la stessa convenzione di `local_slope` in `localslope_xcoord.csv`, usata anche nei grafici
+   (attenzione: in `_BM` invece `iWSE` e `J` sono positive in discesa). Le pendenze **non negative**
+   (contropendenze: il livello non scende verso valle), con cui γ_den verrebbe negativo o infinito,
+   sono interpolate in WSE fra i livelli validi (S < 0) della stessa sezione e segnalate.
+   Nell'ultima sezione di ogni asta S è la pendenza media del fondo dell'asta, presa negativa
+   (condizione di uscita del modello 1D, come in `_BM`).
 4. **Geometria con Engelund**, pannello per pannello (tratto fra due punti consecutivi della
    spezzata), per ogni WSE. Su ogni pannello i tiranti agli estremi sono h = WSE − z; se un estremo
    è asciutto il pannello è tagliato dove incontra il pelo libero. Della parte bagnata (larghezza
@@ -1142,9 +1146,9 @@ controllo); da `output/nodestrings/` il file `nodestring_inclinate.jld2`. Ogni s
 6. **γ_den** (l'ex `jden`, rinominato per non confonderlo con quello di `_BM`) per l'intera
    sezione, con la portata dello scalino:
 
-   γ_den = Q² / (g · Ω² · S),   cioè il termine d'attrito del modello 1D è j = u·|u| / (g·γ_den)
+   γ_den = Q² / (g · Ω² · |S|) = Q² / (g · Ω² · (−S)),   cioè il termine d'attrito del modello 1D è j = u·|u| / (g·γ_den)
 
-   e il **Ks equivalente** di Manning/Strickler, Ks² = Q² / (Ω² · RH^(4/3) · S). Lo script
+   e il **Ks equivalente** di Manning/Strickler, Ks² = Q² / (Ω² · RH^(4/3) · |S|). Lo script
    verifica che γ_den = Ks² · RH^(4/3) / g (scarto relativo massimo stampato a terminale, ~1e-16).
    Ks compare solo nei grafici.
 7. **ΔQ** con la sezione a monte allo stesso scalino, come in `_BM`.
@@ -1189,8 +1193,8 @@ come quantili 5 / 25 / 50 / 75 / 95 %:
 | RH | 0,70 / 0,91 / 0,99 / 1,03 / 1,12 | |
 | γ_den / jden | 0,65 / 0,91 / 1,09 / 1,38 / 3,18 | la differenza viene soprattutto dalla pendenza: S (pelo libero) qui, J (energia) in `_BM` |
 
-Ks equivalente: mediana 28, 5–95 % fra 14 e 57 (in `_BM` 27, fra 12 e 39). Avvisi: 727 pendenze
-non positive sostituite, 208 righe scartate perché il livello non cresce, 2616 Ks fuori da 10–50.
+Ks equivalente: mediana 28, 5–95 % fra 14 e 57 (in `_BM` 27, fra 12 e 39). Avvisi: 727 contropendenze
+(S ≥ 0) sostituite, 208 righe scartate perché il livello non cresce, 2616 Ks fuori da 10–50.
 
 ---
 
