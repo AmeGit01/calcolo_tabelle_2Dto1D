@@ -19,10 +19,11 @@
     Uso:  julia --project=. src/main_engelund.jl [<caso>]        (predefinito Brenta_completo_40)
     Legge input/<caso>/ (centerpoints.csv, bankpoints.csv, <prefisso><nome>.csv) e
     output/nodestrings/nodestring_inclinate.jld2; scrive in output/<caso>_EN/:
-    tabella_sezioni.csv, localslope_xcoord.csv, topologia_sezioni.csv, avvisi.txt, grafici/<nome>.svg.
+    tabella_sezioni.csv, localslope_xcoord.csv, topologia_sezioni.csv, avvisi.txt, report.md
+    (righe scartate), grafici/<nome>.svg.
 =#
 
-using JLD2, CSV, DataFrames, Plots, Plots.Measures, Printf
+using JLD2, CSV, DataFrames, Plots, Plots.Measures, Printf, Dates
 
 const ProjectFolder = dirname(@__DIR__)
 const CasoDefault = "Brenta_completo_40"
@@ -182,6 +183,7 @@ function process_reach(nomi, s, dati, geo, z_argine)
 
     tabelle = Dict{String,DataFrame}()
     err_γ = 0.0
+    scarti = Tuple{String,Vector{String}}[]      # (sezione, righe del report delle righe scartate)
     for (j, n) in enumerate(nomi)
         sz, zz = geo[n].s, geo[n].z
         k1 = findfirst(wet[:, j])
@@ -217,6 +219,7 @@ function process_reach(nomi, s, dati, geo, z_argine)
         for k in findall(.!tieni)
             push!(avvisi, @sprintf("%-6s riga %2d  WSE=%8.3f  Q=%7.3f  livello non crescente: riga scartata", n, k, η[k], Qk[k]))
         end
+        any(.!tieni) && push!(scarti, (n, report_scarti(η, Q[:, j], wet[:, j], tieni)))
         RH = Ω ./ p
         t = DataFrame(; WSE = η, Q = Qk, Ω, p, W, RH, S = Sj, Ks, γ_den = γ, ΔQ = ΔQ[:, j],
                       ricostruita, A_BM = A[:, j])[tieni, :]
@@ -231,7 +234,44 @@ function process_reach(nomi, s, dati, geo, z_argine)
     end
     geometria = DataFrame("local_slope" => local_slope, "x_coord_[m]" => s, "talweg_[m]" => talweg,
         "argine_dx_[m]" => [z_argine[n*"_dx"] for n in nomi], "argine_sx_[m]" => [z_argine[n*"_sx"] for n in nomi])
-    return tabelle, geometria, avvisi, err_γ
+    return tabelle, geometria, avvisi, err_γ, scarti
+end
+
+#= REPORT DELLE RIGHE SCARTATE DI UNA SEZIONE
+    Per ogni gruppo di righe scartate mostra le 3 righe precedenti, le scartate e la successiva
+    tenuta, con livello e portata BASEMENT, le variazioni rispetto alla riga prima e il motivo.
+    Una riga è scartata se il suo livello non supera il massimo dei livelli precedenti (il modello 1D
+    vuole WSE strettamente crescenti): si indica quale riga ha quel massimo e se la portata cresce
+    (il livello scende o resta fermo mentre la portata aumenta: tipico di un cambio di regime della
+    corrente) o diminuisce.
+=#
+function report_scarti(η, Q, wet, tieni)
+    nl = length(η)
+    out = String[]
+    da_mostrare = falses(nl)
+    for k in findall(.!tieni)
+        da_mostrare[max(1, k - 3):k] .= true
+        kn = findnext(tieni, k + 1); kn === nothing || (da_mostrare[kn] = true)
+    end
+    push!(out, "| Scalino | WSE [m] | Q [m³/s] | ΔWSE [m] | ΔQ [m³/s] | Esito |")
+    push!(out, "|--:|--:|--:|--:|--:|---|")
+    prec = 0
+    for k in findall(da_mostrare)
+        prec != 0 && k > prec + 1 && push!(out, "| … | | | | | |")
+        dη = k > 1 ? @sprintf("%+.3f", η[k] - η[k-1]) : ""
+        dQ = k > 1 ? @sprintf("%+.3f", Q[k] - Q[k-1]) : ""
+        if tieni[k]
+            esito = wet[k] ? "tenuta" : "tenuta (asciutta in BASEMENT, ricostruita)"
+            push!(out, @sprintf("| %d | %.3f | %.3f | %s | %s | %s |", k, η[k], wet[k] ? Q[k] : 0.0, dη, dQ, esito))
+        else
+            km = argmax(η[1:k-1])
+            esito = @sprintf("**scartata**: WSE non supera il massimo precedente %.3f m (scalino %d, Q %.3f m³/s); %s",
+                η[km], km, Q[km], Q[k] > Q[km] ? "la portata invece è maggiore" : "anche la portata non cresce")
+            push!(out, @sprintf("| **%d** | **%.3f** | **%.3f** | %s | %s | %s |", k, η[k], Q[k], dη, dQ, esito))
+        end
+        prec = k
+    end
+    return out
 end
 
 #= GRAFICO DI UNA SEZIONE
@@ -265,6 +305,48 @@ function plot_section(t, n, geo, path)
     fig = plot(pannelli...; layout = (3, 3), size = (1300, 1100), left_margin = 4mm, bottom_margin = 3mm,
                plot_title = "$n - Engelund (cerchi rossi: righe asciutte ricostruite)", plot_titlefontsize = 10)
     savefig(fig, path)
+end
+
+# report.md: tutte le righe scartate, sezione per sezione (vedi report_scarti), in Markdown
+function scrivi_report(path, caso, scarti, avvisi, nsez)
+    nrighe = count(a -> occursin("livello non crescente", a), avvisi)
+    nscartate(righe) = count(r -> occursin("**scartata**", r), righe)
+    tutte = reduce(vcat, last.(scarti); init = String[])
+    nQ = count(r -> occursin("**scartata**", r) && occursin("portata invece è maggiore", r), tutte)
+    open(path, "w") do io
+        println(io, """
+            # Righe scartate: `$caso`
+
+            Generato da `src/main_engelund.jl` il $(Dates.format(now(), "yyyy-mm-dd HH:MM")).
+
+            Il modello 1D vuole livelli (WSE) strettamente crescenti in ogni tabella. Una riga (scalino di
+            portata BASEMENT) è **scartata** se il suo livello non supera il massimo dei livelli delle righe
+            precedenti della stessa sezione. Livelli e portate sono quelli dei file BASEMENT; le righe
+            asciutte iniziali sono ricostruite (non scartate) e qui hanno portata 0.
+
+            Per ogni gruppo di righe scartate sono riportate le 3 righe precedenti e la successiva tenuta.
+            ΔWSE e ΔQ sono le variazioni rispetto allo scalino precedente; `…` separa gruppi lontani.
+
+            ## Riepilogo
+
+            - Righe scartate: **$nrighe** in **$(length(scarti))** sezioni su $nsez
+            - con portata maggiore di quella della riga di livello massimo (il livello non sale mentre la
+              portata cresce): **$nQ**
+            - con portata non maggiore: **$(nrighe - nQ)**
+
+            | Sezione | Righe scartate |
+            |---|--:|""")
+        for (n, righe) in scarti
+            println(io, "| [$n](#$(lowercase(n))) | $(nscartate(righe)) |")
+        end
+        println(io, "\n## Dettaglio per sezione")
+        for (n, righe) in scarti
+            k = nscartate(righe)
+            println(io, "\n### $n\n\n", k, k == 1 ? " riga scartata" : " righe scartate", "\n")
+            foreach(r -> println(io, r), righe)
+        end
+    end
+    println("Report delle righe scartate: $path")
 end
 
 function main(caso)
@@ -303,6 +385,7 @@ function main(caso)
     cp.asta = first.(cp.nome, 1)
     tabella, geometria, topologia, avvisi = DataFrame[], DataFrame[], DataFrame[], String[]
     err_max = 0.0
+    scarti = Tuple{String,Vector{String}}[]
     tabelle_tutte = Dict{String,DataFrame}()
     n0 = 0
     for asta in sort(unique(cp.asta))
@@ -310,7 +393,8 @@ function main(caso)
         nomi, s = sez.nome, Float64.(sez.s_m)
         length(nomi) >= 2 || stop_with("ERRORE: l'asta $asta ha una sola sezione")
         allunique(s) || stop_with("ERRORE: l'asta $asta ha ascisse s_m ripetute")
-        tabelle, geom, avv, err = process_reach(nomi, s, dati, geo, z_argine)
+        tabelle, geom, avv, err, sc = process_reach(nomi, s, dati, geo, z_argine)
+        append!(scarti, sc)
         err_max = max(err_max, err)
         append!(avvisi, "[$asta] " .* avv)
         merge!(tabelle_tutte, tabelle)
@@ -333,6 +417,7 @@ function main(caso)
     open(joinpath(OutputFolder, "avvisi.txt"), "w") do io
         foreach(a -> println(io, a), avvisi)
     end
+    scrivi_report(joinpath(OutputFolder, "report.md"), caso, scarti, avvisi, nrow(cp))
     @printf("Verifica γ_den = Ks² RH^(4/3)/g: scarto relativo massimo %.1e\n", err_max)
     err_max < 1e-10 || printstyled("ATTENZIONE: le due espressioni di γ_den non coincidono\n"; color = :red, bold = true)
 

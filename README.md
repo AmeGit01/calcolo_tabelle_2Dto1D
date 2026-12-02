@@ -38,7 +38,7 @@ la mesh da `input/mesh/` e scrivono in `output/nodestrings/`.
 | [W_check_BM.jl](src/W_check_BM.jl) | `output/<caso>` | `W_check/` | cerca i picchi della larghezza W che creano problemi nel modello 1D |
 | [W_check_sezioni_BM.jl](src/W_check_sezioni_BM.jl) | `output/<caso>` | `W_check_sezioni/` | stesso controllo, solo sulle sezioni indicate come argomenti |
 | [nodestring_mapper.jl](src/nodestring_mapper.jl) | `input/mesh/*computational-mesh.2dm` | `output/nodestrings/nodestring_piatte.jld2`, `nodestring_inclinate.jld2` | geometria delle sezioni dalla mesh, per gli script `_EN` |
-| [main_engelund.jl](src/main_engelund.jl) | `input/<caso>`, `output/nodestrings/nodestring_inclinate.jld2` | `output/<caso>_EN/`: `tabella_sezioni.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv`, `avvisi.txt`, `grafici/` | tabelle delle sezioni con Engelund, sulla geometria inclinata |
+| [main_engelund.jl](src/main_engelund.jl) | `input/<caso>`, `output/nodestrings/nodestring_inclinate.jld2` | `output/<caso>_EN/`: `tabella_sezioni.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv`, `avvisi.txt`, `report.md`, `grafici/` | tabelle delle sezioni con Engelund, sulla geometria inclinata |
 | [test_mapper.jl](src/test_mapper.jl) | `output/nodestrings/*.jld2` | `output/nodestrings/test_mapper.svg` | controllo visivo di 10 sezioni a caso della geometria |
 
 I primi due lavorano sui risultati 2D, gli altri due **solo sugli output già salvati**, quindi si
@@ -1113,6 +1113,7 @@ controllo); da `output/nodestrings/` il file `nodestring_inclinate.jld2`. Ogni s
 | `localslope_xcoord.csv` | come in `_BM`; il talweg è la quota minima della sezione inclinata |
 | `topologia_sezioni.csv` | come in `_BM` |
 | `avvisi.txt` | tutti gli avvisi (a terminale solo il riepilogo per tipo) |
+| `report.md` | in Markdown, tutte le righe scartate perché il livello non cresce, sezione per sezione: scalino, livello e portata BASEMENT, variazioni rispetto allo scalino precedente e motivo, con le 3 righe precedenti e la successiva tenuta |
 | `grafici/<nome>.svg` | un grafico per sezione (vedi sotto) |
 
 ### Come funziona
