@@ -1,0 +1,682 @@
+#= MAIN_ENGELUND_FR
+    Tabelle delle sezioni per il modello 1D con il metodo di Engelund, DUE tabelle per sezione:
+    corrente lenta (Fr <= 1) e corrente veloce (Fr > 1). Derivato da main_engelund.jl (che resta
+    invariato); scrive in output/<caso>_EN_Fr/.
+
+    La geometria di ogni sezione è la spezzata inclinata di output/nodestrings/nodestring_inclinate.jld2.
+    Livelli e portate sono quelli degli scalini BASEMENT. Per ogni sezione e per ogni scalino:
+    - geometria con Engelund (Ω, p, W, RH = Ω/p), indipendente dal regime;
+    - β = 1 (nessun calcolo);
+    - γ_den = Q² / (g Ω² (-iF5)), con iF5 pendenza del FONDO (talweg) su stencil ±2 sezioni (const stencil_F5),
+      negativa verso valle, ridotta agli estremi dell'asta, indipendente dallo scalino;
+    - numero di Froude Fr = Q / (Ω √(g Ω / W)), che divide le righe fra tabella lenta e veloce;
+    - nessuno scarto di righe per livello non crescente: le righe con WSE non crescente DENTRO una
+      tabella sono tenute e segnalate (avvisi.txt, report.md).
+    Righe con Q = 0 (riga iniziale vuota di BASEMENT): escluse e contate. Righe con Q ≠ 0 e Ω_Engelund = 0:
+    non si ricostruiscono, elenco in righe_asciutte.md e arresto.
+    Riga minima (fondo + h_dry, Ks = Ks_dry) in ENTRAMBE le tabelle.
+    Zona di transizione: se una tabella sta sopra l'altra in WSE (nessuna sovrapposizione), il suo punto più
+    basso è SEMPRE aggiunto come ultima riga della tabella inferiore.
+    CONTROPENDENZE (iF5 >= 0 con lo stencil ±stencil_F5): lo stencil è allargato (h = 3, 4, ...) finché iF5 < 0;
+    se neppure l'intera asta dà una pendenza negativa si usa -|pendenza media del fondo dell'asta|
+    (vedi politica_contropendenze).
+
+    Uso:  julia --project=. src/main_engelund_Fr.jl [<caso>]        (predefinito Brenta_completo_40)
+    Scrive in output/<caso>_EN_Fr/: tabella_sezioni_lenta.csv, tabella_sezioni_veloce.csv,
+    localslope_xcoord.csv, topologia_sezioni.csv, avvisi.txt, report.md, grafici/.
+=#
+
+using JLD2, CSV, DataFrames, Plots, Plots.Measures, Printf, Dates
+
+const ProjectFolder = dirname(@__DIR__)
+const CasoDefault = "Brenta_completo_40"
+const NodestringFile = joinpath(ProjectFolder, "output", "nodestrings", "nodestring_inclinate.jld2")
+const SUFFISSO_OUT = "_EN_Fr"   # cartella di uscita: output/<caso>_EN_Fr
+const Grafici = true            # false: salta i grafici per sezione (sono la parte lenta)
+const g = 9.81                  # [m/s²]
+const tol_zref = 1e-3           # [m], scarto tollerato fra Reference elevation e quota minima della sezione
+const Ks_lim = (10.0, 50.0)     # [m^(1/3)/s], limiti di plausibilità di Ks (solo avvisi)
+# riga minima (fondo + h_dry, Ks_dry) in entrambe le tabelle
+const h_dry = 0.01              # [m]
+const Ks_dry = 35.0             # [m^(1/3)/s] (nella versione main_engelund.jl era 20)
+
+# Pendenza del FONDO iF5 (talweg = z_fondo della sezione inclinata): semi-ampiezza dello stencil centrato,
+# iF5(i) = (z_{i+h} − z_{i−h}) / (s_{i+h} − s_{i−h}), h = stencil_F5 (2 = 5 sezioni). Agli estremi
+# dell'asta lo stencil è ridotto ai dati disponibili (prima sezione 0:+2, seconda −1:+2, ..., ultima −2:0),
+# senza nessun override. iF5 non dipende dallo scalino: è negativa verso valle.
+const stencil_F5 = 2
+# Ks fisso (caso 2, NON implementato): γ_den = Ks²·RH^(4/3)/g. nothing = si usa γ_den = Q²/(g Ω² (-iF5)).
+const Ks_fisso = nothing
+# Politica per le contropendenze del fondo (iF5 >= 0 con lo stencil ±stencil_F5):
+#   :allarga_stencil (predefinita) stencil h = stencil_F5+1, +2, ... (ridotto ai dati disponibili agli estremi
+#                    dell'asta) finché iF5 < 0; se neppure l'intera asta dà iF5 < 0, -|pendenza media del fondo|
+#                    dell'asta (segnalato);
+#   :stop            non corregge: elenca le sezioni in contropendenze.md e si ferma con un errore.
+# Altre alternative possibili, non implementate: :interpola (fra le sezioni vicine), :media_asta (sempre la media).
+const politica_contropendenze = :allarga_stencil
+
+const COL_WSE, COL_Q, COL_A, COL_ZREF = "Mean wse [m]", "Discharge [m3/s]", "Wetted area [m2]", "Reference elevation [m]"
+
+function stop_with(msg)
+    printstyled(msg, "\n"; color = :red, bold = true)
+    exit(1)
+end
+
+function read_csv(path, colonne)
+    isfile(path) || stop_with("ERRORE: file $path inesistente")
+    d = CSV.read(path, DataFrame)
+    mancanti = setdiff(colonne, names(d))
+    isempty(mancanti) || stop_with("ERRORE: in $path mancano le colonne $(join(mancanti, ", "))")
+    return d
+end
+
+#= GEOMETRIA CON ENGELUND
+    Sezione = spezzata (s, z), s dalla sponda sinistra. Per il livello η, su ogni pannello (punti i,
+    i+1) i tiranti agli estremi sono hL = η - z[i], hR = η - z[i+1]; se un estremo è asciutto il
+    pannello è tagliato dove incontra il pelo libero. Contributi della parte bagnata (larghezza dy,
+    tiranti a, b): area (a+b)/2·dy, contorno √(dy² + (b-a)²), larghezza dy.
+    Fuori dalla spezzata la sezione non continua: se il livello supera un estremo, l'area è limitata
+    alla verticale dell'estremo, senza contorno aggiunto (come nello script ENGELUND originale).
+=#
+function engelund(s, z, η)
+    Ω = p = W = 0.0
+    for i in 1:length(s)-1
+        hL, hR = η - z[i], η - z[i+1]
+        (hL > 0 || hR > 0) || continue
+        dy = s[i+1] - s[i]
+        if hL < 0
+            dy *= hR / (hR - hL); hL = 0.0
+        elseif hR < 0
+            dy *= hL / (hL - hR); hR = 0.0
+        end
+        Ω += (hL + hR) / 2 * dy
+        p += hypot(dy, hR - hL)
+        W += dy
+    end
+    return Ω, p, W
+end
+
+# derivata alle differenze in avanti rispetto al livello; l'ultima riga ripete la penultima
+# (tabella di una sola riga: 0; con livello non crescente il passo è <= 0 e la derivata è inf/negativa/NaN)
+function slope(y, x)
+    d = zeros(length(y))
+    length(y) < 2 && return d
+    @. d[1:end-1] = (y[2:end] - y[1:end-1]) / (x[2:end] - x[1:end-1])
+    d[end] = d[end-1]
+    return d
+end
+
+#= PENDENZA LUNGO L'ASTA per la colonna local_slope di localslope_xcoord.csv (invariata rispetto a main_engelund.jl,
+    ±1 sezione, NON usata per γ_den).
+    WSE e wet: una riga per scalino, una colonna per sezione, da monte verso valle. S = dWSE/ds,
+    NEGATIVA se il livello scende verso valle (s cresce verso valle); differenze centrate se le due adiacenti sono bagnate, altrimenti
+    unilaterale; NaN se la sezione è asciutta o isolata.
+=#
+function free_surface_slope(WSE, wet, s)
+    nl, ns = size(WSE)
+    S = fill(NaN, nl, ns)
+    for j in 1:ns, k in 1:nl
+        wet[k, j] || continue
+        up = (j > 1 && wet[k, j-1]) ? j - 1 : j
+        dn = (j < ns && wet[k, j+1]) ? j + 1 : j
+        up == dn && continue
+        S[k, j] = (WSE[k, dn] - WSE[k, up]) / (s[dn] - s[up])
+    end
+    return S
+end
+
+
+#= PENDENZA DEL FONDO iF5
+    talweg e s: una sezione per elemento, da monte verso valle. iF5(j) = (z_hi − z_lo)/(s_hi − s_lo) con
+    lo = max(1, j−h0), hi = min(n, j+h0): stencil ±h0 ridotto ai dati disponibili agli estremi dell'asta
+    (prima sezione 0:+h0, seconda −1:+h0, penultima −h0:+1, ultima −h0:0). Negativa se il fondo scende verso valle.
+    Restituisce iF5 e, per ogni sezione, (lo, hi) come offset rispetto a j.
+=#
+function pendenza_fondo(talweg, s, h0)
+    n = length(talweg)
+    i5 = zeros(n)
+    st = Tuple{Int,Int}[]
+    for j in 1:n
+        lo, hi = max(1, j - h0), min(n, j + h0)
+        i5[j] = (talweg[hi] - talweg[lo]) / (s[hi] - s[lo])
+        push!(st, (lo - j, hi - j))
+    end
+    return i5, st
+end
+
+#= STENCIL ALLARGATO PER LE CONTROPENDENZE
+    Per la sezione j con iF5 >= 0 a ±h0: h = h0+1, h0+2, ... (lo = max(1, j−h), hi = min(n, j+h)) finché
+    iF5 < 0; si arriva al massimo a coprire l'intera asta (lo = 1, hi = n). Restituisce (iF5, h, fallback):
+    se neppure l'intera asta dà iF5 < 0, iF5 = -|pendenza media del fondo dell'asta| e fallback = true.
+=#
+function allarga_stencil(talweg, s, j, h0, i_media)
+    n = length(talweg)
+    for h in h0+1:n
+        lo, hi = max(1, j - h), min(n, j + h)
+        v = (talweg[hi] - talweg[lo]) / (s[hi] - s[lo])
+        v < 0.0 && return v, h, false
+        (lo == 1 && hi == n) && break
+    end
+    return -abs(i_media), n, true
+end
+
+#= ZONA DI TRANSIZIONE
+    Se le due tabelle (escluse le righe minime) non si sovrappongono in WSE, cioè il WSE minimo della superiore
+    è maggiore del WSE massimo dell'inferiore, resta una fascia di livelli non coperta. Il punto più basso della
+    tabella superiore è SEMPRE aggiunto come ULTIMA riga della inferiore (con tutte le sue grandezze, Fr compreso,
+    anche se > 1); le `_s` si calcolano dopo, nel chiamante. Restituisce lenta, veloce, esito (NamedTuple).
+=#
+function transizione(lenta, veloce)
+    esito = (stato = :una_sola, tab = "", scalino = 0, dWSE = NaN)
+    (nrow(lenta) > 1 && nrow(veloce) > 1) || return lenta, veloce, esito
+    Ln, Vn = lenta[2:end, :], veloce[2:end, :]
+    if minimum(Vn.WSE) > maximum(Ln.WSE)
+        basso, alto, nome = lenta, veloce, "lenta"
+    elseif minimum(Ln.WSE) > maximum(Vn.WSE)
+        basso, alto, nome = veloce, lenta, "veloce"
+    else
+        return lenta, veloce, (stato = :sovrapposte, tab = "", scalino = 0, dWSE = NaN)
+    end
+    alto_ne = alto[2:end, :]
+    r = alto_ne[argmin(alto_ne.WSE), :]
+    nuova = DataFrame(r)
+    nuova.aggiunta = [true]
+    dW = r.WSE - basso.WSE[end]
+    if nome == "lenta"
+        lenta = vcat(lenta, nuova; cols = :union)
+    else
+        veloce = vcat(veloce, nuova; cols = :union)
+    end
+    return lenta, veloce, (stato = :aggiunto, tab = nome, scalino = r.scalino, dWSE = dW)
+end
+
+#= ELABORAZIONE DI UN'ASTA
+    nomi: sezioni ordinate da monte verso valle (s_m crescente). Per ogni sezione costruisce la tabella
+    completa `t` (una riga per scalino valido, più la riga minima), la divide in lenta e veloce e applica la
+    zona di transizione. Restituisce: per ogni sezione (t, lenta, veloce, esito), la geometria longitudinale,
+    gli avvisi, lo scarto massimo di γ_den, le sezioni con iF5 ≥ 0 a ±stencil_F5 (con lo stencil finale usato), le
+    righe con Ω = 0 e Q ≠ 0 e il numero di righe con Q = 0 escluse.
+    Colonne di t: scalino (0 = riga minima, 1..nl = scalino BASEMENT), WSE, Q, Ω, p, W, RH, S (= iF5),
+    Ks, γ_den, ΔQ, Fr, regime (:lenta/:veloce; la minima è :lenta), ricostruita (= minima), minima, A_BM.
+=#
+function process_reach(nomi, s, dati, geo, z_argine)
+    avvisi = String[]
+    nl = nrow(dati[nomi[1]])
+    ns = length(nomi)
+    all(nrow(dati[n]) == nl for n in nomi) || stop_with("ERRORE: i file delle sezioni non hanno tutti lo stesso numero di righe")
+    WSE = reduce(hcat, [dati[n][!, COL_WSE] for n in nomi])
+    Q   = reduce(hcat, [dati[n][!, COL_Q] for n in nomi])
+    A   = reduce(hcat, [dati[n][!, COL_A] for n in nomi])
+
+    talweg = [geo[n].z_fondo for n in nomi]
+    # righe con Q = 0 (riga iniziale vuota di BASEMENT): escluse. Le righe con Q < 0 (deflusso inverso) sono tenute e segnalate. Fra le altre, valida = Ω_Engelund(WSE BASEMENT) > 0
+    # (la "Wetted area" di BASEMENT non si usa); Q ≠ 0 con Ω = 0: non si ricostruisce, elenco e arresto (main).
+    valida = falses(nl, ns)
+    asciutte = NamedTuple[]
+    nQ0 = 0
+    for (j, n) in enumerate(nomi)
+        esc = Int[]
+        for k in 1:nl
+            if Q[k, j] == 0.0
+                push!(esc, k); continue
+            end
+            if engelund(geo[n].s, geo[n].z, WSE[k, j])[1] > 0.0
+                valida[k, j] = true
+                Q[k, j] < 0.0 && push!(avvisi, @sprintf("%-6s scalino %2d  WSE=%8.3f  Q=%8.3f NEGATIVA (riga tenuta; Fr negativo, regime lento)", n, k, WSE[k, j], Q[k, j]))
+            else
+                push!(asciutte, (sezione = n, k = k, WSE = WSE[k, j], Q = Q[k, j], A_BM = A[k, j]))
+            end
+        end
+        nQ0 += length(esc)
+        isempty(esc) || push!(avvisi, @sprintf("%-6s %d righe con Q = 0 escluse (scalini %s)", n, length(esc), join(esc, ",")))
+        any(valida[:, j]) || isempty(asciutte) || continue
+        any(valida[:, j]) || stop_with("ERRORE: la sezione $n non ha nessuna riga valida")
+        zr = unique(dati[n][valida[:, j], COL_ZREF])
+        for z in zr
+            abs(z - talweg[j]) <= tol_zref || push!(avvisi, @sprintf("%-6s Reference elevation %.3f diversa dalla quota minima della sezione %.3f (scarto %+.3f m)",
+                n, z, talweg[j], z - talweg[j]))
+        end
+    end
+    i_media = (talweg[end] - talweg[1]) / (s[end] - s[1])
+    i_media < 0 || push!(avvisi, @sprintf("%-6s il talweg sale da monte (%.2f) a valle (%.2f)", nomi[end], talweg[1], talweg[end]))
+
+    # pendenza del fondo iF5; con iF5 >= 0 (contropendenza) si applica politica_contropendenze
+    iF5, stenc = pendenza_fondo(talweg, s, stencil_F5)
+    contro = NamedTuple[]
+    for j in 1:ns
+        iF5[j] < 0.0 && continue
+        lo, hi = stenc[j]
+        c = (sezione = nomi[j], j = j, iF5 = iF5[j], lo = lo, hi = hi, z_lo = talweg[j+lo], z_hi = talweg[j+hi],
+             h = stencil_F5, iF5_finale = iF5[j], fallback = false)
+        if politica_contropendenze == :allarga_stencil
+            v, h, fb = allarga_stencil(talweg, s, j, stencil_F5, i_media)
+            iF5[j] = v
+            c = merge(c, (h = h, iF5_finale = v, fallback = fb))
+            push!(avvisi, @sprintf("%-6s iF5 = %+.6f >= 0 con stencil ±%d: stencil allargato a ±%d, iF5 = %+.6f%s", nomi[j], c.iF5, stencil_F5, h, v,
+                fb ? " (FALLBACK: pendenza media del fondo dell'asta, nessuno stencil dà iF5 < 0)" : ""))
+        end
+        push!(contro, c)
+    end
+
+    # ΔQ con la sezione a monte allo stesso scalino; 0 nella prima sezione e se la riga di una delle due sezioni
+    # è esclusa (Q = 0) o non valida (come la logica originale "0 se una delle due è asciutta")
+    ΔQ = zeros(size(Q))
+    for j in 2:ns, k in 1:nl
+        (valida[k, j] && valida[k, j-1]) && (ΔQ[k, j] = Q[k, j] - Q[k, j-1])
+    end
+
+    local_slope = vec(free_surface_slope(permutedims(talweg), trues(1, ns), s))
+    local_slope[end] = i_media
+
+    res = Dict{String,NamedTuple}()
+    err_γ = 0.0
+    for (j, n) in enumerate(nomi)
+        sz, zz = geo[n].s, geo[n].z
+        Sj = iF5[j]
+        w = findall(valida[:, j])
+        Ω, p, W = zeros(length(w)), zeros(length(w)), zeros(length(w))
+        Ks, γ = fill(NaN, length(w)), fill(NaN, length(w))
+        for (i, k) in enumerate(w)
+            Ω[i], p[i], W[i] = engelund(sz, zz, WSE[k, j])
+            RH = Ω[i] / p[i]
+            Sj < 0.0 || continue            # solo con politica :stop (contropendenza non corretta): lo script si ferma più avanti
+            γ[i] = Q[k, j]^2 / (g * Ω[i]^2 * (-Sj))      # caso 1 (Ks_fisso === nothing); il caso 2 non è implementato
+            Ks[i] = sqrt(Q[k, j]^2 / (Ω[i]^2 * cbrt(RH)^4 * (-Sj)))
+            err_γ = max(err_γ, abs(Ks[i]^2 * cbrt(RH)^4 / g / γ[i] - 1))
+        end
+        # riga minima (scalino 0): fondo + h_dry, geometria esatta, Ks = Ks_dry, γ_den = Ks² RH^(4/3)/g;
+        # Q ricostruita con Manning e iF5 (solo per Fr)
+        ηm = talweg[j] + h_dry
+        Ωm, pm, Wm = engelund(sz, zz, ηm)
+        Ωm > 0 || stop_with("ERRORE: $n riga minima, WSE $ηm non bagna la spezzata (Ω = 0)")
+        RHm = Ωm / pm
+        Sref = Sj < 0.0 ? -Sj : NaN
+        pre = DataFrame(scalino = [0], WSE = [ηm], Q = [Ks_dry * Ωm * cbrt(RHm)^2 * sqrt(Sref)], Ω = [Ωm], p = [pm], W = [Wm],
+            RH = [RHm], S = [Sj], Ks = [Ks_dry], γ_den = [Ks_dry^2 * cbrt(RHm)^4 / g], ΔQ = [0.0])
+        pre.ricostruita = [true]; pre.minima = [true]; pre.A_BM = [NaN]
+        bag = DataFrame(scalino = w, WSE = WSE[w, j], Q = Q[w, j], Ω = Ω, p = p, W = W,
+            RH = Ω ./ p, S = fill(Sj, length(w)), Ks = Ks, γ_den = γ, ΔQ = ΔQ[w, j])
+        bag.ricostruita = falses(length(w)); bag.minima = falses(length(w)); bag.A_BM = A[w, j]
+        t = vcat(pre, bag)
+        t.Fr = t.Q ./ (t.Ω .* sqrt.(g .* t.Ω ./ t.W))
+        t.regime = [(r.minima || r.Fr <= 1.0) ? :lenta : :veloce for r in eachrow(t)]
+        t.β = ones(nrow(t))
+        t.aggiunta = falses(nrow(t))
+        lenta = t[t.regime .== :lenta, :]
+        veloce = vcat(t[1:1, :], t[t.regime .== :veloce, :])
+        lenta, veloce, esito = transizione(lenta, veloce)
+        for tab in (lenta, veloce)
+            for c in ("Ω", "β", "γ_den", "W", "RH", "ΔQ", "Fr")
+                tab[!, c*"_s"] = slope(tab[!, c], tab.WSE)
+            end
+        end
+        for (nm, tb) in (("lenta", lenta), ("veloce", veloce))
+            for i in 2:nrow(tb)
+                tb.WSE[i] > maximum(tb.WSE[1:i-1]) && continue
+                push!(avvisi, @sprintf("%-6s scalino %2d  WSE=%8.3f  Q=%7.3f  Fr=%.3f  livello non crescente nella tabella %s (riga tenuta)",
+                    n, tb.scalino[i], tb.WSE[i], tb.Q[i], tb.Fr[i], nm))
+            end
+        end
+        esito.stato == :aggiunto && push!(avvisi, @sprintf("%-6s punto aggiunto in fondo alla tabella %s: scalino %d, ΔWSE = %.3f m",
+            n, esito.tab, esito.scalino, esito.dWSE))
+        for k in findall(.!t.minima)
+            Ks_lim[1] <= t.Ks[k] <= Ks_lim[2] || push!(avvisi, @sprintf("%-6s WSE=%8.3f  Q=%7.3f  Ks=%.2f", n, t.WSE[k], t.Q[k], t.Ks[k]))
+        end
+        res[n] = (t = t, lenta = lenta, veloce = veloce, esito = esito, iF5 = Sj)
+    end
+    geometria = DataFrame("local_slope" => local_slope, "x_coord_[m]" => s, "talweg_[m]" => talweg,
+        "argine_dx_[m]" => [z_argine[n*"_dx"] for n in nomi], "argine_sx_[m]" => [z_argine[n*"_sx"] for n in nomi])
+    return res, geometria, avvisi, err_γ, contro, asciutte, nQ0
+end
+
+#= RIGHE CON Q > 0 E Ω_Engelund = 0: non si ricostruiscono, si elencano in righe_asciutte.md e ci si ferma.
+=#
+function ferma_asciutte(OutputFolder, caso, asc, ncontro)
+    mkpath(OutputFolder)
+    nsez = length(unique(a.sezione for a in asc))
+    open(joinpath(OutputFolder, "righe_asciutte.md"), "w") do io
+        println(io, "# Righe con Q ≠ 0 e Ω_Engelund = 0: `$caso`\n")
+        println(io, "Generato da `src/main_engelund_Fr.jl` il $(Dates.format(now(), "yyyy-mm-dd HH:MM")).\n")
+        println(io, "**$(length(asc))** righe in **$nsez** sezioni. Contropendenze di iF5: $ncontro.\n")
+        println(io, "| Sezione | Scalino | WSE BASEMENT [m] | Q [m³/s] | Wetted area BASEMENT [m²] |\n|---|--:|--:|--:|--:|")
+        for a in asc
+            println(io, @sprintf("| %s | %d | %.3f | %.3f | %.3f |", a.sezione, a.k, a.WSE, a.Q, a.A_BM))
+        end
+    end
+    stop_with("ERRORE: $(length(asc)) righe con Q ≠ 0 e Ω_Engelund = 0 in $nsez sezioni (non ricostruite). Elenco in " *
+              joinpath(OutputFolder, "righe_asciutte.md") * "\nPrime 20 (sezione scalino WSE Q A_BM):\n" *
+              join([@sprintf("  %s  scalino %2d  WSE=%8.3f  Q=%8.3f  A_BM=%8.3f", a.sezione, a.k, a.WSE, a.Q, a.A_BM) for a in asc[1:min(20, end)]], "\n"))
+end
+
+#= CONTROPENDENZE DEL FONDO (iF5 >= 0): elenco in contropendenze.md e arresto (politica_contropendenze == :stop)
+=#
+function ferma_contropendenze(OutputFolder, caso, contro; fermati = true)
+    mkpath(OutputFolder)
+    nrist = count(c -> (c.lo, c.hi) != (-stencil_F5, stencil_F5), contro)
+    open(joinpath(OutputFolder, "contropendenze.md"), "w") do io
+        println(io, "# Contropendenze del fondo iF5: `$caso`\n")
+        println(io, "Generato da `src/main_engelund_Fr.jl` il $(Dates.format(now(), "yyyy-mm-dd HH:MM")) con `stencil_F5 = $stencil_F5`.\n")
+        println(io, "Sezioni con pendenza del fondo iF5 = (z_hi − z_lo)/(s_hi − s_lo) >= 0 (z = quota minima della sezione). Con `politica_contropendenze = :stop` non vengono corrette: lo script si ferma.\n")
+        println(io, "- Sezioni con iF5 >= 0: **$(length(contro))**")
+        println(io, "- con stencil ridotto agli estremi dell'asta: $nrist\n")
+        println(io, "| Indice | Sezione | iF5 | Stencil (offset) | z_lo [m] | z_hi [m] |\n|--:|---|--:|---|--:|--:|")
+        for c in contro
+            println(io, @sprintf("| %d | %s | %+.6f | %+d:%+d | %.3f | %.3f |", c.indice, c.sezione, c.iF5, c.lo, c.hi, c.z_lo, c.z_hi))
+        end
+    end
+    fermati || return
+    msg = "ERRORE: $(length(contro)) sezioni con iF5 >= 0 (stencil_F5 = $stencil_F5); politica :stop, nessuna correzione.\n" *
+          "Elenco in $(joinpath(OutputFolder, "contropendenze.md")) (indice sezione iF5 stencil z_lo z_hi):\n" *
+          join([@sprintf("  %4d  %s  iF5=%+.6f  stencil %+d:%+d  z_lo=%.3f  z_hi=%.3f", c.indice, c.sezione, c.iF5, c.lo, c.hi, c.z_lo, c.z_hi)
+                for c in contro[1:min(60, end)]], "\n") *
+          "\nDecidere la politica (:allarga_stencil, :interpola, :media_asta, ...) e implementarla."
+    stop_with(msg)
+end
+
+#= GRAFICO DI UNA SEZIONE
+    Sezione inclinata con i livelli degli scalini, poi le grandezze in funzione del livello. Lenta in
+    blu, veloce in rosso. La riga minima (primo punto di ogni tabella) NON è collegata agli altri punti: rombo
+    vuoto. Il punto aggiunto nella zona di transizione ha una stella vuota. Se le due tabelle non si raccordano
+    (sovrapposte), l'ultimo punto della lenta e il primo della
+    veloce sono uniti da una linea grigia tratteggiata. Nove riquadri (3×3); la pendenza iF5 non è tracciata.
+=#
+function plot_section(r, n, geo, path)
+    common = (legend = false, titlefontsize = 9, tickfontsize = 6, guidefontsize = 7, ylabel = "WSE [m]")
+    L, V = r.lenta, r.veloce
+    function pannello(col, titolo, xlabel; extra = false, vline1 = false)
+        p = plot(; title = titolo, xlabel, common...)
+        for (tab, c) in ((L, :royalblue), (V, :crimson))
+            x = tab[!, col]
+            mn, ag = tab.minima, tab.aggiunta
+            ne = .!mn
+            extra && plot!(p, tab.A_BM[ne .& .!ag], tab.WSE[ne .& .!ag]; color = :gray60, ls = :dash, lw = 1)
+            plot!(p, x[ne], tab.WSE[ne]; color = c, lw = 1.2, marker = :circle, ms = 2, msw = 0)
+            any(mn) && scatter!(p, x[mn], tab.WSE[mn]; color = :white, markerstrokecolor = c, marker = :diamond, ms = 4.5)
+            any(ag) && scatter!(p, x[ag], tab.WSE[ag]; color = :white, markerstrokecolor = c, marker = :star5, ms = 6)
+        end
+        if !any(L.aggiunta) && !any(V.aggiunta) && nrow(L) > 1 && nrow(V) > 1
+            plot!(p, [L[end, col], V[2, col]], [L.WSE[end], V.WSE[2]]; color = :gray50, ls = :dot, lw = 1)
+        end
+        vline1 && vline!(p, [1.0]; color = :gray50, ls = :dash, lw = 1)   # dopo i dati, per non alterare gli assi
+        return p
+    end
+    sez = plot(geo.s, geo.z; title = "$n  sezione inclinata", xlabel = "s dalla sponda sinistra [m]",
+               color = :blue, lw = 1.5, marker = :circle, ms = 2, msw = 0, common..., ylabel = "z [m]")
+    hline!(sez, r.t.WSE; color = :steelblue, alpha = 0.25, lw = 0.5)
+    pannelli = [
+        sez,
+        pannello(:Q, "Portata Q (BASEMENT)", "Q [m³/s]"),
+        pannello(:Ω, "Area Ω, Ω BASEMENT (tratt.)", "Ω [m²]"; extra = true),
+        pannello(:p, "Contorno bagnato p", "p [m]"),
+        pannello(:W, "Larghezza W", "W [m]"),
+        pannello(:RH, "Raggio idraulico RH = Ω/p", "RH [m]"),
+        pannello(:Ks, "Ks equivalente", "Ks [m^(1/3)/s]"),
+        pannello(:γ_den, "γ_den = Q²/(g Ω² (-iF5))", "γ_den [m]"),
+        pannello(:Fr, "Numero di Froude (tratt.: Fr = 1)", "Fr [-]"; vline1 = true),
+    ]
+    fig = plot(pannelli...; layout = (3, 3), size = (1300, 1100), left_margin = 4mm, bottom_margin = 3mm,
+               plot_title = "$n - Engelund (blu: lenta, rosso: veloce; rombo vuoto: riga minima; stella: punto aggiunto)", plot_titlefontsize = 10)
+    savefig(fig, path)
+end
+
+const SEZ_EVIDENZA = ["B02100", "B13050", "B29250", "B25750", "V00400"]
+
+#= report.md: riepilogo, punti aggiunti, righe non crescenti senza cambio di regime, indice e dettaglio per sezione
+=#
+function scrivi_report(path, caso, tutte, nomi_ord, avvisi, nQ0, allargate)
+    nrig(tb) = count(.!tb.minima .& .!tb.aggiunta)       # righe BASEMENT (senza minima né punto aggiunto)
+    nlenta = sum(nrig(tutte[n].lenta) for n in nomi_ord)
+    nvel = sum(nrig(tutte[n].veloce) for n in nomi_ord)
+    nmin = length(nomi_ord)
+    soloL = [n for n in nomi_ord if nrig(tutte[n].veloce) == 0]
+    soloV = [n for n in nomi_ord if nrig(tutte[n].lenta) == 0 && nrig(tutte[n].veloce) > 0]
+    entr = [n for n in nomi_ord if nrig(tutte[n].lenta) > 0 && nrig(tutte[n].veloce) > 0]
+    stato(n) = tutte[n].esito.stato
+    sovr = [n for n in nomi_ord if stato(n) == :sovrapposte]
+    agg = [n for n in nomi_ord if stato(n) == :aggiunto]
+    # righe non crescenti: dentro la tabella (come scritta) e globali (senza cambio di regime)
+    dentro = Dict{String,Vector{Tuple{String,Int}}}()
+    for n in nomi_ord, (nm, tb) in (("lenta", tutte[n].lenta), ("veloce", tutte[n].veloce))
+        for i in 2:nrow(tb)
+            tb.WSE[i] > maximum(tb.WSE[1:i-1]) || push!(get!(dentro, n, Tuple{String,Int}[]), (nm, tb.scalino[i]))
+        end
+    end
+    senza = NamedTuple[]
+    cambio = 0
+    for n in nomi_ord
+        t = tutte[n].t; w = t[.!t.minima, :]
+        for i in 2:nrow(w)
+            km = argmax(w.WSE[1:i-1])
+            w.WSE[i] > w.WSE[km] && continue
+            if w.regime[i] == w.regime[km]
+                push!(senza, (sezione = n, k = w.scalino[i], WSE = w.WSE[i], Q = w.Q[i], Fr = w.Fr[i], reg = w.regime[i],
+                              km = w.scalino[km], WSEm = w.WSE[km], Qm = w.Q[km]))
+            else
+                cambio += 1
+            end
+        end
+    end
+    ndentro = sum(length.(values(dentro)); init = 0)
+    open(path, "w") do io
+        println(io, """
+            # Tabelle lenta / veloce: `$caso`
+
+            Generato da `src/main_engelund_Fr.jl` il $(Dates.format(now(), "yyyy-mm-dd HH:MM")) con `stencil_F5 = $stencil_F5`, `Ks_dry = $Ks_dry`.
+
+            Fr = Q / (Ω √(g Ω / W)) con Ω e W da Engelund e Q da BASEMENT. Fr ≤ 1: tabella lenta; Fr > 1: veloce.
+            γ_den = Q² / (g Ω² (−iF5)) con iF5 pendenza del fondo (talweg) su stencil ±$stencil_F5, ridotto agli estremi dell'asta.
+            La riga minima (fondo + $(h_dry) m, Ks = $Ks_dry) è in entrambe le tabelle; la sua Q è ricostruita, Fr solo indicativa.
+            Le righe con Q = 0 (riga iniziale vuota di BASEMENT) sono escluse: **$nQ0** righe.
+            Bagnato = Ω_Engelund(WSE BASEMENT) > 0.
+
+            ## Riepilogo
+
+            - Sezioni: $nmin. Righe lente (BASEMENT, senza minima né punti aggiunti): **$nlenta**; righe veloci: **$nvel**
+            - Righe minime: $nmin per tabella
+            - Sezioni con sola lenta: **$(length(soloL))**; sola veloce (nessuna riga lenta BASEMENT): **$(length(soloV))**; entrambe: **$(length(entr))**
+            - Zona di transizione (una tabella sopra l'altra): punto **aggiunto** in **$(length(agg))** sezioni; tabelle **sovrapposte** in WSE (nessun buco, nulla da aggiungere): **$(length(sovr))**; una sola tabella con righe BASEMENT: **$(length(soloL) + length(soloV))**
+            - Sezioni con iF5 ≥ 0 a ±$stencil_F5 (stencil allargato, vedi sotto): **$(length(allargate))**, di cui con fallback alla pendenza media dell'asta: **$(count(c -> c.fallback, allargate))**
+            - Righe con WSE non crescente DENTRO la propria tabella (tenute): **$ndentro** in $(length(dentro)) sezioni
+            - Righe in cui il livello non supera il massimo precedente (scalini BASEMENT, ordine di scalino): **$(length(senza) + cambio)**,
+              di cui con cambio di regime rispetto alla riga del massimo: **$cambio**, **senza** cambio di regime: **$(length(senza))**
+
+            ## Sezioni in evidenza
+
+            | Sezione | Righe lente | Righe veloci | Transizione | Non crescenti nella tabella |
+            |---|--:|--:|---|--:|""")
+        for n in SEZ_EVIDENZA
+            n in nomi_ord || continue
+            println(io, "| [$n](#$(lowercase(n))) | $(nrig(tutte[n].lenta)) | $(nrig(tutte[n].veloce)) | $(stato(n)) | $(length(get(dentro, n, []))) |")
+        end
+        println(io, "\n## Punti aggiunti nella zona di transizione\n")
+        println(io, "Quando il WSE minimo (riga minima esclusa) di una tabella supera il WSE massimo dell'altra (nessuna sovrapposizione), il punto più basso della superiore è SEMPRE aggiunto come ultima riga dell'inferiore (con tutte le sue grandezze, Fr compreso) e le `_s` dell'inferiore sono ricalcolate.\n")
+        println(io, "| Sezione | Tabella inferiore | Scalino del punto | ΔWSE [m] |\n|---|---|--:|--:|")
+        for n in nomi_ord
+            e = tutte[n].esito
+            e.stato == :aggiunto || continue
+            println(io, @sprintf("| [%s](#%s) | %s | %d | %.3f |", n, lowercase(n), e.tab, e.scalino, e.dWSE))
+        end
+        println(io, "\n## Stencil di iF5 allargato (contropendenze)\n")
+        if isempty(allargate)
+            println(io, "Nessuna sezione con iF5 ≥ 0 a ±$stencil_F5.")
+        else
+            println(io, "Sezioni con iF5 ≥ 0 con lo stencil ±$stencil_F5; politica `$politica_contropendenze`.\n")
+            println(io, "| Indice | Sezione | iF5 (±$stencil_F5) | h finale | iF5 finale | Fallback |\n|--:|---|--:|--:|--:|---|")
+            for c in allargate
+                println(io, @sprintf("| %d | [%s](#%s) | %+.6f | %d | %+.6f | %s |", c.indice, c.sezione, lowercase(c.sezione), c.iF5, c.h, c.iF5_finale, c.fallback ? "sì (media asta)" : "no"))
+            end
+        end
+        println(io, "\n## Livello non crescente senza cambio di regime\n")
+        if isempty(senza)
+            println(io, "Nessun caso.")
+        else
+            println(io, "Scalino (BASEMENT) il cui WSE non supera il massimo degli scalini precedenti, con lo stesso regime della riga che ha quel massimo.\n")
+            println(io, "| Sezione | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Scalino del massimo | WSE max [m] | Q max [m³/s] |\n|---|--:|--:|--:|--:|---|--:|--:|--:|")
+            for c in senza
+                println(io, @sprintf("| [%s](#%s) | %d | %.3f | %.3f | %.3f | %s | %d | %.3f | %.3f |", c.sezione, lowercase(c.sezione),
+                    c.k, c.WSE, c.Q, c.Fr, c.reg, c.km, c.WSEm, c.Qm))
+            end
+        end
+        println(io, "\n## Indice\n")
+        ordine = vcat(filter(in(nomi_ord), SEZ_EVIDENZA), setdiff(nomi_ord, SEZ_EVIDENZA))
+        println(io, join(["[$n](#$(lowercase(n)))" for n in ordine], " · "))
+        println(io, "\n## Dettaglio per sezione\n")
+        println(io, "Per ogni sezione: scalino (0 = riga minima), WSE, Q (BASEMENT; ricostruita per la riga minima), Fr, regime e tabella di appartenenza. In **grassetto** le righe con WSE non crescente dentro la propria tabella.\n")
+        for n in ordine
+            r = tutte[n]
+            nd = get(dentro, n, Tuple{String,Int}[])
+            println(io, "### $n\n")
+            println(io, "Lenta: $(nrow(r.lenta)) righe, veloce: $(nrow(r.veloce)) righe (minima inclusa in entrambe); iF5 = $(@sprintf("%.6f", r.iF5)); transizione: $(r.esito.stato); non crescenti nella tabella: $(length(nd)).\n")
+            println(io, "| Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |\n|--:|--:|--:|--:|---|---|")
+            for row in eachrow(r.t)
+                bad = any(x -> x[2] == row.scalino && !row.minima, nd)
+                nota = row.minima ? "minima (in entrambe)" : ""
+                bad && (nota *= " non crescente in " * join([x[1] for x in nd if x[2] == row.scalino], "/"))
+                (r.esito.stato == :aggiunto && row.scalino == r.esito.scalino && !row.minima) && (nota *= " punto aggiunto in fondo alla tabella $(r.esito.tab)")
+                f = bad ? "**" : ""
+                println(io, @sprintf("| %s%d%s | %s%.3f%s | %s%.3f%s | %s%.3f%s | %s | %s |", f, row.scalino, f, f, row.WSE, f, f, row.Q, f, f, row.Fr, f, row.regime, nota))
+            end
+            println(io)
+        end
+    end
+    println("Report: $path")
+    return (nlenta = nlenta, nvel = nvel, soloL = length(soloL), soloV = length(soloV), entr = length(entr),
+            sovr = length(sovr), aggiunti = length(agg), allargate = length(allargate), ndentro = ndentro, nsenza = length(senza), ncambio = cambio)
+end
+
+const COLONNE = ["sezione", "WSE", "Ω", "Ω_s", "β", "β_s", "γ_den", "γ_den_s", "W", "W_s", "RH", "RH_s", "ΔQ", "ΔQ_s", "Fr", "Fr_s"]
+function righe_csv(num, tb)
+    d = DataFrame("sezione" => fill(num, nrow(tb)))
+    for c in COLONNE[2:end]
+        d[!, c] = tb[!, c]
+    end
+    return d
+end
+
+# controlli interni sulle tabelle finali: Fr (escluse riga minima e punto aggiunto) e ogni scalino in una sola tabella
+function verifica_interna(tutte, nomi_ord)
+    nL = nV = nscal = 0
+    for n in nomi_ord
+        r = tutte[n]
+        L, V = r.lenta, r.veloce
+        nL += count((L.Fr .> 1.0) .& .!L.minima .& .!L.aggiunta)
+        nV += count((V.Fr .<= 1.0) .& .!V.minima .& .!V.aggiunta)
+        sL = L.scalino[.!L.minima .& .!L.aggiunta]; sV = V.scalino[.!V.minima .& .!V.aggiunta]
+        isempty(intersect(sL, sV)) && sort(vcat(sL, sV)) == sort(r.t.scalino[.!r.t.minima]) || (nscal += 1)
+    end
+    println("Verifica interna: Fr > 1 nelle lente $nL, Fr <= 1 nelle veloci $nV, sezioni con scalini non in una sola tabella $nscal")
+    return nL == 0 && nV == 0 && nscal == 0
+end
+
+function main(caso)
+    t0 = time()
+    InputFolder = joinpath(ProjectFolder, "input", caso)
+    OutputFolder = joinpath(ProjectFolder, "output", caso * SUFFISSO_OUT)
+    isdir(InputFolder) || stop_with("ERRORE: cartella $InputFolder inesistente")
+    isfile(NodestringFile) || stop_with("ERRORE: $NodestringFile inesistente: lanciare prima src/nodestring_mapper.jl")
+
+    I = load(NodestringFile, "sezioni")
+    geo = Dict(I.nome[j] => (s = I.s[j], z = I.z[j], z_fondo = I.z_fondo[j]) for j in eachindex(I.nome))
+
+    cp = read_csv(joinpath(InputFolder, "centerpoints.csv"), ["nome", "s_m"])
+    cp.nome = String.(strip.(string.(cp.nome)))
+    bp = read_csv(joinpath(InputFolder, "bankpoints.csv"), ["nome", "z_dtm"])
+    z_argine = Dict(String(strip(string(r.nome))) => Float64(r.z_dtm) for r in eachrow(bp))
+
+    senza_geo = setdiff(cp.nome, keys(geo))
+    isempty(senza_geo) || stop_with("ERRORE: sezioni di centerpoints.csv non presenti in $NodestringFile: $(join(senza_geo, " "))")
+    senza_arg = [n*l for n in cp.nome for l in ("_sx", "_dx") if !haskey(z_argine, n*l)]
+    isempty(senza_arg) || stop_with("ERRORE: in bankpoints.csv mancano $(join(senza_arg, " "))")
+
+    files = readdir(InputFolder)
+    prefissi = Set(f[1:end-length(n)-4] for n in cp.nome for f in files if endswith(f, n * ".csv") && f != n * ".csv")
+    length(prefissi) == 1 || stop_with("ERRORE: prefissi dei file delle sezioni non univoci: $(collect(prefissi))")
+    prefisso = only(prefissi)
+    mancanti = [n for n in cp.nome if !isfile(joinpath(InputFolder, prefisso * n * ".csv"))]
+    isempty(mancanti) || stop_with("ERRORE: mancano i file delle sezioni $(join(mancanti, " "))")
+    dati = Dict(n => read_csv(joinpath(InputFolder, prefisso * n * ".csv"), [COL_WSE, COL_Q, COL_A, COL_ZREF]) for n in cp.nome)
+    println("Input:  $InputFolder ($(nrow(cp)) sezioni, file $(prefisso)<nome>.csv)")
+    println("Geometria: $NodestringFile")
+    println("Output: $OutputFolder   (stencil_F5 = $stencil_F5, politica contropendenze: $politica_contropendenze)")
+
+    cp.asta = first.(cp.nome, 1)
+    lenta, veloce, geometria, topologia, avvisi = DataFrame[], DataFrame[], DataFrame[], DataFrame[], String[]
+    err_max = 0.0
+    contro_tutte = NamedTuple[]
+    asciutte_tutte = NamedTuple[]
+    tutte = Dict{String,NamedTuple}()
+    nomi_ord = String[]
+    nQ0_tot = 0
+    n0 = 0
+    for asta in sort(unique(cp.asta))
+        sez = sort(cp[cp.asta .== asta, :], :s_m)
+        nomi, s = sez.nome, Float64.(sez.s_m)
+        length(nomi) >= 2 || stop_with("ERRORE: l'asta $asta ha una sola sezione")
+        allunique(s) || stop_with("ERRORE: l'asta $asta ha ascisse s_m ripetute")
+        res, geom, avv, err, contro, asc, nQ0 = process_reach(nomi, s, dati, geo, z_argine)
+        append!(contro_tutte, [merge(c, (indice = n0 + c.j,)) for c in contro]); append!(asciutte_tutte, asc)
+        nQ0_tot += nQ0
+        err_max = max(err_max, err)
+        append!(avvisi, "[$asta] " .* avv)
+        merge!(tutte, res)
+        append!(nomi_ord, nomi)
+        for (j, n) in enumerate(nomi)
+            push!(lenta, righe_csv(n0 + j, res[n].lenta))
+            push!(veloce, righe_csv(n0 + j, res[n].veloce))
+        end
+        push!(geometria, insertcols(geom, 1, "section" => n0 .+ (1:length(nomi))))
+        push!(topologia, DataFrame("section" => n0 .+ (1:length(nomi)), "nome" => nomi, "asta" => asta, "x_coord_[m]" => s))
+        @printf("Asta %s: %d sezioni (%d-%d)\n", asta, length(nomi), n0 + 1, n0 + length(nomi))
+        n0 += length(nomi)
+    end
+    @printf("Righe con Q = 0 escluse: %d\n", nQ0_tot)
+
+    politica_contropendenze in (:allarga_stencil, :stop) || stop_with("ERRORE: politica_contropendenze = $politica_contropendenze non implementata")
+    # con :stop le contropendenze si scrivono sempre (anche se ci si ferma prima per le righe asciutte)
+    if !isempty(contro_tutte) && politica_contropendenze == :stop
+        ferma_contropendenze(OutputFolder, caso, contro_tutte; fermati = false)
+    end
+    isempty(asciutte_tutte) || ferma_asciutte(OutputFolder, caso, asciutte_tutte, length(contro_tutte))
+    isempty(contro_tutte) || politica_contropendenze != :stop || ferma_contropendenze(OutputFolder, caso, contro_tutte)
+    @printf("Sezioni con iF5 >= 0 a ±%d: %d (fallback alla media dell'asta: %d)\n", stencil_F5, length(contro_tutte), count(c -> c.fallback, contro_tutte))
+
+    mkpath(OutputFolder)
+    CSV.write(joinpath(OutputFolder, "tabella_sezioni_lenta.csv"), reduce(vcat, lenta))
+    CSV.write(joinpath(OutputFolder, "tabella_sezioni_veloce.csv"), reduce(vcat, veloce))
+    CSV.write(joinpath(OutputFolder, "localslope_xcoord.csv"), reduce(vcat, geometria))
+    CSV.write(joinpath(OutputFolder, "topologia_sezioni.csv"), reduce(vcat, topologia))
+    open(joinpath(OutputFolder, "avvisi.txt"), "w") do io
+        foreach(a -> println(io, a), avvisi)
+    end
+    st = scrivi_report(joinpath(OutputFolder, "report.md"), caso, tutte, nomi_ord, avvisi, nQ0_tot, contro_tutte)
+    println(st)
+    verifica_interna(tutte, nomi_ord) || printstyled("ATTENZIONE: verifica interna fallita\n"; color = :red, bold = true)
+    @printf("Verifica γ_den = Ks² RH^(4/3)/g: scarto relativo massimo %.1e\n", err_max)
+    err_max < 1e-10 || printstyled("ATTENZIONE: le due espressioni di γ_den non coincidono\n"; color = :red, bold = true)
+
+    tipi = ["Reference elevation" => "Reference elevation diversa dalla quota minima",
+            "livello non crescente nella tabella" => "righe con livello non crescente dentro una tabella (tenute)",
+            "punto aggiunto" => "punti aggiunti nella zona di transizione",
+            "stencil allargato" => "sezioni con stencil di iF5 allargato",
+            "righe con Q = 0" => "sezioni con righe Q = 0 escluse",
+            "Ks=" => "Ks fuori da $(Ks_lim)", "talweg sale" => "talweg che sale verso valle"]
+    println("Avvisi: $(length(avvisi)) (tutti in avvisi.txt)")
+    for (chiave, descr) in tipi
+        c = count(a -> occursin(chiave, a), avvisi)
+        c > 0 && @printf("  %5d  %s\n", c, descr)
+    end
+
+    if Grafici
+        cartella = joinpath(OutputFolder, "grafici")
+        mkpath(cartella)
+        for (k, n) in enumerate(cp.nome)
+            plot_section(tutte[n], n, geo[n], joinpath(cartella, n * ".svg"))
+            k % 100 == 0 && println("  grafici: $k / $(nrow(cp))")
+        end
+        println("Grafici in $cartella")
+    end
+    @printf("Fatto in %.0f s\n", time() - t0)
+end
+
+length(ARGS) <= 1 || stop_with("Uso: julia --project=. src/main_engelund_Fr.jl [<caso>]")
+main(isempty(ARGS) ? CasoDefault : ARGS[1])
