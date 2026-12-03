@@ -1,0 +1,208 @@
+[B] B01600 riga 32  WSE= 443.927  Q=  9.219  livello non crescente: riga scartata
+[B] B01600 riga 33  WSE= 443.929  Q=  9.465  livello non crescente: riga scartata
+[B] B01600 riga 39  WSE= 443.966  Q= 11.288  livello non crescente: riga scartata
+[B] B01950 riga 27  WSE= 443.827  Q= 60.992  livello non crescente: riga scartata
+[B] B02000 riga 27  WSE= 443.522  Q= 61.047  livello non crescente: riga scartata
+[B] B02050 riga 27  WSE= 443.119  Q= 60.199  livello non crescente: riga scartata
+[B] B02100 riga 27  WSE= 442.704  Q= 60.348  livello non crescente: riga scartata
+[B] B02150 riga  8  WSE= 439.926  Q= 10.042  livello non crescente: riga scartata
+[B] B03850 riga 42  WSE= 435.171  Q= 96.280  livello non crescente: riga scartata
+[B] B03900 riga 18  WSE= 433.922  Q= 70.854  livello non crescente: riga scartata
+[B] B03900 riga 19  WSE= 433.921  Q= 72.713  livello non crescente: riga scartata
+[B] B03900 riga 20  WSE= 433.920  Q= 74.562  livello non crescente: riga scartata
+[B] B03900 riga 21  WSE= 433.896  Q= 76.129  livello non crescente: riga scartata
+[B] B03900 riga 22  WSE= 433.850  Q= 77.494  livello non crescente: riga scartata
+[B] B03900 riga 23  WSE= 433.814  Q= 78.810  livello non crescente: riga scartata
+[B] B03900 riga 24  WSE= 433.782  Q= 80.013  livello non crescente: riga scartata
+[B] B03900 riga 25  WSE= 433.752  Q= 81.338  livello non crescente: riga scartata
+[B] B03900 riga 26  WSE= 433.708  Q= 82.676  livello non crescente: riga scartata
+[B] B03900 riga 27  WSE= 433.682  Q= 83.963  livello non crescente: riga scartata
+[B] B03900 riga 28  WSE= 433.745  Q= 85.274  livello non crescente: riga scartata
+[B] B03900 riga 29  WSE= 433.739  Q= 86.491  livello non crescente: riga scartata
+[B] B03900 riga 30  WSE= 433.745  Q= 87.703  livello non crescente: riga scartata
+[B] B03900 riga 31  WSE= 433.792  Q= 88.870  livello non crescente: riga scartata
+[B] B03900 riga 32  WSE= 433.818  Q= 90.048  livello non crescente: riga scartata
+[B] B03900 riga 33  WSE= 433.858  Q= 91.213  livello non crescente: riga scartata
+[B] B03900 riga 34  WSE= 433.881  Q= 92.705  livello non crescente: riga scartata
+[B] B03900 riga 35  WSE= 433.896  Q= 94.183  livello non crescente: riga scartata
+[B] B03900 riga 36  WSE= 433.909  Q= 95.727  livello non crescente: riga scartata
+[B] B03900 riga 37  WSE= 433.939  Q= 97.225  livello non crescente: riga scartata
+[B] B03900 riga 42  WSE= 432.311  Q=105.132  livello non crescente: riga scartata
+[B] B03950 riga 42  WSE= 433.212  Q=107.901  livello non crescente: riga scartata
+[B] B04000 riga 42  WSE= 434.122  Q=114.852  livello non crescente: riga scartata
+[B] B05800 riga 19  WSE= 429.360  Q= 55.810  livello non crescente: riga scartata
+[B] B05850 riga 18  WSE= 429.213  Q= 59.218  livello non crescente: riga scartata
+[B] B07050 riga 30  WSE= 426.947  Q= 74.597  livello non crescente: riga scartata
+[B] B07050 riga 31  WSE= 426.957  Q= 75.885  livello non crescente: riga scartata
+[B] B07050 riga 37  WSE= 426.996  Q= 83.785  livello non crescente: riga scartata
+[B] B07050 riga 38  WSE= 426.998  Q= 84.980  livello non crescente: riga scartata
+[B] B07050 riga 39  WSE= 427.002  Q= 86.081  livello non crescente: riga scartata
+[B] B12400 riga 38  WSE= 412.608  Q=203.773  livello non crescente: riga scartata
+[B] B12400 riga 39  WSE= 412.511  Q=209.149  livello non crescente: riga scartata
+[B] B12400 riga 40  WSE= 412.400  Q=215.491  livello non crescente: riga scartata
+[B] B12400 riga 41  WSE= 412.340  Q=220.670  livello non crescente: riga scartata
+[B] B12400 riga 42  WSE= 412.331  Q=226.675  livello non crescente: riga scartata
+[B] B13050 riga 24  WSE= 407.610  Q=125.096  livello non crescente: riga scartata
+[B] B13050 riga 25  WSE= 407.648  Q=130.639  livello non crescente: riga scartata
+[B] B13050 riga 26  WSE= 407.688  Q=136.348  livello non crescente: riga scartata
+[B] B13050 riga 34  WSE= 407.908  Q=181.519  livello non crescente: riga scartata
+[B] B13050 riga 35  WSE= 407.963  Q=187.079  livello non crescente: riga scartata
+[B] B13050 riga 41  WSE= 408.183  Q=219.771  livello non crescente: riga scartata
+[B] B13100 riga  5  WSE= 404.260  Q= 17.066  livello non crescente: riga scartata
+[B] B13100 riga  6  WSE= 404.200  Q= 22.573  livello non crescente: riga scartata
+[B] B13100 riga  7  WSE= 404.203  Q= 28.433  livello non crescente: riga scartata
+[B] B13100 riga  8  WSE= 404.265  Q= 33.922  livello non crescente: riga scartata
+[B] B13100 riga  9  WSE= 404.330  Q= 39.795  livello non crescente: riga scartata
+[B] B13400 riga 37  WSE= 401.497  Q=178.915  livello non crescente: riga scartata
+[B] B13400 riga 38  WSE= 401.532  Q=182.789  livello non crescente: riga scartata
+[B] B13500 riga 31  WSE= 399.192  Q=149.965  livello non crescente: riga scartata
+[B] B13500 riga 32  WSE= 399.223  Q=155.427  livello non crescente: riga scartata
+[B] B13500 riga 33  WSE= 399.254  Q=160.795  livello non crescente: riga scartata
+[B] B13500 riga 34  WSE= 399.282  Q=165.697  livello non crescente: riga scartata
+[B] B13500 riga 35  WSE= 399.311  Q=170.392  livello non crescente: riga scartata
+[B] B13500 riga 36  WSE= 399.342  Q=175.210  livello non crescente: riga scartata
+[B] B13500 riga 37  WSE= 399.447  Q=179.772  livello non crescente: riga scartata
+[B] B13600 riga 33  WSE= 397.254  Q=160.747  livello non crescente: riga scartata
+[B] B13600 riga 34  WSE= 397.228  Q=165.729  livello non crescente: riga scartata
+[B] B13600 riga 35  WSE= 397.228  Q=170.379  livello non crescente: riga scartata
+[B] B13600 riga 36  WSE= 397.196  Q=175.224  livello non crescente: riga scartata
+[B] B13600 riga 37  WSE= 397.158  Q=179.687  livello non crescente: riga scartata
+[B] B13600 riga 38  WSE= 397.130  Q=183.521  livello non crescente: riga scartata
+[B] B13600 riga 39  WSE= 397.176  Q=187.629  livello non crescente: riga scartata
+[B] B13600 riga 40  WSE= 397.119  Q=191.827  livello non crescente: riga scartata
+[B] B13600 riga 41  WSE= 397.099  Q=194.748  livello non crescente: riga scartata
+[B] B13600 riga 42  WSE= 396.857  Q=198.127  livello non crescente: riga scartata
+[B] B13750 riga 36  WSE= 396.400  Q=175.260  livello non crescente: riga scartata
+[B] B13750 riga 37  WSE= 396.422  Q=179.751  livello non crescente: riga scartata
+[B] B13800 riga 36  WSE= 395.771  Q=173.610  livello non crescente: riga scartata
+[B] B14100 riga  6  WSE= 389.908  Q= 19.784  livello non crescente: riga scartata
+[B] B14100 riga  7  WSE= 389.893  Q= 24.657  livello non crescente: riga scartata
+[B] B14200 riga 29  WSE= 391.741  Q=135.706  livello non crescente: riga scartata
+[B] B14200 riga 30  WSE= 391.714  Q=140.041  livello non crescente: riga scartata
+[B] B14200 riga 31  WSE= 391.720  Q=144.005  livello non crescente: riga scartata
+[B] B14200 riga 32  WSE= 391.724  Q=147.863  livello non crescente: riga scartata
+[B] B14200 riga 33  WSE= 391.726  Q=151.389  livello non crescente: riga scartata
+[B] B14200 riga 34  WSE= 391.728  Q=154.459  livello non crescente: riga scartata
+[B] B14200 riga 35  WSE= 391.728  Q=157.345  livello non crescente: riga scartata
+[B] B14200 riga 36  WSE= 391.727  Q=160.182  livello non crescente: riga scartata
+[B] B14200 riga 37  WSE= 391.720  Q=162.697  livello non crescente: riga scartata
+[B] B14200 riga 38  WSE= 391.715  Q=164.839  livello non crescente: riga scartata
+[B] B14200 riga 39  WSE= 391.719  Q=167.034  livello non crescente: riga scartata
+[B] B14200 riga 40  WSE= 391.727  Q=169.071  livello non crescente: riga scartata
+[B] B14200 riga 41  WSE= 391.732  Q=170.540  livello non crescente: riga scartata
+[B] B14200 riga 42  WSE= 391.739  Q=172.230  livello non crescente: riga scartata
+[B] B14300 riga 38  WSE= 390.721  Q=160.373  livello non crescente: riga scartata
+[B] B14300 riga 39  WSE= 390.726  Q=162.373  livello non crescente: riga scartata
+[B] B14400 riga 36  WSE= 389.906  Q=144.367  livello non crescente: riga scartata
+[B] B16050 riga  6  WSE= 381.961  Q= 22.525  livello non crescente: riga scartata
+[B] B16600 riga 16  WSE= 378.863  Q= 95.532  livello non crescente: riga scartata
+[B] B16600 riga 17  WSE= 377.924  Q=102.262  livello non crescente: riga scartata
+[B] B16600 riga 18  WSE= 377.973  Q=109.014  livello non crescente: riga scartata
+[B] B16600 riga 19  WSE= 378.024  Q=116.201  livello non crescente: riga scartata
+[B] B16600 riga 20  WSE= 378.062  Q=121.589  livello non crescente: riga scartata
+[B] B16600 riga 21  WSE= 378.101  Q=127.196  livello non crescente: riga scartata
+[B] B16600 riga 22  WSE= 378.146  Q=133.113  livello non crescente: riga scartata
+[B] B16600 riga 23  WSE= 378.190  Q=139.059  livello non crescente: riga scartata
+[B] B17700 riga 35  WSE= 375.160  Q=224.728  livello non crescente: riga scartata
+[B] B17750 riga  7  WSE= 371.805  Q= 34.047  livello non crescente: riga scartata
+[B] B17750 riga  8  WSE= 371.771  Q= 40.547  livello non crescente: riga scartata
+[B] B17750 riga  9  WSE= 371.758  Q= 47.855  livello non crescente: riga scartata
+[B] B17750 riga 10  WSE= 371.722  Q= 54.715  livello non crescente: riga scartata
+[B] B17750 riga 11  WSE= 371.756  Q= 61.538  livello non crescente: riga scartata
+[B] B17750 riga 12  WSE= 371.787  Q= 67.802  livello non crescente: riga scartata
+[B] B17750 riga 22  WSE= 372.092  Q=135.541  livello non crescente: riga scartata
+[B] B17800 riga 22  WSE= 372.146  Q=150.449  livello non crescente: riga scartata
+[B] B17800 riga 23  WSE= 372.152  Q=158.631  livello non crescente: riga scartata
+[B] B17850 riga  6  WSE= 370.295  Q= 30.137  livello non crescente: riga scartata
+[B] B17850 riga  7  WSE= 370.371  Q= 37.750  livello non crescente: riga scartata
+[B] B17850 riga  8  WSE= 370.291  Q= 44.959  livello non crescente: riga scartata
+[B] B17850 riga  9  WSE= 370.213  Q= 53.027  livello non crescente: riga scartata
+[B] B17850 riga 10  WSE= 370.158  Q= 60.644  livello non crescente: riga scartata
+[B] B17850 riga 11  WSE= 370.198  Q= 68.219  livello non crescente: riga scartata
+[B] B17850 riga 12  WSE= 370.232  Q= 75.208  livello non crescente: riga scartata
+[B] B17850 riga 13  WSE= 370.272  Q= 83.039  livello non crescente: riga scartata
+[B] B17850 riga 14  WSE= 370.307  Q= 90.746  livello non crescente: riga scartata
+[B] B17850 riga 15  WSE= 370.334  Q= 98.146  livello non crescente: riga scartata
+[B] B17850 riga 16  WSE= 370.361  Q=105.716  livello non crescente: riga scartata
+[B] B17850 riga 17  WSE= 370.388  Q=112.734  livello non crescente: riga scartata
+[B] B18250 riga 12  WSE= 363.363  Q= 87.270  livello non crescente: riga scartata
+[B] B18250 riga 13  WSE= 363.281  Q= 96.299  livello non crescente: riga scartata
+[B] B18250 riga 14  WSE= 363.253  Q=105.206  livello non crescente: riga scartata
+[B] B18250 riga 15  WSE= 363.289  Q=113.809  livello non crescente: riga scartata
+[B] B18250 riga 16  WSE= 363.344  Q=122.776  livello non crescente: riga scartata
+[B] B18300 riga 34  WSE= 363.752  Q=280.227  livello non crescente: riga scartata
+[B] B18300 riga 35  WSE= 363.790  Q=288.807  livello non crescente: riga scartata
+[B] B18700 riga 40  WSE= 359.823  Q=312.453  livello non crescente: riga scartata
+[B] B18700 riga 41  WSE= 359.844  Q=318.849  livello non crescente: riga scartata
+[B] B18700 riga 42  WSE= 359.868  Q=325.722  livello non crescente: riga scartata
+[B] B18800 riga 17  WSE= 357.401  Q=131.444  livello non crescente: riga scartata
+[B] B20100 riga 29  WSE= 343.863  Q=236.647  livello non crescente: riga scartata
+[B] B20600 riga 37  WSE= 339.288  Q=290.226  livello non crescente: riga scartata
+[B] B20600 riga 38  WSE= 339.233  Q=297.979  livello non crescente: riga scartata
+[B] B20600 riga 39  WSE= 339.230  Q=305.639  livello non crescente: riga scartata
+[B] B20600 riga 40  WSE= 339.238  Q=313.915  livello non crescente: riga scartata
+[B] B20600 riga 41  WSE= 339.259  Q=320.981  livello non crescente: riga scartata
+[B] B20600 riga 42  WSE= 339.285  Q=328.459  livello non crescente: riga scartata
+[B] B20950 riga 17  WSE= 334.266  Q=131.452  livello non crescente: riga scartata
+[B] B22450 riga 28  WSE= 317.757  Q=329.861  livello non crescente: riga scartata
+[B] B22450 riga 29  WSE= 317.485  Q=341.353  livello non crescente: riga scartata
+[B] B22450 riga 30  WSE= 317.534  Q=352.825  livello non crescente: riga scartata
+[B] B22450 riga 31  WSE= 317.544  Q=364.056  livello non crescente: riga scartata
+[B] B22450 riga 32  WSE= 317.525  Q=375.280  livello non crescente: riga scartata
+[B] B22450 riga 33  WSE= 317.612  Q=386.330  livello non crescente: riga scartata
+[B] B22450 riga 34  WSE= 317.651  Q=397.384  livello non crescente: riga scartata
+[B] B22450 riga 35  WSE= 317.693  Q=408.206  livello non crescente: riga scartata
+[B] B22450 riga 36  WSE= 317.725  Q=419.191  livello non crescente: riga scartata
+[B] B22450 riga 37  WSE= 317.716  Q=430.164  livello non crescente: riga scartata
+[B] B22450 riga 38  WSE= 317.717  Q=441.119  livello non crescente: riga scartata
+[B] B22450 riga 39  WSE= 317.713  Q=451.917  livello non crescente: riga scartata
+[B] B22450 riga 40  WSE= 317.705  Q=463.526  livello non crescente: riga scartata
+[B] B22450 riga 41  WSE= 317.639  Q=474.496  livello non crescente: riga scartata
+[B] B22450 riga 42  WSE= 317.553  Q=485.854  livello non crescente: riga scartata
+[B] B23550 riga 13  WSE= 306.410  Q=153.789  livello non crescente: riga scartata
+[B] B23550 riga 14  WSE= 306.462  Q=167.897  livello non crescente: riga scartata
+[B] B23550 riga 15  WSE= 306.547  Q=181.757  livello non crescente: riga scartata
+[B] B24800 riga 24  WSE= 296.714  Q=307.298  livello non crescente: riga scartata
+[B] B24800 riga 25  WSE= 296.714  Q=321.021  livello non crescente: riga scartata
+[B] B24850 riga 40  WSE= 297.338  Q=484.698  livello non crescente: riga scartata
+[B] B24850 riga 41  WSE= 297.333  Q=490.952  livello non crescente: riga scartata
+[B] B24850 riga 42  WSE= 297.327  Q=496.935  livello non crescente: riga scartata
+[B] B25450 riga 10  WSE= 291.514  Q=112.092  livello non crescente: riga scartata
+[B] B26200 riga 22  WSE= 283.888  Q=279.099  livello non crescente: riga scartata
+[B] B26200 riga 23  WSE= 283.882  Q=293.735  livello non crescente: riga scartata
+[B] B29250 riga 29  WSE= 258.383  Q=385.680  livello non crescente: riga scartata
+[B] B29250 riga 30  WSE= 258.402  Q=400.168  livello non crescente: riga scartata
+[B] B29250 riga 31  WSE= 258.422  Q=414.477  livello non crescente: riga scartata
+[B] B32300 riga 11  WSE= 245.186  Q=138.591  livello non crescente: riga scartata
+[B] B32300 riga 14  WSE= 245.487  Q=184.644  livello non crescente: riga scartata
+[B] B33150 riga 21  WSE= 241.024  Q=337.670  livello non crescente: riga scartata
+[B] B33150 riga 23  WSE= 240.872  Q=370.204  livello non crescente: riga scartata
+[B] B33150 riga 24  WSE= 240.864  Q=387.917  livello non crescente: riga scartata
+[B] B33150 riga 25  WSE= 240.873  Q=404.084  livello non crescente: riga scartata
+[B] B33150 riga 26  WSE= 240.909  Q=421.448  livello non crescente: riga scartata
+[B] B33150 riga 27  WSE= 240.943  Q=438.590  livello non crescente: riga scartata
+[B] B33150 riga 28  WSE= 240.979  Q=455.661  livello non crescente: riga scartata
+[B] B33150 riga 29  WSE= 241.016  Q=472.971  livello non crescente: riga scartata
+[B] B33150 riga 35  WSE= 241.157  Q=542.347  livello non crescente: riga scartata
+[B] B33200 riga 35  WSE= 241.629  Q=533.864  livello non crescente: riga scartata
+[B] B33200 riga 42  WSE= 241.778  Q=582.284  livello non crescente: riga scartata
+[B] B33250 riga 35  WSE= 241.646  Q=552.869  livello non crescente: riga scartata
+[B] B33300 riga 35  WSE= 241.527  Q=552.879  livello non crescente: riga scartata
+[B] B33350 riga 35  WSE= 241.462  Q=552.579  livello non crescente: riga scartata
+[B] B33400 riga 35  WSE= 241.313  Q=552.877  livello non crescente: riga scartata
+[B] B33450 riga 35  WSE= 239.755  Q=552.882  livello non crescente: riga scartata
+[B] B33500 riga 35  WSE= 240.116  Q=552.869  livello non crescente: riga scartata
+[B] B33550 riga 35  WSE= 240.206  Q=544.718  livello non crescente: riga scartata
+[B] B33600 riga 35  WSE= 240.012  Q=552.866  livello non crescente: riga scartata
+[B] B33650 riga 35  WSE= 239.841  Q=552.870  livello non crescente: riga scartata
+[B] B33700 riga 35  WSE= 239.606  Q=552.311  livello non crescente: riga scartata
+[B] B33750 riga 35  WSE= 239.310  Q=552.305  livello non crescente: riga scartata
+[B] B33800 riga 35  WSE= 238.932  Q=552.299  livello non crescente: riga scartata
+[V] V01700 riga 37  WSE= 390.468  Q= 27.142  livello non crescente: riga scartata
+[V] V01950 riga 39  WSE= 388.874  Q= 23.773  livello non crescente: riga scartata
+[V] V02350 riga 37  WSE= 386.879  Q= 19.711  livello non crescente: riga scartata
+[V] V02350 riga 38  WSE= 386.879  Q= 19.843  livello non crescente: riga scartata
+[V] V02350 riga 39  WSE= 386.879  Q= 19.925  livello non crescente: riga scartata
+[V] V02350 riga 40  WSE= 386.880  Q= 20.005  livello non crescente: riga scartata
+[V] V02850 riga 12  WSE= 383.326  Q= 11.081  livello non crescente: riga scartata
+[V] V02850 riga 14  WSE= 383.292  Q= 12.495  livello non crescente: riga scartata
