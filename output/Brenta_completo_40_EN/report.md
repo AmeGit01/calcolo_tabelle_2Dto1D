@@ -1,6 +1,6 @@
 # Righe scartate: `Brenta_completo_40`
 
-Generato da `src/main_engelund.jl` il 2026-12-02 15:22.
+Generato da `src/main_engelund.jl` il 2026-12-03 19:01.
 
 Il modello 1D vuole livelli (WSE) strettamente crescenti in ogni tabella. Una riga (scalino di
 portata BASEMENT) è **scartata** se il suo livello non supera il massimo dei livelli delle righe

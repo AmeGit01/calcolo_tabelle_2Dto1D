@@ -1,24 +1,28 @@
 #= MAIN_ENGELUND
     Tabelle delle sezioni per il modello 1D con il metodo di Engelund (fase 2 degli script _EN).
 
-    La geometria di ogni sezione è la spezzata inclinata di output/nodestrings/nodestring_inclinate.jld2
+    La geometria di ogni sezione è la spezzata inclinata di output/nodestrings/nodestring_inclinate_<mesh>.jld2
     (fase 1, nodestring_mapper.jl). Livelli e portate sono quelli degli scalini BASEMENT, letti dai
     file delle sezioni del caso. Per ogni sezione e per ogni scalino (WSE crescente):
     - geometria con Engelund, pannello per pannello (tratto fra due punti della spezzata): area Ω,
       contorno bagnato p, larghezza in superficie W, raggio idraulico RH = Ω/p;
     - β = 1, deliberatamente (nessun calcolo);
-    - per l'intera sezione, con la portata dello scalino e la pendenza del pelo libero S = dWSE/ds
-      (NEGATIVA quando il livello scende verso valle, la stessa convenzione di local_slope):
-          γ_den = Q² / (g Ω² |S|) = Q² / (g Ω² (-S))
-      equivalente a γ_den = Ks² RH^(4/3) / g con il Ks equivalente di Manning/Strickler
-          Ks² = Q² / (Ω² RH^(4/3) |S|)
-      (lo script verifica che le due espressioni coincidano; Ks compare solo nei grafici).
+    - γ_den con un Ks di Gauckler-Strickler COSTANTE (Ks = 30 m^(1/3)/s, uguale per tutte le sezioni e
+      tutti i livelli):
+          γ_den = Ks² RH^(4/3) / g
+      Non serve nessuna pendenza (né del fondo né del pelo libero) e γ_den non dipende dalla portata.
+      (La versione precedente usava γ_den = Q²/(g Ω² |S|) con la pendenza del pelo libero S.)
+    La pendenza locale del fondo serve solo per localslope_xcoord.csv (geometria per il modello 1D).
     γ_den è l'ex jden degli script _BM (rinominato per non confonderli): il termine d'attrito del
     modello 1D è j = u|u| / (g γ_den).
 
-    Uso:  julia --project=. src/main_engelund.jl [<caso>]        (predefinito Brenta_completo_40)
+    Uso:  julia --project=. src/main_engelund.jl [<caso> [<nodestring>]]
+          <caso>        cartella di input/ (predefinito CasoDefault = Brenta_completo_40)
+          <nodestring>  geometria da output/nodestrings/: nome del file (nodestring_inclinate_10.jld2),
+                        etichetta della mesh (10, 10_20h) o nome della mesh (10_computational-mesh.2dm);
+                        predefinito NodestringDefault = "10"
     Legge input/<caso>/ (centerpoints.csv, bankpoints.csv, <prefisso><nome>.csv) e
-    output/nodestrings/nodestring_inclinate.jld2; scrive in output/<caso>_EN/:
+    output/nodestrings/nodestring_inclinate_<mesh>.jld2; scrive in output/<caso>_EN/:
     tabella_sezioni.csv, localslope_xcoord.csv, topologia_sezioni.csv, avvisi.txt, report.md
     (righe scartate), grafici/<nome>.svg.
 =#
@@ -27,14 +31,14 @@ using JLD2, CSV, DataFrames, Plots, Plots.Measures, Printf, Dates
 
 const ProjectFolder = dirname(@__DIR__)
 const CasoDefault = "Brenta_completo_40"
-const NodestringFile = joinpath(ProjectFolder, "output", "nodestrings", "nodestring_inclinate.jld2")
+const NodestringFolder = joinpath(ProjectFolder, "output", "nodestrings")
+const NodestringDefault = "10"   # mesh input/mesh/10_computational-mesh.2dm
 const Grafici = true            # false: salta i grafici per sezione (sono la parte lenta)
 const g = 9.81                  # [m/s²]
 const tol_zref = 1e-3           # [m], scarto tollerato fra Reference elevation e quota minima della sezione
-const Ks_lim = (10.0, 50.0)     # [m^(1/3)/s], limiti di plausibilità di Ks (solo avvisi)
-# righe asciutte (come negli script _BM): tirante e Ks della prima riga ricostruita
+const Ks = 30.0                 # [m^(1/3)/s], Ks costante per γ_den = Ks² RH^(4/3) / g
+# righe asciutte (come negli script _BM): tirante della prima riga ricostruita (Ks resta quello costante)
 const h_dry = 0.01              # [m]
-const Ks_dry = 20.0             # [m^(1/3)/s]
 
 const COL_WSE, COL_Q, COL_A, COL_ZREF = "Mean wse [m]", "Discharge [m3/s]", "Wetted area [m2]", "Reference elevation [m]"
 
@@ -85,7 +89,7 @@ function slope(y, x)
     return d
 end
 
-#= PENDENZA DEL PELO LIBERO LUNGO L'ASTA (come negli script _BM)
+#= PENDENZA LUNGO L'ASTA (come negli script _BM); qui usata solo per la pendenza locale del fondo
     WSE e wet: una riga per scalino, una colonna per sezione, da monte verso valle. S = dWSE/ds,
     NEGATIVA se il livello scende verso valle (s cresce verso valle); differenze centrate se le due adiacenti sono bagnate, altrimenti
     unilaterale; NaN se la sezione è asciutta o isolata.
@@ -101,40 +105,6 @@ function free_surface_slope(WSE, wet, s)
         S[k, j] = (WSE[k, dn] - WSE[k, up]) / (s[dn] - s[up])
     end
     return S
-end
-
-#= PENDENZE NON NEGATIVE: CONTROPENDENZE (come fix_slope! degli script _BM)
-    Una pendenza S ≥ 0 (o non definita) è un livello che non scende verso valle: γ_den verrebbe
-    negativo o infinito. S viene interpolata in WSE fra i livelli validi (S < 0) più vicini della
-    stessa sezione; con un solo livello valido si prende quello; senza nessuno la pendenza media del
-    fondo dell'asta (i_fondo, negativa). Ogni sostituzione è segnalata.
-=#
-function fix_slope!(S, WSE, wet, nomi, i_fondo)
-    avvisi = String[]
-    nl, ns = size(S)
-    orig = copy(S)
-    for j in 1:ns, k in 1:nl
-        (wet[k, j] && !(orig[k, j] < 0.0)) || continue
-        ok(m) = wet[m, j] && orig[m, j] < 0.0
-        b = findfirst(ok, k+1:nl); b = b === nothing ? nothing : k + b
-        a = findlast(ok, 1:k-1)
-        if a !== nothing && b !== nothing
-            θ = WSE[a, j] < WSE[k, j] < WSE[b, j] ? (WSE[k, j] - WSE[a, j]) / (WSE[b, j] - WSE[a, j]) : (k - a) / (b - a)
-            nuova, da = orig[a, j] + θ * (orig[b, j] - orig[a, j]), "interpolata fra le righe $a e $b"
-        elseif a !== nothing || b !== nothing
-            m = something(a, b)
-            nuova, da = orig[m, j], "presa dalla riga $m"
-        elseif i_fondo < 0.0
-            nuova, da = i_fondo, "pendenza media del fondo"
-        else
-            stop_with("ERRORE: la sezione $(nomi[j]) non ha nessuna pendenza negativa e la pendenza media del fondo " *
-                      "dell'asta non è negativa: controllare che s_m cresca verso valle")
-        end
-        push!(avvisi, @sprintf("%-6s riga %2d  WSE=%8.3f  S=%+.6f non negativa (contropendenza), sostituita con %+.6f (%s)",
-            nomi[j], k, WSE[k, j], orig[k, j], nuova, da))
-        S[k, j] = nuova
-    end
-    return avvisi
 end
 
 #= ELABORAZIONE DI UN'ASTA
@@ -168,8 +138,6 @@ function process_reach(nomi, s, dati, geo, z_argine)
     i_media = (talweg[end] - talweg[1]) / (s[end] - s[1])
     i_media < 0 || push!(avvisi, @sprintf("%-6s il talweg sale da monte (%.2f) a valle (%.2f)", nomi[end], talweg[1], talweg[end]))
 
-    S = free_surface_slope(WSE, wet, s)
-    append!(avvisi, fix_slope!(S, WSE, wet, nomi, -abs(i_media)))
 
     # ΔQ con la sezione a monte, allo stesso scalino (0 nella prima e se una delle due è asciutta)
     ΔQ = zeros(size(Q))
@@ -182,36 +150,26 @@ function process_reach(nomi, s, dati, geo, z_argine)
     local_slope[end] = i_media
 
     tabelle = Dict{String,DataFrame}()
-    err_γ = 0.0
     scarti = Tuple{String,Vector{String}}[]      # (sezione, righe del report delle righe scartate)
     for (j, n) in enumerate(nomi)
         sz, zz = geo[n].s, geo[n].z
         k1 = findfirst(wet[:, j])
         η = WSE[:, j]
-        Sj = S[:, j]
-        # ultima sezione dell'asta: condizione di uscita del modello 1D con la pendenza media del fondo
-        j == length(nomi) && (Sj = fill(-abs(i_media), nl))
         Ω, p, W = zeros(nl), zeros(nl), zeros(nl)
-        Ks, γ, Qk = fill(NaN, nl), fill(NaN, nl), copy(Q[:, j])
+        γ, Qk = fill(NaN, nl), copy(Q[:, j])
         ricostruita = falses(nl)
         for k in k1:nl
             Ω[k], p[k], W[k] = engelund(sz, zz, η[k])
             Ω[k] > 0 || stop_with("ERRORE: $n scalino $k, WSE $(η[k]) non bagna la spezzata (Ω = 0)")
-            RH = Ω[k] / p[k]
-            γ[k] = Qk[k]^2 / (g * Ω[k]^2 * (-Sj[k]))
-            Ks[k] = sqrt(Qk[k]^2 / (Ω[k]^2 * cbrt(RH)^4 * (-Sj[k])))
-            err_γ = max(err_γ, abs(Ks[k]^2 * cbrt(RH)^4 / g / γ[k] - 1))
+            γ[k] = Ks^2 * cbrt(Ω[k] / p[k])^4 / g
         end
         # righe asciutte: livello h_dry sopra il fondo nella prima, poi interpolato fino al primo
-        # scalino bagnato; geometria esatta (Engelund); Ks interpolato da Ks_dry a quello del primo scalino
+        # scalino bagnato; geometria esatta (Engelund); stesso Ks costante; portata quella BASEMENT (0)
         for k in 1:k1-1
             θ = (k - 1) / (k1 - 1)
             η[k] = talweg[j] + h_dry + θ * (η[k1] - talweg[j] - h_dry)
             Ω[k], p[k], W[k] = engelund(sz, zz, η[k])
-            Ks[k] = Ks_dry + θ * (Ks[k1] - Ks_dry)
-            RH = Ω[k] / p[k]
-            γ[k] = Ks[k]^2 * cbrt(RH)^4 / g
-            Sj[k] = NaN; Qk[k] = Ks[k] * Ω[k] * cbrt(RH)^2 * sqrt(-Sj[k1])   # solo per i grafici
+            γ[k] = Ks^2 * cbrt(Ω[k] / p[k])^4 / g
             ricostruita[k] = true
         end
         # livelli strettamente crescenti per il modello 1D
@@ -221,20 +179,17 @@ function process_reach(nomi, s, dati, geo, z_argine)
         end
         any(.!tieni) && push!(scarti, (n, report_scarti(η, Q[:, j], wet[:, j], tieni)))
         RH = Ω ./ p
-        t = DataFrame(; WSE = η, Q = Qk, Ω, p, W, RH, S = Sj, Ks, γ_den = γ, ΔQ = ΔQ[:, j],
+        t = DataFrame(; WSE = η, Q = Qk, Ω, p, W, RH, γ_den = γ, ΔQ = ΔQ[:, j],
                       ricostruita, A_BM = A[:, j])[tieni, :]
         t.β = ones(nrow(t))
         for c in ("Ω", "β", "γ_den", "W", "RH", "ΔQ")
             t[!, c*"_s"] = slope(t[!, c], t.WSE)
         end
-        for k in findall(.!t.ricostruita)
-            Ks_lim[1] <= t.Ks[k] <= Ks_lim[2] || push!(avvisi, @sprintf("%-6s WSE=%8.3f  Q=%7.3f  Ks=%.2f", n, t.WSE[k], t.Q[k], t.Ks[k]))
-        end
         tabelle[n] = t
     end
     geometria = DataFrame("local_slope" => local_slope, "x_coord_[m]" => s, "talweg_[m]" => talweg,
         "argine_dx_[m]" => [z_argine[n*"_dx"] for n in nomi], "argine_sx_[m]" => [z_argine[n*"_sx"] for n in nomi])
-    return tabelle, geometria, avvisi, err_γ, scarti
+    return tabelle, geometria, avvisi, scarti
 end
 
 #= REPORT DELLE RIGHE SCARTATE DI UNA SEZIONE
@@ -298,11 +253,10 @@ function plot_section(t, n, geo, path)
         pannello(t.p, "Contorno bagnato p", "p [m]"),
         pannello(t.W, "Larghezza W", "W [m]"),
         pannello(t.RH, "Raggio idraulico RH = Ω/p", "RH [m]"),
-        pannello(t.S, "Pendenza del pelo libero S (< 0 in discesa)", "S [-]"),
-        pannello(t.Ks, "Ks equivalente", "Ks [m^(1/3)/s]"),
-        pannello(t.γ_den, "γ_den = Q²/(g Ω² |S|)", "γ_den [m]"),
+        pannello(t.Q ./ (t.Ω .* sqrt.(g .* t.Ω ./ t.W)), "Froude Fr = Q/(Ω √(g Ω/W))", "Fr [-]"),
+        pannello(t.γ_den, "γ_den = Ks² RH^(4/3)/g  (Ks = $(Ks))", "γ_den [m]"),
     ]
-    fig = plot(pannelli...; layout = (3, 3), size = (1300, 1100), left_margin = 4mm, bottom_margin = 3mm,
+    fig = plot(pannelli...; layout = (2, 4), size = (1700, 800), left_margin = 4mm, bottom_margin = 3mm,
                plot_title = "$n - Engelund (cerchi rossi: righe asciutte ricostruite)", plot_titlefontsize = 10)
     savefig(fig, path)
 end
@@ -349,12 +303,36 @@ function scrivi_report(path, caso, scarti, avvisi, nsez)
     println("Report delle righe scartate: $path")
 end
 
-function main(caso)
+#= SCELTA DEL FILE DELLA GEOMETRIA (output/nodestrings/nodestring_inclinate_<mesh>.jld2)
+    scelta può essere il nome del file ("nodestring_inclinate_10_20h.jld2"), l'etichetta della mesh
+    ("10_20h") o il nome della mesh ("10_20h_computational-mesh.2dm"); l'etichetta è quella data da
+    nodestring_mapper.jl (nome della mesh senza "computational-mesh.2dm" e senza separatore finale).
+=#
+function trova_nodestring(scelta)
+    disponibili = sort(filter(f -> startswith(f, "nodestring_inclinate_") && endswith(f, ".jld2"),
+                              isdir(NodestringFolder) ? readdir(NodestringFolder) : String[]))
+    elenco = isempty(disponibili) ? "nessuno: lanciare prima src/nodestring_mapper.jl <mesh>.2dm" : join(disponibili, ", ")
+    b = basename(scelta)
+    nome = if endswith(b, ".jld2")
+        b
+    else
+        base = replace(b, r"\.2dm$" => "")
+        tag = rstrip(replace(base, r"computational-mesh$" => ""), ['_', '-', '.', ' '])
+        "nodestring_inclinate_" * (isempty(tag) ? base : tag) * ".jld2"
+    end
+    startswith(nome, "nodestring_inclinate_") ||
+        stop_with("ERRORE: $nome non è un file di sezioni inclinate (nodestring_inclinate_<mesh>.jld2); disponibili: $elenco")
+    path = joinpath(NodestringFolder, nome)
+    isfile(path) || stop_with("ERRORE: $path inesistente; disponibili: $elenco")
+    return path
+end
+
+function main(caso, scelta_nodestring)
     t0 = time()
+    NodestringFile = trova_nodestring(scelta_nodestring)
     InputFolder = joinpath(ProjectFolder, "input", caso)
     OutputFolder = joinpath(ProjectFolder, "output", caso * "_EN")
     isdir(InputFolder) || stop_with("ERRORE: cartella $InputFolder inesistente")
-    isfile(NodestringFile) || stop_with("ERRORE: $NodestringFile inesistente: lanciare prima src/nodestring_mapper.jl")
 
     I = load(NodestringFile, "sezioni")
     geo = Dict(I.nome[j] => (s = I.s[j], z = I.z[j], z_fondo = I.z_fondo[j]) for j in eachindex(I.nome))
@@ -384,7 +362,6 @@ function main(caso)
     # aste: lettera del nome, in ordine alfabetico; sezioni ordinate per s_m
     cp.asta = first.(cp.nome, 1)
     tabella, geometria, topologia, avvisi = DataFrame[], DataFrame[], DataFrame[], String[]
-    err_max = 0.0
     scarti = Tuple{String,Vector{String}}[]
     tabelle_tutte = Dict{String,DataFrame}()
     n0 = 0
@@ -393,9 +370,8 @@ function main(caso)
         nomi, s = sez.nome, Float64.(sez.s_m)
         length(nomi) >= 2 || stop_with("ERRORE: l'asta $asta ha una sola sezione")
         allunique(s) || stop_with("ERRORE: l'asta $asta ha ascisse s_m ripetute")
-        tabelle, geom, avv, err, sc = process_reach(nomi, s, dati, geo, z_argine)
+        tabelle, geom, avv, sc = process_reach(nomi, s, dati, geo, z_argine)
         append!(scarti, sc)
-        err_max = max(err_max, err)
         append!(avvisi, "[$asta] " .* avv)
         merge!(tabelle_tutte, tabelle)
         for (j, n) in enumerate(nomi)
@@ -418,14 +394,11 @@ function main(caso)
         foreach(a -> println(io, a), avvisi)
     end
     scrivi_report(joinpath(OutputFolder, "report.md"), caso, scarti, avvisi, nrow(cp))
-    @printf("Verifica γ_den = Ks² RH^(4/3)/g: scarto relativo massimo %.1e\n", err_max)
-    err_max < 1e-10 || printstyled("ATTENZIONE: le due espressioni di γ_den non coincidono\n"; color = :red, bold = true)
 
     # riepilogo degli avvisi per tipo
     tipi = ["Reference elevation" => "Reference elevation diversa dalla quota minima",
-            "contropendenza" => "pendenze non negative (contropendenze) sostituite",
             "livello non crescente" => "righe scartate (livello non crescente)",
-            "Ks=" => "Ks fuori da $(Ks_lim)", "talweg sale" => "talweg che sale verso valle"]
+            "talweg sale" => "talweg che sale verso valle"]
     println("Avvisi: $(length(avvisi)) (tutti in avvisi.txt)")
     for (chiave, descr) in tipi
         c = count(a -> occursin(chiave, a), avvisi)
@@ -447,5 +420,5 @@ function main(caso)
     @printf("Fatto in %.0f s\n", time() - t0)
 end
 
-length(ARGS) <= 1 || stop_with("Uso: julia --project=. src/main_engelund.jl [<caso>]")
-main(isempty(ARGS) ? CasoDefault : ARGS[1])
+length(ARGS) <= 2 || stop_with("Uso: julia --project=. src/main_engelund.jl [<caso> [<nodestring>]]")
+main(length(ARGS) >= 1 ? ARGS[1] : CasoDefault, length(ARGS) >= 2 ? ARGS[2] : NodestringDefault)

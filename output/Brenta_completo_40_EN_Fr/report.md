@@ -1,6 +1,6 @@
 # Tabelle lenta / veloce: `Brenta_completo_40`
 
-Generato da `src/main_engelund_Fr.jl` il 2026-12-03 12:06 con `stencil_F5 = 2`, `Ks_dry = 35.0`.
+Generato da `src/main_engelund_Fr.jl` il 2026-12-03 19:02 con `stencil_F5 = 2`, `Ks_dry = 35.0`.
 
 Fr = Q / (Ω √(g Ω / W)) con Ω e W da Engelund e Q da BASEMENT. Fr ≤ 1: tabella lenta; Fr > 1: veloce.
 γ_den = Q² / (g Ω² (−iF5)) con iF5 pendenza del fondo (talweg) su stencil ±2, ridotto agli estremi dell'asta.

@@ -4,16 +4,20 @@
     maiuscola + 5 cifre, es. B01250) i suoi nodi, la distanza progressiva lungo la nodestring e, per
     ogni coppia di nodi consecutivi (tratto = lato della mesh), i due triangoli che condividono il
     lato, con la loro quota (costante sull'elemento). Il risultato è salvato in
-    output/nodestrings/nodestring_piatte.jld2 e basta da solo a ricostruire la geometria delle sezioni.
-    Poi trasforma ogni sezione da gradini piatti a tratti inclinati e salva
-    output/nodestrings/nodestring_inclinate.jld2 (vedi SEZIONI INCLINATE in fondo).
+    output/nodestrings/nodestring_piatte_<mesh>.jld2 e basta da solo a ricostruire la geometria delle
+    sezioni. Poi trasforma ogni sezione da gradini piatti a tratti inclinati e salva
+    output/nodestrings/nodestring_inclinate_<mesh>.jld2 (vedi SEZIONI INCLINATE in fondo).
 
-    La mesh e quindi le sezioni sono comuni a tutti i casi (scalini 20, 40, ...): i due file servono a
-    tutti gli script _EN e vanno rifatti solo se cambia la mesh.
+    <mesh> è il nome del file della mesh senza "computational-mesh.2dm" e senza il separatore finale:
+    input/mesh/10_computational-mesh.2dm     -> nodestring_piatte_10.jld2,     nodestring_inclinate_10.jld2
+    input/mesh/10_20h_computational-mesh.2dm -> nodestring_piatte_10_20h.jld2, nodestring_inclinate_10_20h.jld2
+    (se il nome non finisce con computational-mesh.2dm si usa il nome intero senza .2dm).
+    Ogni mesh ha quindi i suoi file e lanciare lo script su una mesh non tocca quelli delle altre.
+    Le sezioni di una mesh sono comuni a tutti i casi calcolati su quella mesh (scalini 20, 40, ...).
 
     Uso:  julia --project=. src/nodestring_mapper.jl [<mesh>.2dm]
-          senza argomento usa l'unico *computational-mesh.2dm di input/mesh/; con più mesh in
-          input/mesh/ va indicato il nome del file (i file di uscita vengono sovrascritti).
+          <mesh>.2dm è un file di input/mesh/ (basta il nome; un percorso viene ridotto al nome).
+          Senza argomento usa l'unico *.2dm di input/mesh/; se ce n'è più di uno va indicato.
 
     CONVENZIONI
     - Verso: la nodestring si percorre nell'ordine del file. Nel modello BASEMENT le nodestring di
@@ -43,7 +47,7 @@
                  opposto dal tratto, > 0).
     - "elementi" Dict{Int,Int} che dà, per ogni triangolo citato, l'indice della sua prima riga in "tratti".
 
-    SEZIONI INCLINATE (nodestring_inclinate.jld2)
+    SEZIONI INCLINATE (nodestring_inclinate_<mesh>.jld2)
     Si usano solo i triangoli di monte. Ogni triangolo diventa un punto (s, z) al centro del suo tratto
     lungo la nodestring, con la quota dell'elemento; fa eccezione il triangolo più basso della sezione
     (a parità di quota il primo da sinistra), che diventa due punti alla stessa quota, a 1/4 e a 3/4
@@ -116,12 +120,19 @@ const ProjectFolder = dirname(@__DIR__)
 const InputFolder = joinpath(ProjectFolder, "input", "mesh")
 const OutputFolder = joinpath(ProjectFolder, "output", "nodestrings")
 
+# etichetta della mesh usata nei nomi dei file di uscita: "10_computational-mesh.2dm" -> "10"
+function etichetta_mesh(nome)
+    base = replace(basename(nome), r"\.2dm$" => "")
+    tag = rstrip(replace(base, r"computational-mesh$" => ""), ['_', '-', '.', ' '])
+    return isempty(tag) ? base : tag
+end
+
 function main(args)
     isdir(InputFolder) || stop_with("ERRORE: cartella $InputFolder inesistente")
     if isempty(args)
-        meshes = filter(f -> endswith(f, "computational-mesh.2dm"), readdir(InputFolder))
-        length(meshes) == 1 || stop_with("ERRORE: in $InputFolder serve esattamente un file " *
-            "*computational-mesh.2dm (trovati: $meshes); altrimenti indicarne il nome come argomento")
+        meshes = filter(f -> endswith(f, ".2dm"), readdir(InputFolder))
+        length(meshes) == 1 || stop_with("ERRORE: in $InputFolder ci sono $(length(meshes)) file .2dm " *
+            "($(join(meshes, ", "))): indicare quale usare, es.\n  julia --project=. src/nodestring_mapper.jl $(isempty(meshes) ? "<mesh>.2dm" : meshes[1])")
         MeshName = only(meshes)
     elseif length(args) == 1
         MeshName = basename(args[1])
@@ -130,7 +141,10 @@ function main(args)
         stop_with("Uso: julia --project=. src/nodestring_mapper.jl [<mesh>.2dm]")
     end
     MeshPath = joinpath(InputFolder, MeshName)
-    isfile(MeshPath) || stop_with("ERRORE: $MeshPath inesistente")
+    isfile(MeshPath) || stop_with("ERRORE: $MeshPath inesistente (mesh disponibili: " *
+        "$(join(filter(f -> endswith(f, ".2dm"), readdir(InputFolder)), ", ")))")
+    Tag = etichetta_mesh(MeshName)
+    println("Mesh: $MeshPath  ->  etichetta \"$Tag\"")
 
     t0 = time()
     println("Lettura di $MeshPath ...")
@@ -244,6 +258,7 @@ function main(args)
 
     meta = Dict{String,Any}(
         "mesh" => MeshName,
+        "etichetta" => Tag,
         "mesh_bytes" => filesize(MeshPath),
         "mesh_mtime" => string(unix2datetime(mtime(MeshPath))),
         "creato" => string(now()),
@@ -260,17 +275,17 @@ function main(args)
         "avvisi" => avvisi)
 
     mkpath(OutputFolder)
-    out = joinpath(OutputFolder, "nodestring_piatte.jld2")
+    out = joinpath(OutputFolder, "nodestring_piatte_$Tag.jld2")
     jldsave(out; meta, sezioni = S, tratti = T, elementi)
 
     I, pari = inclina(S, T)
-    meta_i = Dict{String,Any}(k => meta[k] for k in ("mesh", "mesh_bytes", "mesh_mtime", "creato", "n_sezioni"))
-    meta_i["origine"] = "nodestring_piatte.jld2, solo triangoli di monte"
+    meta_i = Dict{String,Any}(k => meta[k] for k in ("mesh", "etichetta", "mesh_bytes", "mesh_mtime", "creato", "n_sezioni"))
+    meta_i["origine"] = "nodestring_piatte_$Tag.jld2, solo triangoli di monte"
     meta_i["costruzione"] = "un punto per triangolo di monte al centro del tratto (quota dell'elemento); il " *
         "triangolo più basso (a parità il primo da sinistra) dà due punti a 1/4 e 3/4 del tratto. " *
         "Sezione = spezzata fra i punti, s dalla sponda sinistra come in nodestring_piatte."
     meta_i["sezioni_fondo_pari"] = pari
-    out_i = joinpath(OutputFolder, "nodestring_inclinate.jld2")
+    out_i = joinpath(OutputFolder, "nodestring_inclinate_$Tag.jld2")
     jldsave(out_i; meta = meta_i, sezioni = I)
 
     # riepilogo

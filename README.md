@@ -37,10 +37,10 @@ la mesh da `input/mesh/` e scrivono in `output/nodestrings/`.
 | [grafici.jl](src/grafici.jl) | `output/<caso>` | `grafici/` | grafici di controllo delle tabelle già calcolate |
 | [W_check_BM.jl](src/W_check_BM.jl) | `output/<caso>` | `W_check/` | cerca i picchi della larghezza W che creano problemi nel modello 1D |
 | [W_check_sezioni_BM.jl](src/W_check_sezioni_BM.jl) | `output/<caso>` | `W_check_sezioni/` | stesso controllo, solo sulle sezioni indicate come argomenti |
-| [nodestring_mapper.jl](src/nodestring_mapper.jl) | `input/mesh/*computational-mesh.2dm` | `output/nodestrings/nodestring_piatte.jld2`, `nodestring_inclinate.jld2` | geometria delle sezioni dalla mesh, per gli script `_EN` |
-| [main_engelund.jl](src/main_engelund.jl) | `input/<caso>`, `output/nodestrings/nodestring_inclinate.jld2` | `output/<caso>_EN/`: `tabella_sezioni.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv`, `avvisi.txt`, `report.md`, `grafici/` | tabelle delle sezioni con Engelund, sulla geometria inclinata |
-| [main_engelund_Fr.jl](src/main_engelund_Fr.jl) | `input/<caso>`, `output/nodestrings/nodestring_inclinate.jld2` | `output/<caso>_EN_Fr/`: `tabella_sezioni_lenta.csv`, `tabella_sezioni_veloce.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv`, `avvisi.txt`, `report.md`, `grafici/` (più `contropendenze.md` e `righe_asciutte.md` se si ferma) | come `main_engelund.jl`, ma due tabelle per sezione (corrente lenta Fr ≤ 1 / veloce Fr > 1) e pendenza del fondo iF5 su 5 sezioni |
-| [test_mapper.jl](src/test_mapper.jl) | `output/nodestrings/*.jld2` | `output/nodestrings/test_mapper.svg` | controllo visivo di 10 sezioni a caso della geometria |
+| [nodestring_mapper.jl](src/nodestring_mapper.jl) | `input/mesh/*computational-mesh.2dm` | `output/nodestrings/nodestring_piatte_<mesh>.jld2`, `nodestring_inclinate_<mesh>.jld2` | geometria delle sezioni dalla mesh scelta come argomento, per gli script `_EN` |
+| [main_engelund.jl](src/main_engelund.jl) | `input/<caso>`, `output/nodestrings/nodestring_inclinate_<mesh>.jld2` (2° argomento) | `output/<caso>_EN/`: `tabella_sezioni.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv`, `avvisi.txt`, `report.md`, `grafici/` | tabelle delle sezioni con Engelund, sulla geometria inclinata; γ_den = Ks²·RH^(4/3)/g con Ks costante (30) |
+| [main_engelund_Fr.jl](src/main_engelund_Fr.jl) | `input/<caso>`, `output/nodestrings/nodestring_inclinate_<mesh>.jld2` (2° argomento) | `output/<caso>_EN_Fr/`: `tabella_sezioni_lenta.csv`, `tabella_sezioni_veloce.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv`, `avvisi.txt`, `report.md`, `grafici/` (più `contropendenze.md` e `righe_asciutte.md` se si ferma) | come `main_engelund.jl`, ma due tabelle per sezione (corrente lenta Fr ≤ 1 / veloce Fr > 1) e pendenza del fondo iF5 su 5 sezioni |
+| [test_mapper.jl](src/test_mapper.jl) | `output/nodestrings/*_<mesh>.jld2` | `output/nodestrings/test_mapper_<mesh>.svg` | controllo visivo di 10 sezioni a caso della geometria |
 
 I primi due lavorano sui risultati 2D, gli altri due **solo sugli output già salvati**, quindi si
 possono rilanciare in ogni momento senza rifare il calcolo. Comandi pronti da copiare, dalla
@@ -70,17 +70,17 @@ anche senza argomento; `main_sezioni_BM.jl` no (il suo caso predefinito è `S_00
 calcolo delle tabelle richiede alcuni minuti, gli altri script pochi secondi più la compilazione
 di Julia.
 
-Geometria delle nodestring per gli script `_EN` (da rifare solo se cambia la mesh):
+Geometria delle nodestring per gli script `_EN`, una volta per ogni mesh di `input/mesh/`:
 
 ```bash
-julia --project=. src/nodestring_mapper.jl
-julia --project=. src/test_mapper.jl
+julia --project=. src/nodestring_mapper.jl 10_computational-mesh.2dm   # -> nodestring_*_10.jld2
+julia --project=. src/test_mapper.jl 10                                 # -> test_mapper_10.svg
 ```
 
 Tabelle con Engelund per un caso (predefinito `Brenta_completo_40`, circa un minuto con i grafici):
 
 ```bash
-julia --project=. src/main_engelund.jl Brenta_completo_40
+julia --project=. src/main_engelund.jl Brenta_completo_40 10      # 2° argomento: mesh delle nodestring
 julia --project=. src/main_engelund_Fr.jl Brenta_completo_40     # due tabelle lenta / veloce
 ```
 
@@ -476,7 +476,7 @@ S0050          53  0.00xxx  0.00xxx    xx.xx    xx.xx    1.000    1.000
 | `Brenta_completo_40_BM` | caso `Brenta_completo_40` con gli script `_BM` |
 | `Brenta_completo_40_EN` | caso `Brenta_completo_40` con `main_engelund.jl` |
 | `Brenta_completo_40_EN_Fr` | caso `Brenta_completo_40` con `main_engelund_Fr.jl` (due tabelle lenta / veloce) |
-| `nodestrings` | geometria delle nodestring dalla mesh, comune a tutti i casi: `nodestring_piatte.jld2`, `nodestring_inclinate.jld2`, `test_mapper.svg` |
+| `nodestrings` | geometria delle nodestring, un gruppo di file per mesh: `nodestring_piatte_<mesh>.jld2`, `nodestring_inclinate_<mesh>.jld2`, `test_mapper_<mesh>.svg` |
 
 ---
 
@@ -909,14 +909,22 @@ La mesh, e quindi le sezioni, sono le stesse per tutti i casi del Brenta complet
 cartelle dei singoli casi. Lo script va rilanciato solo se cambia la mesh.
 
 ```bash
-julia --project=. src/nodestring_mapper.jl                              # l'unica mesh di input/mesh/
-julia --project=. src/nodestring_mapper.jl 10_computational-mesh.2dm    # se in input/mesh/ ce n'è più d'una
+julia --project=. src/nodestring_mapper.jl                                  # solo se in input/mesh/ c'è una sola mesh
+julia --project=. src/nodestring_mapper.jl 10_computational-mesh.2dm        # -> *_10.jld2
+julia --project=. src/nodestring_mapper.jl 10_20h_computational-mesh.2dm    # -> *_10_20h.jld2
 ```
+
+L'argomento è il nome di un file di `input/mesh/` (un percorso viene ridotto al nome). I file di
+uscita prendono il nome dalla mesh: l'**etichetta** `<mesh>` è il nome del file senza
+`computational-mesh.2dm` e senza il separatore finale (`10_computational-mesh.2dm` → `10`,
+`10_20h_computational-mesh.2dm` → `10_20h`; se il nome non finisce così si usa il nome intero
+senza `.2dm`). Si scrivono `output/nodestrings/nodestring_piatte_<mesh>.jld2` e
+`nodestring_inclinate_<mesh>.jld2`: ogni mesh ha i suoi file e rielaborarne una non tocca quelli
+delle altre. Mesh ed etichetta sono scritte anche nel `meta` (`"mesh"`, `"etichetta"`).
 
 I percorsi sono relativi alla cartella del progetto, quindi lo script si può lanciare da
 qualunque cartella. Con il Brenta completo (1 038 761 triangoli) impiega pochi secondi più la
-compilazione di Julia. Se in `input/mesh/` ci sono più mesh i file di uscita sono comunque gli
-stessi e vengono sovrascritti: la mesh da cui vengono è scritta nel loro `meta`.
+compilazione di Julia.
 
 ### Input: `input/mesh/*computational-mesh.2dm`
 
@@ -946,8 +954,8 @@ ignorate. La lettera è l'asta, il numero la progressiva, che si assume crescent
 6. **Controllo del verso**: la direzione verso valle, presa dal punto medio della sezione
    precedente a quello della successiva della stessa asta, deve stare a sinistra del verso di
    percorrenza. Le sezioni discordi sono segnalate (`verso_ok = false`).
-7. **Scrittura** di `nodestring_piatte.jld2`.
-8. **Sezioni inclinate** (fase 1 di Engelund) e scrittura di `nodestring_inclinate.jld2`.
+7. **Scrittura** di `nodestring_piatte_<mesh>.jld2`.
+8. **Sezioni inclinate** (fase 1 di Engelund) e scrittura di `nodestring_inclinate_<mesh>.jld2`.
 
 Lo script si ferma con un errore se due nodi consecutivi non sono un lato della mesh, se un lato
 ha più di due triangoli o se i due triangoli di un tratto stanno dalla stessa parte. Segnala
@@ -966,7 +974,7 @@ lunghezza media e numero medio di tratti.
 - **Normale** `(nx, ny)`: unitaria, perpendicolare al tratto, rivolta verso valle.
 - **Quota** `z`: quella dell'elemento, costante su tutto il triangolo.
 
-### `nodestring_piatte.jld2`
+### `nodestring_piatte_<mesh>.jld2`
 
 La geometria come la vede BASEMENT: ogni sezione è una serie di **gradini piatti**, uno per
 tratto, alla quota del triangolo di monte. Contiene solo tipi base (niente strutture da
@@ -974,7 +982,7 @@ definire) e si legge con:
 
 ```julia
 using JLD2
-d = load("output/nodestrings/nodestring_piatte.jld2")
+d = load("output/nodestrings/nodestring_piatte_10.jld2")
 S, T = d["sezioni"], d["tratti"]
 S.nome[1], S.s[1]                                     # nome e progressive dei nodi della prima sezione
 monte = filter(i -> T.lato[i] == 1, S.righe[1])        # righe dei triangoli di monte della prima sezione
@@ -1028,7 +1036,7 @@ minima dei triangoli di monte in tutte le 738 sezioni; area bagnata, larghezza b
 del fondo coincidono nella mediana (le differenze in 42 sezioni vengono dal confronto con il
 livello medio della sezione invece che con quello di ogni elemento).
 
-### `nodestring_inclinate.jld2`
+### `nodestring_inclinate_<mesh>.jld2`
 
 I gradini piatti diventano una **spezzata di tratti inclinati**, che è la geometria su cui lavorerà
 il metodo di Engelund modificato (fase 2). Si usano solo i triangoli di monte:
@@ -1045,14 +1053,14 @@ nodestring restano fuori.
 
 ```julia
 using JLD2
-I = load("output/nodestrings/nodestring_inclinate.jld2", "sezioni")
+I = load("output/nodestrings/nodestring_inclinate_10.jld2", "sezioni")
 I.nome[1], I.s[1], I.z[1]                              # punti (s, z) della prima sezione
 ```
 
 | Chiave | Contenuto |
 |---|---|
 | `meta` | file della mesh e date (come sopra), `n_sezioni`, `origine`, `costruzione`, `sezioni_fondo_pari` (sezioni con più tratti alla quota minima) |
-| `sezioni` | NamedTuple di colonne, una riga per sezione, nello stesso ordine di `nodestring_piatte.jld2` |
+| `sezioni` | NamedTuple di colonne, una riga per sezione, nello stesso ordine di `nodestring_piatte_<mesh>.jld2` |
 
 Colonne di `sezioni`:
 
@@ -1070,14 +1078,14 @@ Colonne di `sezioni`:
 ## Controllo della geometria (`test_mapper.jl`)
 
 Controllo visivo dei due file JLD2: sceglie **10 sezioni a caso**, diverse a ogni lancio (i nomi
-sono stampati a terminale), e le disegna leggendo **solo** `nodestring_piatte.jld2` e
-`nodestring_inclinate.jld2`. Se i due file non contengono le stesse sezioni si ferma.
+sono stampati a terminale), e le disegna leggendo **solo** `nodestring_piatte_<mesh>.jld2` e
+`nodestring_inclinate_<mesh>.jld2` della mesh scelta. Se i due file non contengono le stesse sezioni si ferma.
 
 ```bash
-julia --project=. src/test_mapper.jl
+julia --project=. src/test_mapper.jl 10          # etichetta o nome della mesh; senza argomento solo se ce n'è una
 ```
 
-Scrive `output/nodestrings/test_mapper.svg`, con tre riquadri per sezione:
+Scrive `output/nodestrings/test_mapper_<mesh>.svg`, con tre riquadri per sezione:
 
 | Riquadro | Cosa mostra |
 |---|---|
@@ -1094,20 +1102,25 @@ per il centro di ogni gradino con il fondo piatto fra 1/4 e 3/4 del tratto più 
 ## Tabelle con Engelund (`main_engelund.jl`)
 
 Fase 2 degli script `_EN`. Calcola le tabelle delle sezioni per il modello 1D con il metodo di
-Engelund applicato alla **geometria inclinata** di `nodestring_inclinate.jld2`, usando i **livelli
+Engelund applicato alla **geometria inclinata** di `nodestring_inclinate_<mesh>.jld2`, usando i **livelli
 (WSE) e le portate (Q) degli scalini BASEMENT** del caso. Rispetto a `main_sezioni_BM.jl` cambia
 quindi da dove vengono le grandezze geometriche: non più dalle grandezze integrali di BASEMENT, ma
 dalla geometria della sezione.
 
 ```bash
-julia --project=. src/main_engelund.jl [<caso>]        # predefinito Brenta_completo_40
+julia --project=. src/main_engelund.jl [<caso> [<nodestring>]]   # predefiniti Brenta_completo_40 e 10
+julia --project=. src/main_engelund.jl Brenta_completo_40 10_20h   # stesso caso, geometria della mesh 10_20h
 ```
 
 **Input**: da `input/<caso>/` gli stessi file di `main_sezioni_BM.jl` (`centerpoints.csv`,
 `bankpoints.csv`, `<prefisso><nome>.csv`, di cui usa `Mean wse [m]`, `Discharge [m3/s]`,
 `Wetted area [m2]` per riconoscere le righe asciutte e `Reference elevation [m]` per il
-controllo); da `output/nodestrings/` il file `nodestring_inclinate.jld2`. Ogni sezione di
-`centerpoints.csv` deve esserci in `nodestring_inclinate.jld2`.
+controllo); da `output/nodestrings/` il file `nodestring_inclinate_<mesh>.jld2` scelto con il secondo argomento:
+nome del file (`nodestring_inclinate_10.jld2`), etichetta della mesh (`10`, `10_20h`) o nome della
+mesh (`10_computational-mesh.2dm`); senza argomento `NodestringDefault = "10"`. Se il file non esiste
+lo script si ferma ed elenca quelli disponibili. Ogni sezione di `centerpoints.csv` deve esserci nel
+file scelto. Attenzione: la cartella di uscita dipende solo dal caso, quindi un secondo lancio con
+un'altra mesh sovrascrive il primo.
 
 **Output** in `output/<caso>_EN/`, con lo stesso formato e la stessa numerazione di quelli `_BM`:
 
@@ -1127,15 +1140,9 @@ controllo); da `output/nodestrings/` il file `nodestring_inclinate.jld2`. Ogni s
 2. **Controllo della quota di riferimento**: la `Reference elevation` di BASEMENT deve coincidere
    con la quota più bassa della sezione (`z_fondo`), entro `tol_zref`. Se non coincide è solo un
    avviso. Su `Brenta_completo_40` coincide in tutte le 738 sezioni.
-3. **Pendenza del pelo libero** S = dWSE/ds di ogni sezione a ogni scalino, dal profilo dei
-   livelli lungo l'asta (differenze centrate, unilaterali agli estremi o vicino a sezioni
-   asciutte). Con `s` crescente verso valle, **S è negativa quando il livello scende verso valle**:
-   la stessa convenzione di `local_slope` in `localslope_xcoord.csv`, usata anche nei grafici
-   (attenzione: in `_BM` invece `iWSE` e `J` sono positive in discesa). Le pendenze **non negative**
-   (contropendenze: il livello non scende verso valle), con cui γ_den verrebbe negativo o infinito,
-   sono interpolate in WSE fra i livelli validi (S < 0) della stessa sezione e segnalate.
-   Nell'ultima sezione di ogni asta S è la pendenza media del fondo dell'asta, presa negativa
-   (condizione di uscita del modello 1D, come in `_BM`).
+3. **Nessuna pendenza per γ_den**: con Ks costante γ_den non dipende né dalla pendenza del fondo né
+   da quella del pelo libero. La pendenza locale del fondo (`local_slope`, negativa se il fondo
+   scende verso valle; nell'ultima sezione la media dell'asta) serve solo per `localslope_xcoord.csv`.
 4. **Geometria con Engelund**, pannello per pannello (tratto fra due punti consecutivi della
    spezzata), per ogni WSE. Su ogni pannello i tiranti agli estremi sono h = WSE − z; se un estremo
    è asciutto il pannello è tagliato dove incontra il pelo libero. Della parte bagnata (larghezza
@@ -1148,19 +1155,19 @@ controllo); da `output/nodestrings/` il file `nodestring_inclinate.jld2`. Ogni s
    supera l'area si ferma alla loro verticale, senza contorno aggiunto (come nello script
    [ENGELUND/ENGELUND.jl](ENGELUND/ENGELUND.jl)).
 5. **β = 1**, deliberatamente, senza nessun calcolo.
-6. **γ_den** (l'ex `jden`, rinominato per non confonderlo con quello di `_BM`) per l'intera
-   sezione, con la portata dello scalino:
+6. **γ_den** (l'ex `jden`, rinominato per non confonderlo con quello di `_BM`) con un **Ks di
+   Gauckler-Strickler costante** (`Ks = 30` m^(1/3)/s, uguale per tutte le sezioni e tutti i livelli):
 
-   γ_den = Q² / (g · Ω² · |S|) = Q² / (g · Ω² · (−S)),   cioè il termine d'attrito del modello 1D è j = u·|u| / (g·γ_den)
+   γ_den = Ks² · RH^(4/3) / g,   cioè il termine d'attrito del modello 1D è j = u·|u| / (g·γ_den)
 
-   e il **Ks equivalente** di Manning/Strickler, Ks² = Q² / (Ω² · RH^(4/3) · |S|). Lo script
-   verifica che γ_den = Ks² · RH^(4/3) / g (scarto relativo massimo stampato a terminale, ~1e-16).
-   Ks compare solo nei grafici.
+   γ_den dipende solo dalla geometria (RH) e non dalla portata. Dove RH diminuisce al crescere del
+   livello (esondazione nelle golene) diminuisce anche γ_den, e `γ_den_s` è negativa.
+   (Fino a dicembre 2026 lo script usava γ_den = Q² / (g · Ω² · |S|) con la pendenza del pelo libero
+   S; quella logica è rimasta, con la pendenza del fondo, in `main_engelund_Fr.jl`.)
 7. **ΔQ** con la sezione a monte allo stesso scalino, come in `_BM`.
 8. **Righe asciutte** (scalini in cui BASEMENT dà area nulla): la prima ha livello `h_dry` sopra il
    fondo, le successive sono interpolate fino al primo scalino bagnato. La geometria è calcolata
-   esattamente con Engelund, Ks va da `Ks_dry` a quello del primo scalino bagnato e
-   γ_den = Ks² · RH^(4/3) / g.
+   esattamente con Engelund e γ_den = Ks² · RH^(4/3) / g con lo stesso Ks costante.
 9. **Livelli strettamente crescenti**: le righe con WSE non superiore ai precedenti sono scartate e
    segnalate, come in `_BM`.
 10. **Derivate** `_s` rispetto al livello, alle differenze in avanti (l'ultima riga ripete la
@@ -1169,10 +1176,10 @@ controllo); da `output/nodestrings/` il file `nodestring_inclinate.jld2`. Ogni s
 
 ### Grafici
 
-Un file `grafici/<nome>.svg` per sezione, con nove riquadri: la sezione inclinata con i livelli
+Un file `grafici/<nome>.svg` per sezione: la sezione inclinata con i livelli
 degli scalini, poi, in funzione del WSE, Q, Ω (con l'area bagnata di BASEMENT tratteggiata per
-confronto), p, W, RH, S, Ks e γ_den. Le righe asciutte ricostruite sono segnate da un cerchio
-rosso. I 738 grafici del Brenta occupano circa 330 MB; con `Grafici = false` non vengono creati.
+confronto), p, W, RH, Froude Fr = Q/(Ω·√(g·Ω/W)) e γ_den, in otto riquadri (2×4). Le righe
+asciutte ricostruite sono segnate da un cerchio rosso. I 738 grafici del Brenta occupano circa 330 MB; con `Grafici = false` non vengono creati.
 
 ### Parametri
 
@@ -1184,8 +1191,8 @@ Costanti in testa a [src/main_engelund.jl](src/main_engelund.jl):
 | `Grafici` | `true`: scrive i grafici per sezione |
 | `g` | accelerazione di gravità [m/s²] |
 | `tol_zref` | scarto tollerato fra `Reference elevation` e quota minima della sezione [m] |
-| `Ks_lim` | intervallo di plausibilità di Ks, usato solo per gli avvisi |
-| `h_dry`, `Ks_dry` | tirante e Ks della prima riga asciutta ricostruita |
+| `Ks` | Ks costante per γ_den = Ks²·RH^(4/3)/g (30 m^(1/3)/s) |
+| `h_dry` | tirante della prima riga asciutta ricostruita [m] |
 
 ### Risultati su `Brenta_completo_40`
 
@@ -1196,21 +1203,21 @@ come quantili 5 / 25 / 50 / 75 / 95 %:
 |---|---|---|
 | Ω | 0,85 / 0,94 / 0,97 / 0,99 / 1,03 | nel 62 % delle righe il livello supera almeno un estremo della spezzata, e le due mezze strisce estreme restano fuori |
 | RH | 0,70 / 0,91 / 0,99 / 1,03 / 1,12 | |
-| γ_den / jden | 0,65 / 0,91 / 1,09 / 1,38 / 3,18 | la differenza viene soprattutto dalla pendenza: S (pelo libero) qui, J (energia) in `_BM` |
 
-Ks equivalente: mediana 28, 5–95 % fra 14 e 57 (in `_BM` 27, fra 12 e 39). Avvisi: 727 contropendenze
-(S ≥ 0) sostituite, 208 righe scartate perché il livello non cresce, 2616 Ks fuori da 10–50.
+γ_den con Ks = 30 rispetto alla versione precedente con la pendenza del pelo libero (stesse 30 788
+righe): rapporto 0,28 / 1,14 / 4,4 (quantili 5 / 50 / 95 %). Le altre colonne (WSE, Ω, W, RH, ΔQ) sono
+identiche. Avvisi: 208 righe scartate perché il livello non cresce; 581 righe con `γ_den_s` < 0.
 
 ---
 
 ## Tabelle lenta / veloce con Engelund (`main_engelund_Fr.jl`)
 
-Derivato da `main_engelund.jl` (che resta invariato). Per ogni sezione produce **due tabelle**, una per
+Derivato dalla versione di `main_engelund.jl` con γ_den dalla pendenza (prima del passaggio a Ks costante). Per ogni sezione produce **due tabelle**, una per
 la corrente lenta (Fr ≤ 1) e una per la veloce (Fr > 1), senza scartare righe per livello non
 crescente. Uscite in `output/<caso>_EN_Fr/`.
 
 ```bash
-julia --project=. src/main_engelund_Fr.jl [<caso>]        # predefinito Brenta_completo_40
+julia --project=. src/main_engelund_Fr.jl [<caso> [<nodestring>]]   # come main_engelund.jl
 ```
 
 **Differenze rispetto a `main_engelund.jl`**
@@ -1261,7 +1268,7 @@ calcolo_tabelle_2Dto1D/
 │   ├── mesh/                   # mesh di calcolo *computational-mesh.2dm, comune a tutti i casi
 │   └── <caso>/                 # un caso per sottocartella (vedi "Input")
 ├── output/
-│   ├── nodestrings/            # nodestring_piatte.jld2, nodestring_inclinate.jld2, test_mapper.svg
+│   ├── nodestrings/            # nodestring_piatte_<mesh>.jld2, nodestring_inclinate_<mesh>.jld2, test_mapper_<mesh>.svg
 │   └── <caso>[_BM|_EN|_EN_Fr]/        # un caso per sottocartella (vedi "Output")
 ├── ENGELUND/                   # script di Engelund originale con input e output di prova (riferimento)
 └── BM_results/           # estrazione dei risultati BASEMENT (.h5 → CSV delle sezioni), progetto a parte

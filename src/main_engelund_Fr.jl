@@ -3,7 +3,7 @@
     corrente lenta (Fr <= 1) e corrente veloce (Fr > 1). Derivato da main_engelund.jl (che resta
     invariato); scrive in output/<caso>_EN_Fr/.
 
-    La geometria di ogni sezione è la spezzata inclinata di output/nodestrings/nodestring_inclinate.jld2.
+    La geometria di ogni sezione è la spezzata inclinata di output/nodestrings/nodestring_inclinate_<mesh>.jld2.
     Livelli e portate sono quelli degli scalini BASEMENT. Per ogni sezione e per ogni scalino:
     - geometria con Engelund (Ω, p, W, RH = Ω/p), indipendente dal regime;
     - β = 1 (nessun calcolo);
@@ -21,7 +21,11 @@
     se neppure l'intera asta dà una pendenza negativa si usa -|pendenza media del fondo dell'asta|
     (vedi politica_contropendenze).
 
-    Uso:  julia --project=. src/main_engelund_Fr.jl [<caso>]        (predefinito Brenta_completo_40)
+    Uso:  julia --project=. src/main_engelund_Fr.jl [<caso> [<nodestring>]]
+          <caso>        cartella di input/ (predefinito CasoDefault = Brenta_completo_40)
+          <nodestring>  geometria da output/nodestrings/: nome del file (nodestring_inclinate_10.jld2),
+                        etichetta della mesh (10, 10_20h) o nome della mesh (10_computational-mesh.2dm);
+                        predefinito NodestringDefault = "10"
     Scrive in output/<caso>_EN_Fr/: tabella_sezioni_lenta.csv, tabella_sezioni_veloce.csv,
     localslope_xcoord.csv, topologia_sezioni.csv, avvisi.txt, report.md, grafici/.
 =#
@@ -30,7 +34,8 @@ using JLD2, CSV, DataFrames, Plots, Plots.Measures, Printf, Dates
 
 const ProjectFolder = dirname(@__DIR__)
 const CasoDefault = "Brenta_completo_40"
-const NodestringFile = joinpath(ProjectFolder, "output", "nodestrings", "nodestring_inclinate.jld2")
+const NodestringFolder = joinpath(ProjectFolder, "output", "nodestrings")
+const NodestringDefault = "10"   # mesh input/mesh/10_computational-mesh.2dm
 const SUFFISSO_OUT = "_EN_Fr"   # cartella di uscita: output/<caso>_EN_Fr
 const Grafici = true            # false: salta i grafici per sezione (sono la parte lenta)
 const g = 9.81                  # [m/s²]
@@ -568,12 +573,36 @@ function verifica_interna(tutte, nomi_ord)
     return nL == 0 && nV == 0 && nscal == 0
 end
 
-function main(caso)
+#= SCELTA DEL FILE DELLA GEOMETRIA (output/nodestrings/nodestring_inclinate_<mesh>.jld2)
+    scelta può essere il nome del file ("nodestring_inclinate_10_20h.jld2"), l'etichetta della mesh
+    ("10_20h") o il nome della mesh ("10_20h_computational-mesh.2dm"); l'etichetta è quella data da
+    nodestring_mapper.jl (nome della mesh senza "computational-mesh.2dm" e senza separatore finale).
+=#
+function trova_nodestring(scelta)
+    disponibili = sort(filter(f -> startswith(f, "nodestring_inclinate_") && endswith(f, ".jld2"),
+                              isdir(NodestringFolder) ? readdir(NodestringFolder) : String[]))
+    elenco = isempty(disponibili) ? "nessuno: lanciare prima src/nodestring_mapper.jl <mesh>.2dm" : join(disponibili, ", ")
+    b = basename(scelta)
+    nome = if endswith(b, ".jld2")
+        b
+    else
+        base = replace(b, r"\.2dm$" => "")
+        tag = rstrip(replace(base, r"computational-mesh$" => ""), ['_', '-', '.', ' '])
+        "nodestring_inclinate_" * (isempty(tag) ? base : tag) * ".jld2"
+    end
+    startswith(nome, "nodestring_inclinate_") ||
+        stop_with("ERRORE: $nome non è un file di sezioni inclinate (nodestring_inclinate_<mesh>.jld2); disponibili: $elenco")
+    path = joinpath(NodestringFolder, nome)
+    isfile(path) || stop_with("ERRORE: $path inesistente; disponibili: $elenco")
+    return path
+end
+
+function main(caso, scelta_nodestring)
     t0 = time()
+    NodestringFile = trova_nodestring(scelta_nodestring)
     InputFolder = joinpath(ProjectFolder, "input", caso)
     OutputFolder = joinpath(ProjectFolder, "output", caso * SUFFISSO_OUT)
     isdir(InputFolder) || stop_with("ERRORE: cartella $InputFolder inesistente")
-    isfile(NodestringFile) || stop_with("ERRORE: $NodestringFile inesistente: lanciare prima src/nodestring_mapper.jl")
 
     I = load(NodestringFile, "sezioni")
     geo = Dict(I.nome[j] => (s = I.s[j], z = I.z[j], z_fondo = I.z_fondo[j]) for j in eachindex(I.nome))
@@ -678,5 +707,5 @@ function main(caso)
     @printf("Fatto in %.0f s\n", time() - t0)
 end
 
-length(ARGS) <= 1 || stop_with("Uso: julia --project=. src/main_engelund_Fr.jl [<caso>]")
-main(isempty(ARGS) ? CasoDefault : ARGS[1])
+length(ARGS) <= 2 || stop_with("Uso: julia --project=. src/main_engelund_Fr.jl [<caso> [<nodestring>]]")
+main(length(ARGS) >= 1 ? ARGS[1] : CasoDefault, length(ARGS) >= 2 ? ARGS[2] : NodestringDefault)
