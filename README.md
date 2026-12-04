@@ -33,7 +33,7 @@ la mesh da `input/mesh/` e scrivono in `output/nodestrings/`.
 | Script | Legge | Scrive | Scopo |
 |---|---|---|---|
 | [main_sezioni_BM.jl](src/main_sezioni_BM.jl) | `input/<caso>` | `tabella_sezioni.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv` | calcola le tabelle delle sezioni per il modello 1D |
-| [main_diversione.jl](src/main_diversione.jl) | `input/<caso>` | `scala_diversione.csv` | scala di deflusso portata-portata della diversione Brenta nuovo / Brenta vecchio |
+| [main_diversione.jl](src/main_diversione.jl) | `input/<caso>` | `output/<caso>/scala_diversione.csv`, `scala_diversione.png` e `scala_diversione_vecchio.png`, o nella cartella data come 2° argomento | scala di deflusso portata-portata della diversione Brenta nuovo / Brenta vecchio |
 | [grafici.jl](src/grafici.jl) | `output/<caso>` | `grafici/` | grafici di controllo delle tabelle già calcolate |
 | [W_check_BM.jl](src/W_check_BM.jl) | `output/<caso>` | `W_check/` | cerca i picchi della larghezza W che creano problemi nel modello 1D |
 | [W_check_sezioni_BM.jl](src/W_check_sezioni_BM.jl) | `output/<caso>` | `W_check_sezioni/` | stesso controllo, solo sulle sezioni indicate come argomenti |
@@ -386,6 +386,8 @@ output/<caso>/
 ├── localslope_xcoord.csv      # main_sezioni_BM.jl: geometria longitudinale
 ├── topologia_sezioni.csv      # main_sezioni_BM.jl: numero progressivo → nome e asta della sezione
 ├── scala_diversione.csv       # main_diversione.jl
+├── scala_diversione.png       # main_diversione.jl (grafico della scala)
+├── scala_diversione_vecchio.png # main_diversione.jl (Q vecchio / Q monte, Q monte ≤ 150 m³/s)
 ├── grafici/                   # grafici.jl
 ├── W_check/                   # W_check_BM.jl
 ├── W_check_sezioni/           # W_check_sezioni_BM.jl
@@ -627,11 +629,14 @@ julia --project=. src/main_diversione.jl Brenta_caldonazzo_borgo
 Forma generale:
 
 ```bash
-julia --project=. src/main_diversione.jl [<cartella di input>]   # predefinita: Brenta_caldonazzo_borgo
+julia --project=. src/main_diversione.jl [<cartella di input> [<cartella di output>]]   # predefinita: Brenta_caldonazzo_borgo
+julia --project=. src/main_diversione.jl Brenta_completo_40 Brenta_completo_40_EN    # input e output con nomi diversi
 ```
 
-L'argomento è una sottocartella di `input/`; l'output va nella sottocartella di `output/` con lo
-stesso nome. Come gli altri script, attiva da solo l'ambiente del progetto.
+Il primo argomento è una sottocartella di `input/`. Il secondo, facoltativo, è la sottocartella di
+`output/` in cui scrivere `scala_diversione.csv` (un percorso come `output/Brenta_completo_40_EN/`
+viene ridotto al nome; la cartella viene creata se non c'è). Se manca, l'output va nella
+sottocartella di `output/` con lo stesso nome di quella di input, come prima. Come gli altri script, attiva da solo l'ambiente del progetto.
 
 ### Come funziona
 
@@ -645,6 +650,16 @@ stesso nome. Come gli altri script, attiva da solo l'ambiente del progetto.
    supera il massimo dei precedenti sono scartati con un avviso.
 4. Calcola la frazione `Q_vecchio / Q_monte` (0 quando `Q_monte` = 0), stampa la tabella a terminale
    seguita dagli avvisi e scrive `output/<cartella>/scala_diversione.csv`.
+5. **Grafico** `output/<cartella>/scala_diversione.png`, accanto al CSV, con quattro riquadri:
+   - Q Brenta vecchio e Q Brenta nuovo in funzione di Q monte, con la loro somma (tratteggiata) e
+     Q monte stessa per confronto;
+   - quota verso il Brenta vecchio [%] in funzione di Q monte;
+   - residuo del bilancio in funzione di Q monte, con la fascia ±`Bilancio_lim` · Q monte;
+   - le tre portate per salvataggio, con i salvataggi scartati (Q monte non crescente) cerchiati.
+
+   e il grafico `scala_diversione_vecchio.png`: la frazione `Q_brenta_vecchio / Q_monte` [-] in
+   funzione di Q monte, senza legenda, per Q monte fino a `Qmax_vecchio` = 150 m³/s (costante in
+   testa allo script; il salvataggio con Q monte = 0 è escluso).
 
 ### `scala_diversione.csv`
 
@@ -660,7 +675,8 @@ stesso nome. Come gli altri script, attiva da solo l'ambiente del progetto.
 La scala da usare nel modello 1D è la coppia `Q_monte_[m3/s]` → `Q_brenta_vecchio_[m3/s]`,
 interpolata linearmente. Con `Brenta_caldonazzo_borgo` ha 22 punti, da 0 a 211 m³/s: la quota verso
 il Brenta vecchio scende da circa il 19 % a 2 m³/s all'8 % a 211 m³/s (16,6 m³/s); il bilancio chiude
-entro 1,5 m³/s (0,7 %). Il grafico è in `grafici/scala_diversione.png` (vedi
+entro 1,5 m³/s (0,7 %). Il grafico è in `scala_diversione.png`, accanto al CSV; `grafici.jl` ne
+disegna anche una versione a tre riquadri in `grafici/scala_diversione.png` (vedi
 [Grafici di controllo](#grafici-di-controllo-graficijl)).
 
 ### Parametri
