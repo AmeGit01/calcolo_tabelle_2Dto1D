@@ -1,0 +1,407 @@
+% Report: scala di deflusso della diversione Brenta nuovo / Brenta vecchio
+% Figure e tabella generate da docs/genera_figure_diversione.jl (lanciare dalla radice del progetto:
+%   julia --project=. docs/genera_figure_diversione.jl )
+% Compilare da docs/:  pdflatex report_diversione.tex  (due volte, per indice e riferimenti)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\newcommand{\mcs}{\ensuremath{\mathrm{m^3/s}}}
+\newcommand{\sez}[1]{\texttt{#1}}
+
+\title{Scala di deflusso della diversione\\Brenta nuovo -- Brenta vecchio\\[0.5ex]
+       \large Ricavata dalla simulazione BASEMENT 2D a scalini di portata (primo tentativo)}
+\author{\textit{(autore da completare)}}
+\date{4 dicembre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Nel modello 1D del Brenta il Brenta nuovo e il Brenta vecchio sono risolti come aste
+indipendenti: la portata che dal Brenta lascia il canale principale e imbocca il Brenta vecchio
+va quindi assegnata come funzione della portata in arrivo da monte. Questo documento descrive
+come tale funzione (scala di deflusso portata--portata) è stata ricavata da una simulazione
+BASEMENT~2D a scalini di portata costante, le sezioni usate, i controlli eseguiti e il confronto
+con la curva del Servizio Bacini Montani. Nella simulazione la frazione di portata diretta al
+Brenta vecchio scende da circa il 21\,\% a 2~\mcs{} a circa il 10\,\% a 150~\mcs{} e all'8\,\% a
+212~\mcs{}; nel campo 50--140~\mcs{} è inferiore del 21--40\,\% a quella data dalla curva del
+Servizio Bacini Montani.
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\section{Scopo}
+%======================================================================
+
+Il Brenta scorre in un unico canale fino alla sezione \sez{B13200}; poco a valle si divide nel
+\emph{Brenta nuovo}, il canale principale, che prosegue nell'asta B, e nel \emph{Brenta vecchio},
+l'asta V. Nel modello 1D le due aste non sono accoppiate da una condizione di nodo: il
+Brenta nuovo ha in corrispondenza della biforcazione una \emph{portata uscente} verso il Brenta
+vecchio, che entra come portata in ingresso nella prima sezione dell'asta V. Serve quindi una
+relazione
+\begin{equation}
+  Q_\mathrm{vecchio} = f\left(Q_\mathrm{monte}\right),
+  \label{eq:scala}
+\end{equation}
+che qui viene ricavata dai risultati della simulazione bidimensionale, dove la ripartizione
+della portata è un risultato del calcolo e non un dato in ingresso.
+
+%======================================================================
+\section{Sezioni della diversione}
+%======================================================================
+
+Le sezioni del modello sono \emph{nodestring} della mesh di calcolo, tracciate ogni 50~m lungo
+due aste: B (\sez{B00000}--\sez{B33800}, 677 sezioni) e V (\sez{V00000}--\sez{V03000}, 61
+sezioni). Il numero nel nome è la progressiva in metri lungo l'asta. Le sezioni usate per la
+scala di deflusso sono tre (tabella~\ref{tab:sezioni}, figura~\ref{fig:planimetria}).
+
+\begin{table}[H]
+\centering
+\caption{Sezioni che definiscono la diversione.}
+\label{tab:sezioni}
+\begin{tabular}{lll}
+\toprule
+Sezione & Ruolo & Uso \\
+\midrule
+\sez{B13200} & ultima sezione a canale singolo, a monte della biforcazione & $Q_\mathrm{monte}$ \\
+\sez{V00000} & prima sezione del Brenta vecchio (imbocco)                  & $Q_\mathrm{vecchio}$ \\
+\sez{B13250} & prima sezione del Brenta nuovo a valle della biforcazione    & $Q_\mathrm{nuovo}$, solo controllo del bilancio \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{planimetria_diversione.pdf}
+\caption{Planimetria delle sezioni intorno alla biforcazione (aste B e V, coordinate relative,
+ETRS89 / UTM~32N). In colore le tre sezioni della tabella~\ref{tab:sezioni}; in grigio le altre
+sezioni e la linea di talweg. Le sezioni sono rappresentate come ricostruite sulla mesh
+(\texttt{nodestring\_inclinate\_10.jld2}) e coprono l'alveo inciso.}
+\label{fig:planimetria}
+\end{figure}
+
+La figura~\ref{fig:sezioni} mostra la geometria delle tre sezioni, come ricostruita sulla mesh
+per il metodo di Engelund, con il livello medio calcolato da BASEMENT a cinque portate. Alle
+portate maggiori il pelo libero supera le sponde della sezione disegnata: le sezioni
+rappresentano l'alveo inciso e l'acqua esce in golena, che le nodestring non coprono per intero
+(si veda il bilancio nel paragrafo~\ref{sec:bilancio}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{sezioni_diversione.pdf}
+\caption{Sezioni \sez{B13200}, \sez{B13250} e \sez{V00000}: quota del fondo lungo la sezione
+(da sponda sinistra) e livello medio BASEMENT agli scalini con $Q_\mathrm{monte}$ di circa 23, 51,
+102, 153 e 203~\mcs{}.}
+\label{fig:sezioni}
+\end{figure}
+
+\paragraph{Imbocco del Brenta vecchio.} In \sez{V00000} la corrente è sottile e veloce: con
+$Q_\mathrm{vecchio}\approx 15$~\mcs{} l'area bagnata è di circa 3~m$^2$ su circa 10~m di larghezza,
+con un tirante medio di 0.2--0.3~m. Il numero di Froude calcolato con le grandezze integrali di
+BASEMENT, $\mathrm{Fr} = Q/(\Omega\sqrt{g\,\Omega/W})$, supera 1 da $Q_\mathrm{monte}\approx 17$~\mcs{}
+e si porta fra 2.5 e 3 per $Q_\mathrm{monte} > 50$~\mcs{} (massimo 3.05). Il livello in \sez{V00000} cresce di soli 0.25~m
+fra 2 e 175~\mcs{} di $Q_\mathrm{monte}$ (poi c'è un salto di circa 0.7~m, vedi paragrafo~\ref{sec:limiti}),
+mentre 50~m più a valle, in \sez{V00050}, la sezione è più profonda (15~m$^2$ di area alla portata
+massima). L'imbocco si comporta quindi come una soglia, con corrente veloce sopra di essa: è la
+geometria dell'imbocco, più che il livello nel Brenta nuovo, a regolare la ripartizione.
+Le sezioni \sez{B13200} e \sez{B13250} restano in corrente lenta (Fr $\le 0.91$ e $\le 0.97$).
+
+%======================================================================
+\section{Simulazione BASEMENT 2D}
+%======================================================================
+
+La scala è ricavata dalla simulazione a scalini \texttt{scalini\_40} del Brenta completo
+(risultati \texttt{BM\_results/inputs/scalini\_40\_results.h5}; grandezze sulle nodestring in
+\texttt{input/Brenta\_completo\_40/}). La configurazione riportata qui è quella salvata nel file
+dei risultati (gruppo \texttt{.config}).
+
+\subsection{Modello}
+
+\begin{itemize}
+  \item Codice: BASEMENT~3 (BASEplane~2D, versione HPC), acque basse bidimensionali.
+  \item Mesh: \texttt{10\_computational-mesh.2dm}, con 13 regioni di materiale e 786
+        nodestring (le 738 sezioni, le condizioni al contorno e i controlli).
+  \item Condizione iniziale: alveo asciutto.
+  \item Parametri numerici: CFL $=0.9$, passo massimo 100~s, tirante minimo 0.05~m,
+        $g = 9.81$~m/s$^2$.
+  \item Resistenza al moto: Strickler, per regione (tabella~\ref{tab:ks}).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Coefficienti di Strickler per regione ($K_s$ in m$^{1/3}$/s).}
+\label{tab:ks}
+\begin{tabular}{lr@{\qquad}lr}
+\toprule
+Regione & $K_s$ & Regione & $K_s$ \\
+\midrule
+alveo (\texttt{bed})                       & 35 & golena antropizzata    & 50 \\
+alveo a Borgo (\texttt{bed\_borgo})        & 50 & golena naturalizzata   & 25 \\
+Brenta nuovo (\texttt{brenta\_nuovo})      & 35 & zona intermedia antropizzata  & 50 \\
+sorgenti \texttt{brenta\_3\_1..3}          & 35 & zona intermedia naturalizzata & 25 \\
+sponda antropizzata                        & 50 & muri                   & 50 \\
+sponda naturalizzata                       & 25 & valore predefinito     & 33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Condizioni al contorno}
+
+\begin{itemize}
+  \item 17 ingressi di portata in moto uniforme (\texttt{uniform\_in}): Caldonazzo, Levico, Centa,
+        Brenta~1, 2, 4, 5, 6, Brenta vecchio~1--4, Moggio, Ceggio, Maso, Chieppena, Grigno; più
+        4 sorgenti distribuite su regione (Brenta~3 su tre regioni, Brenta nuovo).
+  \item Uscita in moto uniforme (\texttt{uniform\_out}) con pendenza 0.0025 a valle.
+  \item 8 relazioni livello--portata fra coppie di nodestring (\texttt{hqrelation\_linked}):
+        ponti P13 (Ponte Cervia), P17, P20, P27, Bordignon e Filippini, sifone del boale e
+        boale del Brenta vecchio.
+  \item 6 muri interni (\texttt{wall\_internal}) per gli edifici in alveo.
+\end{itemize}
+
+Gli ingressi \emph{Brenta vecchio 1--4} entrano nell'asta V a valle dell'imbocco: la portata è
+la stessa in \sez{V00000}, \sez{V00050} e \sez{V00100} e cresce solo più a valle (per esempio in
+\sez{V00500}). La portata misurata in \sez{V00000} è quindi tutta portata derivata dal Brenta.
+
+\subsection{Idrogramma a scalini}
+
+Gli idrogrammi in ingresso (cartella \texttt{idrogrammi/scalini\_40/} del progetto BASEMENT)
+crescono a 40 scalini di portata costante. La simulazione dura 1\,477\,800~s (circa 410~h) e salva
+i risultati ogni 36\,000~s (10~h): si ottengono 41 salvataggi più l'istante iniziale, uno per
+scalino, con l'ipotesi che a fine scalino la corrente sia in moto permanente. In
+\sez{B13200} la portata sale da 2.0 a 212.4~\mcs{}, con incrementi di circa 5.5~\mcs{} per
+scalino (figura~\ref{fig:scalini}). Gli idrogrammi delle singole condizioni al contorno non sono
+riportati qui: la portata di riferimento è quella calcolata in \sez{B13200}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{portate_scalini.pdf}
+\caption{Portate nelle tre sezioni della diversione a ogni salvataggio (uno ogni 10~h, uno per
+scalino).}
+\label{fig:scalini}
+\end{figure}
+
+\paragraph{Verifica del moto permanente.} La stessa simulazione è stata ripetuta con scalini di
+20~h (\texttt{scalini\_40\_20h}, salvataggi ogni 72\,000~s), identica in tutto il resto: stessa
+mesh, stesse condizioni al contorno, stesse portate per scalino. Le due scale coincidono
+(figura~\ref{fig:confronto}): la frazione verso il Brenta vecchio differisce al massimo di circa
+il 4\,\% (fra 120 e 145~\mcs{}, dove con scalini di 20~h è leggermente più bassa) e in genere di
+meno dell'1\,\%. Scalini di 10~h sono quindi sufficienti per questo scopo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{confronto_10h_20h.pdf}
+\caption{Frazione di portata verso il Brenta vecchio con scalini di 10~h e di 20~h.}
+\label{fig:confronto}
+\end{figure}
+
+%======================================================================
+\section{Costruzione della scala di deflusso}
+%======================================================================
+
+La scala è costruita con lo script \texttt{src/main\_diversione.jl}; le figure di questo documento
+con \texttt{docs/genera\_figure\_diversione.jl}, che applica la stessa procedura.
+
+\begin{enumerate}
+  \item \textbf{Lettura.} Per ogni salvataggio $k$ si legge la portata BASEMENT sulle nodestring
+        delle tre sezioni (colonna \texttt{Discharge [m3/s]}): $Q_{\mathrm{monte},k}$ in
+        \sez{B13200}, $Q_{\mathrm{vecchio},k}$ in \sez{V00000}, $Q_{\mathrm{nuovo},k}$ in
+        \sez{B13250}.
+  \item \textbf{Bilancio.} Si calcola il residuo
+        \begin{equation}
+          r_k = Q_{\mathrm{monte},k} - Q_{\mathrm{nuovo},k} - Q_{\mathrm{vecchio},k}
+        \end{equation}
+        e si segnalano i salvataggi con $|r_k| > 0.02\,Q_{\mathrm{monte},k}$.
+  \item \textbf{Monotonia.} La scala deve avere $Q_\mathrm{monte}$ crescente: si scartano i
+        salvataggi in cui $Q_{\mathrm{monte},k}$ non supera il massimo dei precedenti. Nella
+        simulazione \texttt{scalini\_40} non ne viene scartato nessuno.
+  \item \textbf{Frazione.} Si calcola $\phi_k = Q_{\mathrm{vecchio},k} / Q_{\mathrm{monte},k}$
+        (esclusi l'istante iniziale, asciutto, dove non è definita).
+  \item \textbf{Uso nel modello 1D.} La scala è la coppia
+        $Q_\mathrm{monte} \rightarrow Q_\mathrm{vecchio}$, interpolata linearmente fra i punti
+        (file \texttt{scala\_diversione.csv}).
+\end{enumerate}
+
+%======================================================================
+\section{Risultati}
+%======================================================================
+
+\subsection{Scala portata--portata}
+
+La figura~\ref{fig:scala} mostra le portate nei due rami in funzione della portata da monte.
+Il Brenta vecchio riceve una portata che cresce quasi linearmente fino a circa 100~\mcs{} di
+$Q_\mathrm{monte}$ (11.7~\mcs{}) e poi molto più lentamente, fino a 16.8~\mcs{} a
+212~\mcs{}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{scala_portate.pdf}
+\caption{Scala di deflusso della diversione: portata nel Brenta nuovo e nel Brenta vecchio in
+funzione della portata a monte. La linea tratteggiata è la bisettrice
+($Q = Q_\mathrm{monte}$).}
+\label{fig:scala}
+\end{figure}
+
+\subsection{Ripartizione verso il Brenta vecchio}
+
+La frazione $\phi$ (figura~\ref{fig:ripartizione}) è massima alle portate più basse (21\,\% a
+2~\mcs{}), scende al 12\,\% intorno a 17~\mcs{}, risale leggermente (13\,\% a 28~\mcs{} e 11.4\,\%
+a 100~\mcs{}) e poi decresce in modo regolare fino al 7.9\,\% a 212~\mcs{}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{ripartizione_percentuale.pdf}
+\caption{Quota della portata da monte diretta verso il Brenta vecchio, su tutto il campo di
+portate simulato.}
+\label{fig:ripartizione}
+\end{figure}
+
+\subsection{Confronto con la curva del Servizio Bacini Montani}
+
+La figura~\ref{fig:sbm} riporta la frazione $\phi$ per $Q_\mathrm{monte} \le 150$~\mcs{} insieme
+alla curva di deflusso del Servizio Bacini Montani,
+\begin{equation}
+  y = 0.0913\,x^{0.1233}, \qquad 50 \le x \le 140~\mcs{},
+  \label{eq:sbm}
+\end{equation}
+con $x = Q_\mathrm{monte}$ e $y = Q_\mathrm{vecchio}/Q_\mathrm{monte}$, tracciata solo nel campo
+di portate indicato.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{scala_diversione_vecchio.pdf}
+\caption{Frazione $Q_\mathrm{vecchio}/Q_\mathrm{monte}$ dalla simulazione BASEMENT~2D
+($Q_\mathrm{monte} \le 150$~\mcs{}) e curva di deflusso del Servizio Bacini Montani
+(eq.~\ref{eq:sbm}, fra 50 e 140~\mcs{}).}
+\label{fig:sbm}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Confronto fra la simulazione 2D (interpolata linearmente) e la curva del Servizio
+Bacini Montani.}
+\label{tab:sbm}
+\begin{tabular}{rcccc}
+\toprule
+$Q_\mathrm{monte}$ [\mcs] & $\phi$ 2D [--] & $\phi$ SBM [--] & $Q_\mathrm{vecchio}$ 2D [\mcs] & $Q_\mathrm{vecchio}$ SBM [\mcs] \\
+\midrule
+ 50 & 0.117 & 0.148 &  5.8 &  7.4 \\
+ 75 & 0.109 & 0.156 &  8.2 & 11.7 \\
+100 & 0.114 & 0.161 & 11.4 & 16.1 \\
+120 & 0.109 & 0.165 & 13.1 & 19.8 \\
+140 & 0.100 & 0.168 & 14.0 & 23.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le due curve differiscono sia nel valore sia nell'andamento (tabella~\ref{tab:sbm}):
+\begin{itemize}
+  \item la curva del Servizio Bacini Montani dà una frazione \emph{crescente} con la portata (da
+        0.148 a 0.168), la simulazione una frazione quasi costante fino a 100~\mcs{} e poi
+        \emph{decrescente} (da 0.117 a 0.100);
+  \item il rapporto fra le due va da 1.26 a 50~\mcs{} a 1.68 a 140~\mcs{}: a 140~\mcs{} la curva
+        del Servizio Bacini Montani manda nel Brenta vecchio 23.5~\mcs{}, la simulazione 14.0~\mcs{}.
+\end{itemize}
+La differenza va oltre l'incertezza legata alla durata degli scalini (paragrafo precedente) e al
+bilancio (paragrafo~\ref{sec:bilancio}). Le cause possibili sono discusse nel
+paragrafo~\ref{sec:limiti}.
+
+\subsection{Bilancio di portata}
+\label{sec:bilancio}
+
+Il residuo $r = Q_\mathrm{monte} - Q_\mathrm{nuovo} - Q_\mathrm{vecchio}$ (figura~\ref{fig:bilancio})
+è trascurabile fino a circa 165~\mcs{} e cresce poi fino a 1.4~\mcs{} (0.7\,\% di
+$Q_\mathrm{monte}$) alla portata massima, sempre entro la soglia del 2\,\%. Il residuo positivo
+alle portate alte è coerente con una parte della corrente che passa in golena fuori dalle
+nodestring fra \sez{B13200} e la biforcazione.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{bilancio.pdf}
+\caption{Residuo del bilancio di portata alla biforcazione, con la fascia $\pm 2\,\%$ di
+$Q_\mathrm{monte}$.}
+\label{fig:bilancio}
+\end{figure}
+
+%======================================================================
+\section{Limiti e punti aperti}
+\label{sec:limiti}
+%======================================================================
+
+\begin{itemize}
+  \item \textbf{Moto permanente.} La scala è costruita da stati di moto permanente: non descrive
+        eventuali effetti di isteresi durante la crescita o la decrescita di una piena. Il
+        confronto fra scalini di 10 e di 20~h mostra che il moto permanente è raggiunto.
+  \item \textbf{Geometria dell'imbocco.} La ripartizione è governata dall'imbocco del Brenta
+        vecchio, dove la corrente è veloce e sottile (Fr $\approx 3$, tirante di pochi decimetri).
+        In questa zona il risultato dipende dalla quota della soglia nel modello del terreno,
+        dalla risoluzione della mesh e dal coefficiente di Strickler: è il primo aspetto da
+        verificare (rilievo dell'opera di presa, eventuali paratoie o manufatti non
+        rappresentati) per spiegare la differenza con la curva del Servizio Bacini Montani.
+  \item \textbf{Curva del Servizio Bacini Montani.} Nel confronto la curva è stata interpretata
+        come frazione $Q_\mathrm{vecchio}/Q_\mathrm{monte}$ in funzione di $Q_\mathrm{monte}$,
+        valida fra 50 e 140~\mcs{}. Andrebbero documentate l'origine della curva, le sezioni a cui
+        si riferiscono le portate e lo stato dell'imbocco a cui corrisponde.
+  \item \textbf{Golene.} Alle portate più alte il livello supera le sponde delle sezioni e una
+        piccola parte della portata (fino allo 0.7\,\%) non passa per le nodestring. Il residuo
+        non altera la scala, ma indica che sopra circa 165~\mcs{} la biforcazione non è più
+        confinata all'alveo inciso.
+  \item \textbf{Salto di livello in \sez{V00000}.} Fra $Q_\mathrm{monte} = 175$ e 181~\mcs{}
+        (scalino 33) il livello medio in \sez{V00000} sale di circa 0.7~m (da 402.0 a
+        402.7~m s.l.m.), mentre la portata derivata cresce di soli 0.2~\mcs{} e l'area bagnata
+        quasi non cambia. Il livello BASEMENT è una media sulle celle bagnate: il salto indica
+        probabilmente che si bagna una zona più alta a lato dell'imbocco, più che un vero
+        innalzamento del pelo libero. Da verificare sulle mappe 2D; la scala non ne risente.
+  \item \textbf{Uso nel modello 1D.} Fuori dal campo simulato (oltre 212~\mcs{}) la scala va
+        estrapolata o estesa con una simulazione a portate maggiori.
+\end{itemize}
+
+%======================================================================
+\appendix
+\section{Tabella della scala di deflusso}
+%======================================================================
+
+Valori per scalino della simulazione \texttt{scalini\_40} (file
+\texttt{docs/figures/scala\_diversione\_40.csv}; la stessa scala, con la riga iniziale, è scritta
+da \texttt{src/main\_diversione.jl} in \texttt{scala\_diversione.csv}).
+
+{\small
+\begin{longtable}{rrrrrr}
+\toprule
+Scalino & $Q_\mathrm{monte}$ [\mcs] & $Q_\mathrm{vecchio}$ [\mcs] & $Q_\mathrm{nuovo}$ [\mcs] & $\phi$ [--] & $r$ [\mcs] \\
+\midrule
+\endhead
+\input{figures/tabella_scala.tex}
+\bottomrule
+\end{longtable}
+}
+
+\section{Riproducibilità}
+
+\begin{itemize}
+  \item Scala di deflusso:
+        \texttt{julia --project=. src/main\_diversione.jl Brenta\_completo\_40 [<cartella di output>]}.
+  \item Figure e tabella di questo documento:
+        \texttt{julia --project=. docs/genera\_figure\_diversione.jl}, che scrive in
+        \texttt{docs/figures/} ogni figura in PDF (usata qui) e in SVG (per presentazioni).
+  \item Geometria delle sezioni: \texttt{output/nodestrings/nodestring\_inclinate\_10.jld2},
+        prodotta da \texttt{src/nodestring\_mapper.jl} dalla mesh
+        \texttt{10\_computational-mesh.2dm}.
+\end{itemize}
+
+\end{document}

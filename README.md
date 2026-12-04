@@ -614,8 +614,8 @@ all'uscita del dominio 2D. Vanno letti, non per forza eliminati.
 ## Diversione Brenta nuovo / Brenta vecchio (`main_diversione.jl`)
 
 Il Brenta è a canale singolo fino alla sezione `B13200`, dove si divide nel **Brenta nuovo**
-(`B13250`, canale principale) e nel **Brenta vecchio** (`V00050`, prima sezione dell'asta V con
-risultati: `V00000` non è stata salvata). Nel modello 1D le due aste sono risolte in modo
+(`B13250`, canale principale) e nel **Brenta vecchio** (`V00000`, imbocco dell'asta V; nel vecchio caso
+`Brenta_caldonazzo_borgo` `V00000` non è stata salvata e lo script lì si ferma). Nel modello 1D le due aste sono risolte in modo
 indipendente: il Brenta nuovo ha una portata uscente verso il Brenta vecchio, che va imposta come
 funzione della portata in arrivo da monte. [src/main_diversione.jl](src/main_diversione.jl)
 ricava questa funzione dalla simulazione a scalini.
@@ -667,7 +667,7 @@ sottocartella di `output/` con lo stesso nome di quella di input, come prima. Co
 |---|---|
 | `salvataggio` | riga dei file delle sezioni (1 = istante iniziale, asciutto) |
 | `Q_monte_[m3/s]` | portata in arrivo da monte, a `B13200` |
-| `Q_brenta_vecchio_[m3/s]` | portata verso il Brenta vecchio, a `V00050` |
+| `Q_brenta_vecchio_[m3/s]` | portata verso il Brenta vecchio, a `V00000` |
 | `Q_brenta_nuovo_[m3/s]` | portata nel Brenta nuovo, a `B13250` (solo controllo) |
 | `frazione_brenta_vecchio_[-]` | `Q_brenta_vecchio / Q_monte` |
 | `residuo_bilancio_[m3/s]` | `Q_monte − Q_nuovo − Q_vecchio` |
@@ -679,6 +679,22 @@ entro 1,5 m³/s (0,7 %). Il grafico è in `scala_diversione.png`, accanto al CSV
 disegna anche una versione a tre riquadri in `grafici/scala_diversione.png` (vedi
 [Grafici di controllo](#grafici-di-controllo-graficijl)).
 
+### Report (`docs/`)
+
+[docs/report_diversione.tex](docs/report_diversione.tex) è un primo report LaTeX sulla scala della
+diversione, ricavata dal caso `Brenta_completo_40`. Contiene la simulazione BASEMENT, le sezioni,
+il metodo, i risultati e il confronto con la curva del Servizio Bacini Montani
+(y = 0.0913·x^0.1233, fra 50 e 140 m³/s) e con la simulazione a scalini di 20 h. Le figure e la
+tabella si rigenerano con
+
+```bash
+julia --project=. docs/genera_figure_diversione.jl
+```
+
+che scrive in `docs/figures/` ogni figura in PDF (per il .tex) e in SVG (per presentazioni), più
+`scala_diversione_40.csv` e `tabella_scala.tex`. Per compilare: `cd docs && pdflatex
+report_diversione.tex`, due volte.
+
 ### Parametri
 
 Costanti in testa allo script:
@@ -688,7 +704,7 @@ Costanti in testa allo script:
 | `InputDefault` | `Brenta_caldonazzo_borgo` | cartella usata senza argomenti |
 | `SezMonte` | `B13200` | ultima sezione a canale singolo, a monte della biforcazione |
 | `SezNuovo` | `B13250` | prima sezione del Brenta nuovo, usata solo per il bilancio |
-| `SezVecchio` | `V00050` | prima sezione del Brenta vecchio con risultati |
+| `SezVecchio` | `V00000` | prima sezione del Brenta vecchio (imbocco); nel caso `Brenta_caldonazzo_borgo` non c'è, lì serviva `V00050` |
 | `Bilancio_lim` | 0,02 | scarto massimo del bilancio, relativo a `Q_monte`, oltre il quale si avvisa |
 
 ---
@@ -1286,6 +1302,7 @@ calcolo_tabelle_2Dto1D/
 ├── output/
 │   ├── nodestrings/            # nodestring_piatte_<mesh>.jld2, nodestring_inclinate_<mesh>.jld2, test_mapper_<mesh>.svg
 │   └── <caso>[_BM|_EN|_EN_Fr]/        # un caso per sottocartella (vedi "Output")
+├── docs/                       # report LaTeX (report_diversione.tex), genera_figure_diversione.jl, figures/ (PDF + SVG)
 ├── ENGELUND/                   # script di Engelund originale con input e output di prova (riferimento)
 └── BM_results/           # estrazione dei risultati BASEMENT (.h5 → CSV delle sezioni), progetto a parte
 ```
