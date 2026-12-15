@@ -39,7 +39,7 @@ la mesh da `input/mesh/` e scrivono in `output/nodestrings/`.
 | [W_check_sezioni_BM.jl](src/W_check_sezioni_BM.jl) | `output/<caso>` | `W_check_sezioni/` | stesso controllo, solo sulle sezioni indicate come argomenti |
 | [nodestring_mapper.jl](src/nodestring_mapper.jl) | `input/mesh/*computational-mesh.2dm` | `output/nodestrings/nodestring_piatte_<mesh>.jld2`, `nodestring_inclinate_<mesh>.jld2` | geometria delle sezioni dalla mesh scelta come argomento, per gli script `_EN` |
 | [main_engelund.jl](src/main_engelund.jl) | `input/<caso>`, `output/nodestrings/nodestring_inclinate_<mesh>.jld2` (2° argomento) | `output/<caso>_EN/`: `tabella_sezioni.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv`, `avvisi.txt`, `report.md`, `grafici/` | tabelle delle sezioni con Engelund, sulla geometria inclinata; γ_den = Ks²·RH^(4/3)/g con Ks costante (30) |
-| [main_engelund_Fr.jl](src/main_engelund_Fr.jl) | `input/<caso>`, `output/nodestrings/nodestring_inclinate_<mesh>.jld2` (2° argomento) | `output/<caso>_EN_Fr/`: `tabella_sezioni_lenta.csv`, `tabella_sezioni_veloce.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv`, `avvisi.txt`, `report.md`, `grafici/` (più `contropendenze.md` e `righe_asciutte.md` se si ferma) | come `main_engelund.jl`, ma due tabelle per sezione (corrente lenta Fr ≤ 1 / veloce Fr > 1) e pendenza del fondo iF5 su 5 sezioni |
+| [main_engelund_Fr.jl](src/main_engelund_Fr.jl) | `input/<caso>` (con `beta` come 3° argomento anche il suo `.h5`), `output/nodestrings/nodestring_inclinate_<mesh>.jld2` (2° argomento) | `output/<caso>_EN_Fr/` (`_EN_Fr_beta/` con `beta`): `tabella_sezioni_lenta.csv`, `tabella_sezioni_veloce.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv`, `avvisi.txt`, `report.md`, `grafici/` (più `contropendenze.md` e `righe_asciutte.md` se si ferma) | come `main_engelund.jl`, ma due tabelle per sezione (corrente lenta Fr ≤ 1 / veloce Fr > 1) e pendenza del fondo iF5 su 5 sezioni |
 | [test_mapper.jl](src/test_mapper.jl) | `output/nodestrings/*_<mesh>.jld2` | `output/nodestrings/test_mapper_<mesh>.svg` | controllo visivo di 10 sezioni a caso della geometria |
 
 I primi due lavorano sui risultati 2D, gli altri due **solo sugli output già salvati**, quindi si
@@ -82,6 +82,7 @@ Tabelle con Engelund per un caso (predefinito `Brenta_completo_40`, circa un min
 ```bash
 julia --project=. src/main_engelund.jl Brenta_completo_40 10      # 2° argomento: mesh delle nodestring
 julia --project=. src/main_engelund_Fr.jl Brenta_completo_40     # due tabelle lenta / veloce
+julia --project=. src/main_engelund_Fr.jl Brenta_completo_40_20h 10_20h beta   # idem, con β dal file .h5 del caso
 ```
 
 ---
@@ -1245,16 +1246,19 @@ identiche. Avvisi: 208 righe scartate perché il livello non cresce; 581 righe c
 ## Tabelle lenta / veloce con Engelund (`main_engelund_Fr.jl`)
 
 Derivato dalla versione di `main_engelund.jl` con γ_den dalla pendenza (prima del passaggio a Ks costante). Per ogni sezione produce **due tabelle**, una per
-la corrente lenta (Fr ≤ 1) e una per la veloce (Fr > 1), senza scartare righe per livello non
-crescente. Uscite in `output/<caso>_EN_Fr/`.
+la corrente lenta (Fr ≤ 1) e una per la veloce (Fr > 1). Uscite in `output/<caso>_EN_Fr/`, oppure
+`output/<caso>_EN_Fr_beta/` se β è calcolato.
 
 ```bash
-julia --project=. src/main_engelund_Fr.jl [<caso> [<nodestring>]]   # come main_engelund.jl
+julia --project=. src/main_engelund_Fr.jl [<caso> [<nodestring> [beta]]]   # come main_engelund.jl
+julia --project=. src/main_engelund_Fr.jl Brenta_completo_40_20h 10_20h beta  # con β dal file .h5 del caso
 ```
+
+Il terzo argomento è facoltativo: vuoto (o `""`) dà β = 1 come prima; `beta` calcola β (punto 10).
 
 **Differenze rispetto a `main_engelund.jl`**
 
-1. **Geometria** (Ω, p, W, RH) per ogni scalino con Engelund, indipendente dal regime; Q e WSE da BASEMENT. β = 1.
+1. **Geometria** (Ω, p, W, RH) per ogni scalino con Engelund, indipendente dal regime; Q e WSE da BASEMENT. β = 1, salvo con il terzo argomento `beta` (punto 10).
 2. **Righe escluse**: le righe con Q = 0 (riga iniziale vuota di BASEMENT) sono escluse e contate (avvisi, `report.md`). Le righe con Q < 0 (deflusso inverso, Fr negativo, regime lento) sono tenute così come sono, con un solo avviso. Il bagnato si decide con Ω_Engelund(WSE BASEMENT) > 0 (la `Wetted area` di BASEMENT non si usa; nei grafici resta tratteggiata). Una riga con Q ≠ 0 e Ω = 0 non si ricostruisce: elenco in `righe_asciutte.md` e arresto.
 3. **Pendenza del fondo iF5** (talweg = quota minima della sezione inclinata, negativa verso valle) su stencil centrato: `iF5(i) = (z_{i+h} − z_{i−h}) / (s_{i+h} − s_{i−h})`, `h = stencil_F5 = 2`. Agli estremi dell'asta lo stencil è ridotto ai dati disponibili (prima sezione 0:+2, seconda −1:+2, …, ultima −2:0), senza override. iF5 non dipende dallo scalino né dal WSE.
 4. **Contropendenze** (iF5 ≥ 0 con ±2): con `politica_contropendenze = :allarga_stencil` (predefinita) lo stencil è allargato progressivamente (h = 3, 4, …, ridotto ai dati disponibili agli estremi dell'asta) finché iF5 < 0. Solo se neppure l'intera asta dà una pendenza negativa si usa −|pendenza media del fondo dell'asta|, segnalandolo. Lo stencil finale di ogni sezione è in `avvisi.txt` e in una sezione di `report.md` (sezione, iF5 con ±2, h finale, iF5 finale). Opzione `:stop`: non corregge, elenca le sezioni in `contropendenze.md` e si ferma.
@@ -1263,19 +1267,22 @@ julia --project=. src/main_engelund_Fr.jl [<caso> [<nodestring>]]   # come main_
 7. **Riga minima**: fondo + `h_dry` (1 cm), `Ks_dry = 35`, γ_den = Ks²·RH^(4/3)/g, Q ricostruita con Manning e iF5 (solo per Fr, che per questa riga non va controllato); presente in **entrambe** le tabelle. Le sezioni senza righe veloci compaiono comunque nella tabella veloce, con la sola riga minima.
 8. **Zona di transizione**: se una tabella sta sopra l'altra (WSE minimo della superiore, riga minima esclusa, maggiore del WSE massimo dell'inferiore) resta una fascia di livelli non coperta. Il punto più basso della tabella superiore è **sempre** aggiunto come **ultima riga della inferiore** (con tutte le sue grandezze, Fr compreso anche se > 1) e le `_s` della inferiore sono ricalcolate, così la penultima riga ha la derivata che porta a quel punto. Con tabelle sovrapposte in WSE non si aggiunge nulla. Il punto aggiunto non ha colonna nel CSV; è marcato nei grafici e in `report.md`.
 9. **Livello non crescente**: in ogni tabella (lenta o veloce, in ordine di scalino, riga minima in testa) una riga è tenuta solo se il suo WSE supera quello di tutte le righe tenute prima; le altre sono **scartate** da quella tabella, prima della zona di transizione (il punto aggiunto viene quindi sempre da una riga tenuta). Le righe scartate sono elencate in `avvisi.txt` (`riga SCARTATA`), in `report.md` (sezione *Righe scartate*) e nei grafici (crocette grigie). `report.md` mappa anche i casi in cui il livello non supera il massimo precedente senza cambio di regime.
+10. **β (terzo argomento `beta`)**: legge l'unico file `.h5` di `input/<caso>/` (errore se manca o se ce n'è più di uno). In `RESULTS/CellsAll/HydState/<passo>` ogni cella ha WSE, q_x, q_y (portata specifica h·u, non il modulo della velocità); il passo k−1 corrisponde allo scalino k. Per ogni punto della sezione inclinata (triangolo di monte del suo tratto) la velocità ortogonale è u_n = (q_x n_x + q_y n_y) / h_cella, con n normale al tratto verso valle (da `nodestring_piatte_<mesh>.jld2`) e u_n = 0 se h_cella ≤ `MinWaterDepth`. Poi, come in `ENGELUND/ENGELUND.jl`, sui pannelli della spezzata al livello della tabella: **β = Ω ∫u_n² dA / Q_u²**, con **Q_u = ∫u_n h dy** portata ricavata dalle stesse velocità, ∫u² h dy ≈ (u_L² h_L + u_R² h_R)/2 · dy e ∫u h dy con la stessa quadratura. Normalizzando con Q_u, e non con la portata dei file, velocità e portata sono coerenti e β ≥ 1 (disuguaglianza di Cauchy-Schwarz). Riga minima: β = 1; se Q_u = 0 (celle asciutte per BASEMENT) β = 1 con avviso. Il rapporto Q_u/Q, con Q portata del file della sezione, resta come controllo: ≠ 1 indica che velocità delle celle e portata della nodestring non sono del tutto coerenti. Lo script si ferma se il numero di passi non è uguale al numero di scalini, se le quote delle celle non coincidono con la spezzata (mesh sbagliata) o se la portata delle nodestring nel `.h5` è diversa da quella dei file (simulazione diversa). Le righe con β fuori da `β_lim = (1, 2)` sono segnalate in `avvisi.txt`; `report.md` riporta i quantili di β e di Q_u/Q; i grafici hanno due riquadri in più (β e Q_u/Q).
 
 | File | Contenuto |
 |---|---|
 | `tabella_sezioni_lenta.csv`, `tabella_sezioni_veloce.csv` | `sezione,WSE,Ω,Ω_s,β,β_s,γ_den,γ_den_s,W,W_s,RH,RH_s,ΔQ,ΔQ_s,Fr,Fr_s` |
 | `localslope_xcoord.csv`, `topologia_sezioni.csv` | come in `main_engelund.jl` (`local_slope` invariata, ±1 sezione) |
 | `avvisi.txt` | avvisi: righe Q = 0 escluse, Q negative, stencil di iF5 allargato, righe scartate perché non crescenti dentro una tabella, punti aggiunti |
-| `report.md` | riepilogo, sezioni in evidenza (B02100, B13050, B29250, B25750, V00400), punti aggiunti nella zona di transizione, stencil di iF5 allargato, righe scartate, righe non crescenti senza cambio di regime, indice e tabella (scalino, WSE, Q, Fr, regime) per sezione |
+| `report.md` | riepilogo, sezioni in evidenza (B02100, B13050, B29250, B25750, V00400), punti aggiunti nella zona di transizione, stencil di iF5 allargato, righe scartate, righe non crescenti senza cambio di regime, indice e tabella (scalino, WSE, Q, Fr, β, regime) per sezione |
 | `contropendenze.md`, `righe_asciutte.md` | solo se lo script si ferma (`:stop`, o riga con Q ≠ 0 e Ω = 0; vedi punti 2 e 4) |
-| `grafici/<nome>.svg` | 9 riquadri (3×3): sezione, Q, Ω, p, W, RH, Ks, γ_den e Fr(WSE) con la linea Fr = 1 (iF5 non è tracciata); lenta in blu, veloce in rosso; la riga minima (rombo vuoto) non è collegata agli altri punti; stella vuota per il punto aggiunto; linea grigia tratteggiata fra l'ultimo punto della lenta e il primo della veloce quando non si raccordano |
+| `grafici/<nome>.svg` | 9 riquadri (3×3): sezione, Q, Ω, p, W, RH, Ks, γ_den e Fr(WSE) con la linea Fr = 1 (iF5 non è tracciata), più β e Q_u/Q se β è calcolato; crocette grigie per le righe scartate; lenta in blu, veloce in rosso; la riga minima (rombo vuoto) non è collegata agli altri punti; stella vuota per il punto aggiunto; linea grigia tratteggiata fra l'ultimo punto della lenta e il primo della veloce quando non si raccordano |
 
-**Parametri** (in testa allo script): `stencil_F5`, `Ks_fisso`, `politica_contropendenze`, `Ks_dry = 35`, `h_dry`, `Grafici`, `Ks_lim`, `tol_zref`.
+**Parametri** (in testa allo script): `stencil_F5`, `Ks_fisso`, `politica_contropendenze`, `Ks_dry = 35`, `h_dry`, `Grafici`, `Ks_lim`, `β_lim`, `tol_zref`.
 
 **Risultati su `Brenta_completo_40`** (`output/Brenta_completo_40_EN_Fr/`): 745 righe con Q = 0 escluse; 67 righe con Q < 0 tenute. 28 sezioni (tutte nell'asta B) hanno iF5 ≥ 0 con ±2: lo stencil allargato dà iF5 < 0 con h = 3 in 24 casi, 4 in uno (B00800), 6 in B00100, 7 in B00050 e 8 in B00000 (le prime tre sezioni dell'asta, con stencil ridotto a monte); nessun fallback alla media. 169 righe con WSE non crescente dentro una tabella, scartate (100 lente, 69 veloci). Righe tenute: 26 532 lente, 3 550 veloci; 545 sezioni con la sola lenta, 5 con la sola veloce, 188 con entrambe, di cui 110 con punto aggiunto e 78 sovrapposte.
+
+**β su `Brenta_completo_40_20h`** (mesh `10_20h`, prova): β mediana 1.04 (5 % 1.00, 95 % 1.14), mai < 1; 69 righe su 30 255 hanno β > 2, dove la portata è vicina a zero o negativa (ricircolo, ad esempio B01900). Q_u/Q mediana 1.02 (5 % 0.90, 95 % 1.15).
 
 ---
 

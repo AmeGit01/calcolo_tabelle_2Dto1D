@@ -6,7 +6,8 @@
     La geometria di ogni sezione è la spezzata inclinata di output/nodestrings/nodestring_inclinate_<mesh>.jld2.
     Livelli e portate sono quelli degli scalini BASEMENT. Per ogni sezione e per ogni scalino:
     - geometria con Engelund (Ω, p, W, RH = Ω/p), indipendente dal regime;
-    - β = 1 (nessun calcolo);
+    - β = 1 (nessun calcolo), oppure, con il terzo argomento "beta", β = Ω ∫u_n² dA / Q_u² con la velocità ortogonale
+      u_n delle celle dal file di risultati BASEMENT .h5 del caso e Q_u = ∫u_n dA (vedi leggi_velocita e beta_sezione);
     - γ_den = Q² / (g Ω² (-iF5)), con iF5 pendenza del FONDO (talweg) su stencil ±2 sezioni (const stencil_F5),
       negativa verso valle, ridotta agli estremi dell'asta, indipendente dallo scalino;
     - numero di Froude Fr = Q / (Ω √(g Ω / W)), che divide le righe fra tabella lenta e veloce;
@@ -21,22 +22,26 @@
     se neppure l'intera asta dà una pendenza negativa si usa -|pendenza media del fondo dell'asta|
     (vedi politica_contropendenze).
 
-    Uso:  julia --project=. src/main_engelund_Fr.jl [<caso> [<nodestring>]]
+    Uso:  julia --project=. src/main_engelund_Fr.jl [<caso> [<nodestring> [beta]]]
           <caso>        cartella di input/ (predefinito CasoDefault = Brenta_completo_40)
           <nodestring>  geometria da output/nodestrings/: nome del file (nodestring_inclinate_10.jld2),
                         etichetta della mesh (10, 10_20h) o nome della mesh (10_computational-mesh.2dm);
                         predefinito NodestringDefault = "10"
-    Scrive in output/<caso>_EN_Fr/: tabella_sezioni_lenta.csv, tabella_sezioni_veloce.csv,
+          beta          facoltativo: calcola β dal file .h5 di input/<caso>/ (deve essercene uno solo) e scrive in
+                        output/<caso>_EN_Fr_beta/; senza (o con "") β = 1 come prima
+    Scrive in output/<caso>_EN_Fr/ (o _EN_Fr_beta/): tabella_sezioni_lenta.csv, tabella_sezioni_veloce.csv,
     localslope_xcoord.csv, topologia_sezioni.csv, avvisi.txt, report.md, grafici/.
 =#
 
-using JLD2, CSV, DataFrames, Plots, Plots.Measures, Printf, Dates
+using JLD2, HDF5, CSV, DataFrames, Plots, Plots.Measures, Printf, Dates
 
 const ProjectFolder = dirname(@__DIR__)
 const CasoDefault = "Brenta_completo_40"
 const NodestringFolder = joinpath(ProjectFolder, "output", "nodestrings")
 const NodestringDefault = "10"   # mesh input/mesh/10_computational-mesh.2dm
 const SUFFISSO_OUT = "_EN_Fr"   # cartella di uscita: output/<caso>_EN_Fr
+const SUFFISSO_BETA = "_beta"   # con il terzo argomento "beta": output/<caso>_EN_Fr_beta
+const β_lim = (1.0, 2.0)        # [-], limiti di plausibilità di β calcolato (solo avvisi)
 const Grafici = true            # false: salta i grafici per sezione (sono la parte lenta)
 const g = 9.81                  # [m/s²]
 const tol_zref = 1e-3           # [m], scarto tollerato fra Reference elevation e quota minima della sezione
@@ -109,6 +114,94 @@ function slope(y, x)
     @. d[1:end-1] = (y[2:end] - y[1:end-1]) / (x[2:end] - x[1:end-1])
     d[end] = d[end-1]
     return d
+end
+
+#= VELOCITÀ ORTOGONALE DAL FILE DI RISULTATI BASEMENT (solo con il terzo argomento "beta")
+    Il file è l'unico *.h5 di input/<caso>/. RESULTS/CellsAll/HydState/<passo> è una matrice 3 × n_celle con, per
+    cella: WSE, q_x, q_y (portata specifica h·u [m²/s]). Il passo k-1 corrisponde allo scalino k (riga k dei file
+    delle sezioni; la prima è t = 0).
+    Ogni punto della sezione inclinata viene dal triangolo di monte del suo tratto: u_n = (q_x n_x + q_y n_y) / h_cella,
+    con n normale al tratto rivolta verso valle (da nodestring_piatte_<mesh>.jld2) e h_cella = WSE_cella − BottomEl;
+    u_n = 0 se h_cella <= MinWaterDepth (Parameters del file).
+    Controlli (arresto): un solo .h5; numero di passi = righe dei file delle sezioni; BottomEl delle celle = quote
+    della spezzata (stessa mesh); portata della nodestring in RESULTS/NodeStrg/StateVar = Discharge dei file
+    (stessa simulazione, passi allineati).
+    Restituisce Dict nome => matrice (scalini × punti della spezzata) di u_n e il percorso del file.
+=#
+function leggi_velocita(InputFolder, NodestringFile, I, nomi, dati)
+    h5s = filter(f -> endswith(lowercase(f), ".h5"), readdir(InputFolder))
+    isempty(h5s) && stop_with("ERRORE: con \"beta\" serve il file di risultati BASEMENT (.h5) in $InputFolder: non trovato")
+    length(h5s) == 1 || stop_with("ERRORE: più file .h5 in $InputFolder ($(join(h5s, ", "))): ne serve uno solo")
+    H5File = joinpath(InputFolder, only(h5s))
+    PiatteFile = joinpath(dirname(NodestringFile), replace(basename(NodestringFile), "nodestring_inclinate_" => "nodestring_piatte_"))
+    isfile(PiatteFile) || stop_with("ERRORE: per le normali ai tratti serve $PiatteFile (src/nodestring_mapper.jl)")
+    T = load(PiatteFile, "tratti")
+    normale = Dict((T.nome[i], T.tratto[i]) => (T.nx[i], T.ny[i], T.elemento[i]) for i in eachindex(T.nome) if T.lato[i] == 1)
+    idx = Dict(I.nome[j] => j for j in eachindex(I.nome))
+    nl = nrow(dati[first(nomi)])
+    u = Dict(n => zeros(nl, length(I.s[idx[n]])) for n in nomi)
+    println("Velocità per β: $H5File")
+    h5open(H5File) do f
+        passi = sort(keys(f["RESULTS/CellsAll/HydState"]))
+        length(passi) == nl || stop_with("ERRORE: $H5File ha $(length(passi)) passi in RESULTS/CellsAll/HydState, i file delle sezioni $nl righe")
+        sort(keys(f["RESULTS/NodeStrg/StateVar"])) == passi || stop_with("ERRORE: in $H5File i passi di NodeStrg/StateVar e CellsAll/HydState differiscono")
+        hmin = only(read(f["Parameters/MinWaterDepth"]))
+        zb = vec(read(f["CellsAll/BottomEl"]))
+        sn = String.(read(f["NodeStrg/StrNames"]))
+        col = Dict(n => findfirst(==(n), sn) for n in nomi)
+        senza = [n for n in nomi if col[n] === nothing]
+        isempty(senza) || stop_with("ERRORE: nodestring assenti in $H5File: $(join(senza, " "))")
+        for n in nomi
+            j = idx[n]
+            el = I.elemento[j]
+            maximum(el) <= length(zb) || stop_with("ERRORE: $n elementi oltre il numero di celle di $H5File: mesh diversa da $NodestringFile?")
+            err = maximum(abs.(zb[el] .- I.z[j]))
+            err <= tol_zref || stop_with(@sprintf("ERRORE: %s quote delle celle di %s diverse dalla spezzata (fino a %.3f m): mesh diversa da %s?", n, H5File, err, NodestringFile))
+            for (t, e) in zip(I.tratto[j], el)
+                haskey(normale, (n, t)) && normale[(n, t)][3] == e || stop_with("ERRORE: $n tratto $t: elemento diverso fra $NodestringFile e $PiatteFile")
+            end
+        end
+        for (k, p) in enumerate(passi)
+            A = read(f["RESULTS/CellsAll/HydState/" * p])
+            S = read(f["RESULTS/NodeStrg/StateVar/" * p])
+            for n in nomi
+                Qf = dati[n][k, COL_Q]
+                abs(S[2, col[n]] - Qf) <= 1e-6 * max(1.0, abs(Qf)) ||
+                    stop_with(@sprintf("ERRORE: %s scalino %d: portata %.4f in %s, %.4f nel file della sezione (simulazioni o passi diversi)", n, k, S[2, col[n]], H5File, Qf))
+                j = idx[n]
+                for (i, (t, e)) in enumerate(zip(I.tratto[j], I.elemento[j]))
+                    nx, ny, _ = normale[(n, t)]
+                    h = A[1, e] - zb[e]
+                    u[n][k, i] = h > hmin ? (A[2, e] * nx + A[3, e] * ny) / h : 0.0
+                end
+            end
+        end
+    end
+    return u, H5File
+end
+
+#= COEFFICIENTE DI BOUSSINESQ β = Ω ∫ u_n² dA / Q_u², Q_u = ∫ u_n dA
+    Come in ENGELUND/ENGELUND.jl: somma sui pannelli della spezzata al livello η della tabella, con tiranti hL, hR
+    agli estremi e pannelli tagliati al pelo libero; per pannello ∫ u² h dy ≈ (uL² hL + uR² hR)/2 · dy, con u_n dei
+    due punti (celle BASEMENT); Q_u = ∫ u_n h dy con la stessa quadratura. Normalizzando con Q_u (e non con la Q del
+    file della sezione) velocità e portata sono coerenti e β >= 1 (disuguaglianza di Cauchy-Schwarz). Q_u/Q resta
+    come controllo. Restituisce β (NaN se Q_u = 0: nessuna cella bagnata per BASEMENT) e Q_u.
+=#
+function beta_sezione(s, z, u, η, Ω)
+    I2 = Qu = 0.0
+    for i in 1:length(s)-1
+        hL, hR = η - z[i], η - z[i+1]
+        (hL > 0 || hR > 0) || continue
+        dy = s[i+1] - s[i]
+        if hL < 0
+            dy *= hR / (hR - hL); hL = 0.0
+        elseif hR < 0
+            dy *= hL / (hL - hR); hR = 0.0
+        end
+        I2 += (u[i]^2 * hL + u[i+1]^2 * hR) / 2 * dy
+        Qu += (u[i] * hL + u[i+1] * hR) / 2 * dy
+    end
+    return Qu == 0.0 ? NaN : Ω * I2 / Qu^2, Qu
 end
 
 #= PENDENZA LUNGO L'ASTA per la colonna local_slope di localslope_xcoord.csv (invariata rispetto a main_engelund.jl,
@@ -223,9 +316,11 @@ end
     gli avvisi, lo scarto massimo di γ_den, le sezioni con iF5 ≥ 0 a ±stencil_F5 (con lo stencil finale usato), le
     righe con Ω = 0 e Q ≠ 0 e il numero di righe con Q = 0 escluse.
     Colonne di t: scalino (0 = riga minima, 1..nl = scalino BASEMENT), WSE, Q, Ω, p, W, RH, S (= iF5),
-    Ks, γ_den, ΔQ, Fr, regime (:lenta/:veloce; la minima è :lenta), ricostruita (= minima), minima, A_BM.
+    Ks, γ_den, ΔQ, β, Q_u, Fr, regime (:lenta/:veloce; la minima è :lenta), ricostruita (= minima), minima, A_BM.
+    u: nothing (β = 1, Q_u = NaN) oppure Dict nome => u_n (scalini × punti) da leggi_velocita; la riga minima ha
+    sempre β = 1.
 =#
-function process_reach(nomi, s, dati, geo, z_argine)
+function process_reach(nomi, s, dati, geo, z_argine, u)
     avvisi = String[]
     nl = nrow(dati[nomi[1]])
     ns = length(nomi)
@@ -302,9 +397,20 @@ function process_reach(nomi, s, dati, geo, z_argine)
         w = findall(valida[:, j])
         Ω, p, W = zeros(length(w)), zeros(length(w)), zeros(length(w))
         Ks, γ = fill(NaN, length(w)), fill(NaN, length(w))
+        β, Qu = ones(length(w)), fill(NaN, length(w))
         for (i, k) in enumerate(w)
             Ω[i], p[i], W[i] = engelund(sz, zz, WSE[k, j])
             RH = Ω[i] / p[i]
+            if u !== nothing
+                β[i], Qu[i] = beta_sezione(sz, zz, view(u[n], k, :), WSE[k, j], Ω[i])
+                if isnan(β[i])
+                    β[i] = 1.0
+                    push!(avvisi, @sprintf("%-6s scalino %2d  WSE=%8.3f  Q=%8.3f  Q_u = 0 (celle asciutte per BASEMENT): β = 1", n, k, WSE[k, j], Q[k, j]))
+                else
+                    β_lim[1] - 1e-9 <= β[i] <= β_lim[2] || push!(avvisi, @sprintf("%-6s scalino %2d  WSE=%8.3f  Q=%8.3f  β=%.3f fuori da %s (Q_u/Q = %.3f)",
+                        n, k, WSE[k, j], Q[k, j], β[i], β_lim, Qu[i] / Q[k, j]))
+                end
+            end
             Sj < 0.0 || continue            # solo con politica :stop (contropendenza non corretta): lo script si ferma più avanti
             γ[i] = Q[k, j]^2 / (g * Ω[i]^2 * (-Sj))      # caso 1 (Ks_fisso === nothing); il caso 2 non è implementato
             Ks[i] = sqrt(Q[k, j]^2 / (Ω[i]^2 * cbrt(RH)^4 * (-Sj)))
@@ -319,14 +425,14 @@ function process_reach(nomi, s, dati, geo, z_argine)
         Sref = Sj < 0.0 ? -Sj : NaN
         pre = DataFrame(scalino = [0], WSE = [ηm], Q = [Ks_dry * Ωm * cbrt(RHm)^2 * sqrt(Sref)], Ω = [Ωm], p = [pm], W = [Wm],
             RH = [RHm], S = [Sj], Ks = [Ks_dry], γ_den = [Ks_dry^2 * cbrt(RHm)^4 / g], ΔQ = [0.0])
-        pre.ricostruita = [true]; pre.minima = [true]; pre.A_BM = [NaN]
+        pre.ricostruita = [true]; pre.minima = [true]; pre.A_BM = [NaN]; pre.β = [1.0]; pre.Q_u = [NaN]
         bag = DataFrame(scalino = w, WSE = WSE[w, j], Q = Q[w, j], Ω = Ω, p = p, W = W,
             RH = Ω ./ p, S = fill(Sj, length(w)), Ks = Ks, γ_den = γ, ΔQ = ΔQ[w, j])
-        bag.ricostruita = falses(length(w)); bag.minima = falses(length(w)); bag.A_BM = A[w, j]
+        bag.ricostruita = falses(length(w)); bag.minima = falses(length(w)); bag.A_BM = A[w, j]; bag.β = β; bag.Q_u = Qu
         t = vcat(pre, bag)
         t.Fr = t.Q ./ (t.Ω .* sqrt.(g .* t.Ω ./ t.W))
         t.regime = [(r.minima || r.Fr <= 1.0) ? :lenta : :veloce for r in eachrow(t)]
-        t.β = ones(nrow(t))
+        t.rQ = t.Q_u ./ t.Q
         t.aggiunta = falses(nrow(t))
         lenta = t[t.regime .== :lenta, :]
         veloce = vcat(t[1:1, :], t[t.regime .== :veloce, :])
@@ -406,9 +512,9 @@ end
     vuoto. Il punto aggiunto nella zona di transizione ha una stella vuota. Le righe scartate perché non crescenti
     sono crocette grigie. Se le due tabelle non si raccordano
     (sovrapposte), l'ultimo punto della lenta e il primo della
-    veloce sono uniti da una linea grigia tratteggiata. Nove riquadri (3×3); la pendenza iF5 non è tracciata.
+    veloce sono uniti da una linea grigia tratteggiata. Nove riquadri (3×3), più β e Q_u/Q se β è calcolato; la pendenza iF5 non è tracciata.
 =#
-function plot_section(r, n, geo, path)
+function plot_section(r, n, geo, path; beta = false)
     common = (legend = false, titlefontsize = 9, tickfontsize = 6, guidefontsize = 7, ylabel = "WSE [m]")
     L, V = r.lenta, r.veloce
     function pannello(col, titolo, xlabel; extra = false, vline1 = false)
@@ -444,7 +550,12 @@ function plot_section(r, n, geo, path)
         pannello(:γ_den, "γ_den = Q²/(g Ω² (-iF5))", "γ_den [m]"),
         pannello(:Fr, "Numero di Froude (tratt.: Fr = 1)", "Fr [-]"; vline1 = true),
     ]
-    fig = plot(pannelli...; layout = (3, 3), size = (1300, 1100), left_margin = 4mm, bottom_margin = 3mm,
+    if beta
+        append!(pannelli, [pannello(:β, "β = Ω ∫u_n² dA / Q_u² (tratt.: 1)", "β [-]"; vline1 = true),
+                           pannello(:rQ, "Q_u / Q, Q_u = ∫u_n h dy (tratt.: 1)", "Q_u/Q [-]"; vline1 = true),
+                           plot(; framestyle = :none)])
+    end
+    fig = plot(pannelli...; layout = (beta ? 4 : 3, 3), size = (1300, beta ? 1450 : 1100), left_margin = 4mm, bottom_margin = 3mm,
                plot_title = "$n - Engelund (blu: lenta, rosso: veloce; rombo vuoto: riga minima; stella: punto aggiunto; x grigia: scartata)", plot_titlefontsize = 10)
     savefig(fig, path)
 end
@@ -453,7 +564,7 @@ const SEZ_EVIDENZA = ["B02100", "B13050", "B29250", "B25750", "V00400"]
 
 #= report.md: riepilogo, punti aggiunti, righe non crescenti senza cambio di regime, indice e dettaglio per sezione
 =#
-function scrivi_report(path, caso, tutte, nomi_ord, avvisi, nQ0, allargate)
+function scrivi_report(path, caso, tutte, nomi_ord, avvisi, nQ0, allargate, H5File)
     nrig(tb) = count(.!tb.minima .& .!tb.aggiunta)       # righe BASEMENT (senza minima né punto aggiunto)
     nlenta = sum(nrig(tutte[n].lenta) for n in nomi_ord)
     nvel = sum(nrig(tutte[n].veloce) for n in nomi_ord)
@@ -493,6 +604,7 @@ function scrivi_report(path, caso, tutte, nomi_ord, avvisi, nQ0, allargate)
             La riga minima (fondo + $(h_dry) m, Ks = $Ks_dry) è in entrambe le tabelle; la sua Q è ricostruita, Fr solo indicativa.
             Le righe con Q = 0 (riga iniziale vuota di BASEMENT) sono escluse: **$nQ0** righe.
             Bagnato = Ω_Engelund(WSE BASEMENT) > 0.
+            $(H5File === nothing ? "β = 1 (non calcolato)." : "β = Ω ∫u_n² dA / Q_u², Q_u = ∫u_n dA, con u_n velocità ortogonale delle celle da `$(basename(H5File))` (riga minima: β = 1). Q_u/Q confronta Q_u con la portata dei file delle sezioni.")
 
             ## Riepilogo
 
@@ -504,6 +616,8 @@ function scrivi_report(path, caso, tutte, nomi_ord, avvisi, nQ0, allargate)
             - Righe con WSE non crescente DENTRO la propria tabella, **scartate** (elenco sotto e in avvisi.txt): **$ndentro** in $(length(dentro)) sezioni
             - Righe in cui il livello non supera il massimo precedente (scalini BASEMENT, ordine di scalino): **$(length(senza) + cambio)**,
               di cui con cambio di regime rispetto alla riga del massimo: **$cambio**, **senza** cambio di regime: **$(length(senza))**
+
+            $(riga_beta(tutte, nomi_ord, H5File))
 
             ## Sezioni in evidenza
 
@@ -556,20 +670,20 @@ function scrivi_report(path, caso, tutte, nomi_ord, avvisi, nQ0, allargate)
         ordine = vcat(filter(in(nomi_ord), SEZ_EVIDENZA), setdiff(nomi_ord, SEZ_EVIDENZA))
         println(io, join(["[$n](#$(lowercase(n)))" for n in ordine], " · "))
         println(io, "\n## Dettaglio per sezione\n")
-        println(io, "Per ogni sezione: scalino (0 = riga minima), WSE, Q (BASEMENT; ricostruita per la riga minima), Fr, regime e tabella di appartenenza. In **grassetto** le righe scartate dalla propria tabella perché con WSE non crescente.\n")
+        println(io, "Per ogni sezione: scalino (0 = riga minima), WSE, Q (BASEMENT; ricostruita per la riga minima), Fr, β, regime e tabella di appartenenza. In **grassetto** le righe scartate dalla propria tabella perché con WSE non crescente.\n")
         for n in ordine
             r = tutte[n]
             nd = get(dentro, n, Tuple{String,Int}[])
             println(io, "### $n\n")
             println(io, "Lenta: $(nrow(r.lenta)) righe, veloce: $(nrow(r.veloce)) righe (minima inclusa in entrambe); iF5 = $(@sprintf("%.6f", r.iF5)); transizione: $(r.esito.stato); righe scartate: $(length(nd)).\n")
-            println(io, "| Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |\n|--:|--:|--:|--:|---|---|")
+            println(io, "| Scalino | WSE [m] | Q [m³/s] | Fr | β | Regime | Nota |\n|--:|--:|--:|--:|--:|---|---|")
             for row in eachrow(r.t)
                 bad = any(x -> x[2] == row.scalino && !row.minima, nd)
                 nota = row.minima ? "minima (in entrambe)" : ""
                 bad && (nota *= " scartata (non crescente) da " * join([x[1] for x in nd if x[2] == row.scalino], "/"))
                 (r.esito.stato == :aggiunto && row.scalino == r.esito.scalino && !row.minima) && (nota *= " punto aggiunto in fondo alla tabella $(r.esito.tab)")
                 f = bad ? "**" : ""
-                println(io, @sprintf("| %s%d%s | %s%.3f%s | %s%.3f%s | %s%.3f%s | %s | %s |", f, row.scalino, f, f, row.WSE, f, f, row.Q, f, f, row.Fr, f, row.regime, nota))
+                println(io, @sprintf("| %s%d%s | %s%.3f%s | %s%.3f%s | %s%.3f%s | %.3f | %s | %s |", f, row.scalino, f, f, row.WSE, f, f, row.Q, f, f, row.Fr, f, row.β, row.regime, nota))
             end
             println(io)
         end
@@ -577,6 +691,17 @@ function scrivi_report(path, caso, tutte, nomi_ord, avvisi, nQ0, allargate)
     println("Report: $path")
     return (nlenta = nlenta, nvel = nvel, soloL = length(soloL), soloV = length(soloV), entr = length(entr),
             sovr = length(sovr), aggiunti = length(agg), allargate = length(allargate), ndentro = ndentro, nsenza = length(senza), ncambio = cambio)
+end
+
+# riga di riepilogo su β per report.md: quantili di β e di Q_u/Q sulle righe BASEMENT, righe fuori da β_lim
+function riga_beta(tutte, nomi_ord, H5File)
+    H5File === nothing && return "- β non calcolato (terzo argomento assente)"
+    b = reduce(vcat, [tutte[n].t.β[.!tutte[n].t.minima] for n in nomi_ord])
+    r = reduce(vcat, [tutte[n].t.rQ[.!tutte[n].t.minima] for n in nomi_ord])
+    q(v, a) = sort(v)[clamp(round(Int, a * length(v)), 1, length(v))]
+    fuori = count(x -> !(β_lim[1] - 1e-9 <= x <= β_lim[2]), b)
+    return @sprintf("- β (righe BASEMENT): mediana %.3f, 5%% %.3f, 95%% %.3f, min %.3f, max %.3f; fuori da %s: **%d** su %d righe\n", q(b, 0.5), q(b, 0.05), q(b, 0.95), minimum(b), maximum(b), β_lim, fuori, length(b)) *
+           @sprintf("- Q_u / Q (coerenza fra velocità delle celle e portata dei file): mediana %.3f, 5%% %.3f, 95%% %.3f", q(r, 0.5), q(r, 0.05), q(r, 0.95))
 end
 
 const COLONNE = ["sezione", "WSE", "Ω", "Ω_s", "β", "β_s", "γ_den", "γ_den_s", "W", "W_s", "RH", "RH_s", "ΔQ", "ΔQ_s", "Fr", "Fr_s"]
@@ -631,11 +756,11 @@ function trova_nodestring(scelta)
     return path
 end
 
-function main(caso, scelta_nodestring)
+function main(caso, scelta_nodestring, beta::Bool)
     t0 = time()
     NodestringFile = trova_nodestring(scelta_nodestring)
     InputFolder = joinpath(ProjectFolder, "input", caso)
-    OutputFolder = joinpath(ProjectFolder, "output", caso * SUFFISSO_OUT)
+    OutputFolder = joinpath(ProjectFolder, "output", caso * SUFFISSO_OUT * (beta ? SUFFISSO_BETA : ""))
     isdir(InputFolder) || stop_with("ERRORE: cartella $InputFolder inesistente")
 
     I = load(NodestringFile, "sezioni")
@@ -658,6 +783,7 @@ function main(caso, scelta_nodestring)
     mancanti = [n for n in cp.nome if !isfile(joinpath(InputFolder, prefisso * n * ".csv"))]
     isempty(mancanti) || stop_with("ERRORE: mancano i file delle sezioni $(join(mancanti, " "))")
     dati = Dict(n => read_csv(joinpath(InputFolder, prefisso * n * ".csv"), [COL_WSE, COL_Q, COL_A, COL_ZREF]) for n in cp.nome)
+    u, H5File = beta ? leggi_velocita(InputFolder, NodestringFile, I, cp.nome, dati) : (nothing, nothing)
     println("Input:  $InputFolder ($(nrow(cp)) sezioni, file $(prefisso)<nome>.csv)")
     println("Geometria: $NodestringFile")
     println("Output: $OutputFolder   (stencil_F5 = $stencil_F5, politica contropendenze: $politica_contropendenze)")
@@ -676,7 +802,7 @@ function main(caso, scelta_nodestring)
         nomi, s = sez.nome, Float64.(sez.s_m)
         length(nomi) >= 2 || stop_with("ERRORE: l'asta $asta ha una sola sezione")
         allunique(s) || stop_with("ERRORE: l'asta $asta ha ascisse s_m ripetute")
-        res, geom, avv, err, contro, asc, nQ0 = process_reach(nomi, s, dati, geo, z_argine)
+        res, geom, avv, err, contro, asc, nQ0 = process_reach(nomi, s, dati, geo, z_argine, u)
         append!(contro_tutte, [merge(c, (indice = n0 + c.j,)) for c in contro]); append!(asciutte_tutte, asc)
         nQ0_tot += nQ0
         err_max = max(err_max, err)
@@ -711,7 +837,7 @@ function main(caso, scelta_nodestring)
     open(joinpath(OutputFolder, "avvisi.txt"), "w") do io
         foreach(a -> println(io, a), avvisi)
     end
-    st = scrivi_report(joinpath(OutputFolder, "report.md"), caso, tutte, nomi_ord, avvisi, nQ0_tot, contro_tutte)
+    st = scrivi_report(joinpath(OutputFolder, "report.md"), caso, tutte, nomi_ord, avvisi, nQ0_tot, contro_tutte, H5File)
     println(st)
     verifica_interna(tutte, nomi_ord) || printstyled("ATTENZIONE: verifica interna fallita\n"; color = :red, bold = true)
     @printf("Verifica γ_den = Ks² RH^(4/3)/g: scarto relativo massimo %.1e\n", err_max)
@@ -722,7 +848,7 @@ function main(caso, scelta_nodestring)
             "punto aggiunto" => "punti aggiunti nella zona di transizione",
             "stencil allargato" => "sezioni con stencil di iF5 allargato",
             "righe con Q = 0" => "sezioni con righe Q = 0 escluse",
-            "Ks=" => "Ks fuori da $(Ks_lim)", "talweg sale" => "talweg che sale verso valle"]
+            "Ks=" => "Ks fuori da $(Ks_lim)", "β=" => "β fuori da $(β_lim)", "Q_u = 0" => "righe con Q_u = 0 (β = 1)", "talweg sale" => "talweg che sale verso valle"]
     println("Avvisi: $(length(avvisi)) (tutti in avvisi.txt)")
     for (chiave, descr) in tipi
         c = count(a -> occursin(chiave, a), avvisi)
@@ -733,7 +859,7 @@ function main(caso, scelta_nodestring)
         cartella = joinpath(OutputFolder, "grafici")
         mkpath(cartella)
         for (k, n) in enumerate(cp.nome)
-            plot_section(tutte[n], n, geo[n], joinpath(cartella, n * ".svg"))
+            plot_section(tutte[n], n, geo[n], joinpath(cartella, n * ".svg"); beta)
             k % 100 == 0 && println("  grafici: $k / $(nrow(cp))")
         end
         println("Grafici in $cartella")
@@ -741,5 +867,8 @@ function main(caso, scelta_nodestring)
     @printf("Fatto in %.0f s\n", time() - t0)
 end
 
-length(ARGS) <= 2 || stop_with("Uso: julia --project=. src/main_engelund_Fr.jl [<caso> [<nodestring>]]")
-main(length(ARGS) >= 1 ? ARGS[1] : CasoDefault, length(ARGS) >= 2 ? ARGS[2] : NodestringDefault)
+const USO = "Uso: julia --project=. src/main_engelund_Fr.jl [<caso> [<nodestring> [beta]]]"
+length(ARGS) <= 3 || stop_with(USO)
+const ARG_BETA = length(ARGS) >= 3 ? lowercase(strip(ARGS[3])) : ""
+ARG_BETA in ("", "beta") || stop_with("ERRORE: terzo argomento \"$(ARGS[3])\" non riconosciuto (vuoto oppure \"beta\")\n" * USO)
+main(length(ARGS) >= 1 && !isempty(ARGS[1]) ? ARGS[1] : CasoDefault, length(ARGS) >= 2 && !isempty(ARGS[2]) ? ARGS[2] : NodestringDefault, ARG_BETA == "beta")

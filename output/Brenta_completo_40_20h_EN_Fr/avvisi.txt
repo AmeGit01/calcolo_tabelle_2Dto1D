@@ -1161,9 +1161,9 @@
 [B] B01500 WSE= 444.141  Q= 12.250  Ks=54.18
 [B] B01550 WSE= 442.840  Q=  0.121  Ks=4.92
 [B] B01550 WSE= 442.911  Q=  0.306  Ks=8.52
-[B] B01600 scalino 32  WSE= 443.927  Q=  9.219  Fr=0.370  livello non crescente nella tabella lenta (riga tenuta)
-[B] B01600 scalino 33  WSE= 443.929  Q=  9.465  Fr=0.379  livello non crescente nella tabella lenta (riga tenuta)
-[B] B01600 scalino 39  WSE= 443.966  Q= 11.288  Fr=0.472  livello non crescente nella tabella lenta (riga tenuta)
+[B] B01600 scalino 32  WSE= 443.927  Q=  9.219  Fr=0.370  livello non crescente nella tabella lenta (max precedente 443.931): riga SCARTATA
+[B] B01600 scalino 33  WSE= 443.929  Q=  9.465  Fr=0.379  livello non crescente nella tabella lenta (max precedente 443.931): riga SCARTATA
+[B] B01600 scalino 39  WSE= 443.966  Q= 11.288  Fr=0.472  livello non crescente nella tabella lenta (max precedente 443.968): riga SCARTATA
 [B] B01600 punto aggiunto in fondo alla tabella veloce: scalino 3, ΔWSE = 0.067 m
 [B] B01600 WSE= 442.627  Q=  0.120  Ks=81.09
 [B] B01600 WSE= 442.693  Q=  0.306  Ks=65.29
@@ -1335,12 +1335,12 @@
 [B] B01900 WSE= 443.985  Q= -7.490  Ks=0.67
 [B] B01900 WSE= 443.991  Q= -7.721  Ks=0.69
 [B] B01900 WSE= 443.997  Q= -7.828  Ks=0.69
-[B] B01950 scalino 27  WSE= 443.827  Q= 60.992  Fr=0.225  livello non crescente nella tabella lenta (riga tenuta)
-[B] B02000 scalino 27  WSE= 443.522  Q= 61.047  Fr=0.442  livello non crescente nella tabella lenta (riga tenuta)
-[B] B02050 scalino 27  WSE= 443.119  Q= 60.199  Fr=0.550  livello non crescente nella tabella lenta (riga tenuta)
+[B] B01950 scalino 27  WSE= 443.827  Q= 60.992  Fr=0.225  livello non crescente nella tabella lenta (max precedente 443.832): riga SCARTATA
+[B] B02000 scalino 27  WSE= 443.522  Q= 61.047  Fr=0.442  livello non crescente nella tabella lenta (max precedente 443.525): riga SCARTATA
+[B] B02050 scalino 27  WSE= 443.119  Q= 60.199  Fr=0.550  livello non crescente nella tabella lenta (max precedente 443.121): riga SCARTATA
 [B] B02050 WSE= 441.064  Q=  1.342  Ks=9.21
-[B] B02100 scalino 27  WSE= 442.704  Q= 60.348  Fr=0.757  livello non crescente nella tabella lenta (riga tenuta)
-[B] B02150 scalino  8  WSE= 439.926  Q= 10.042  Fr=1.986  livello non crescente nella tabella veloce (riga tenuta)
+[B] B02100 scalino 27  WSE= 442.704  Q= 60.348  Fr=0.757  livello non crescente nella tabella lenta (max precedente 442.706): riga SCARTATA
+[B] B02150 scalino  8  WSE= 439.926  Q= 10.042  Fr=1.986  livello non crescente nella tabella veloce (max precedente 439.984): riga SCARTATA
 [B] B02150 WSE= 439.926  Q= 10.042  Ks=70.05
 [B] B02150 WSE= 440.017  Q= 12.341  Ks=67.76
 [B] B02150 WSE= 440.130  Q= 14.706  Ks=62.28
@@ -1529,30 +1529,30 @@
 [B] B03250 WSE= 436.353  Q=123.804  Ks=95.35
 [B] B03250 WSE= 436.367  Q=125.643  Ks=95.62
 [B] B03250 WSE= 436.381  Q=127.406  Ks=95.83
-[B] B03850 scalino 42  WSE= 435.171  Q= 96.280  Fr=0.452  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 18  WSE= 433.922  Q= 70.854  Fr=0.541  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 19  WSE= 433.921  Q= 72.713  Fr=0.556  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 20  WSE= 433.920  Q= 74.562  Fr=0.570  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 21  WSE= 433.896  Q= 76.129  Fr=0.591  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 22  WSE= 433.850  Q= 77.494  Fr=0.620  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 23  WSE= 433.814  Q= 78.810  Fr=0.645  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 24  WSE= 433.782  Q= 80.013  Fr=0.670  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 25  WSE= 433.752  Q= 81.338  Fr=0.694  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 26  WSE= 433.708  Q= 82.676  Fr=0.727  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 27  WSE= 433.682  Q= 83.963  Fr=0.752  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 28  WSE= 433.745  Q= 85.274  Fr=0.731  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 29  WSE= 433.739  Q= 86.491  Fr=0.745  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 30  WSE= 433.745  Q= 87.703  Fr=0.752  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 31  WSE= 433.792  Q= 88.870  Fr=0.738  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 32  WSE= 433.818  Q= 90.048  Fr=0.736  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 33  WSE= 433.858  Q= 91.213  Fr=0.725  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 34  WSE= 433.881  Q= 92.705  Fr=0.727  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 35  WSE= 433.896  Q= 94.183  Fr=0.731  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 36  WSE= 433.909  Q= 95.727  Fr=0.737  livello non crescente nella tabella lenta (riga tenuta)
-[B] B03900 scalino 37  WSE= 433.939  Q= 97.225  Fr=0.734  livello non crescente nella tabella lenta (riga tenuta)
+[B] B03850 scalino 42  WSE= 435.171  Q= 96.280  Fr=0.452  livello non crescente nella tabella lenta (max precedente 435.171): riga SCARTATA
+[B] B03900 scalino 18  WSE= 433.922  Q= 70.854  Fr=0.541  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 19  WSE= 433.921  Q= 72.713  Fr=0.556  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 20  WSE= 433.920  Q= 74.562  Fr=0.570  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 21  WSE= 433.896  Q= 76.129  Fr=0.591  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 22  WSE= 433.850  Q= 77.494  Fr=0.620  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 23  WSE= 433.814  Q= 78.810  Fr=0.645  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 24  WSE= 433.782  Q= 80.013  Fr=0.670  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 25  WSE= 433.752  Q= 81.338  Fr=0.694  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 26  WSE= 433.708  Q= 82.676  Fr=0.727  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 27  WSE= 433.682  Q= 83.963  Fr=0.752  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 28  WSE= 433.745  Q= 85.274  Fr=0.731  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 29  WSE= 433.739  Q= 86.491  Fr=0.745  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 30  WSE= 433.745  Q= 87.703  Fr=0.752  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 31  WSE= 433.792  Q= 88.870  Fr=0.738  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 32  WSE= 433.818  Q= 90.048  Fr=0.736  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 33  WSE= 433.858  Q= 91.213  Fr=0.725  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 34  WSE= 433.881  Q= 92.705  Fr=0.727  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 35  WSE= 433.896  Q= 94.183  Fr=0.731  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 36  WSE= 433.909  Q= 95.727  Fr=0.737  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
+[B] B03900 scalino 37  WSE= 433.939  Q= 97.225  Fr=0.734  livello non crescente nella tabella lenta (max precedente 433.944): riga SCARTATA
 [B] B03900 WSE= 432.311  Q=105.132  Ks=188.36
 [B] B03950 WSE= 431.387  Q=  1.948  Ks=8.51
-[B] B04000 scalino 42  WSE= 434.122  Q=114.852  Fr=0.654  livello non crescente nella tabella lenta (riga tenuta)
+[B] B04000 scalino 42  WSE= 434.122  Q=114.852  Fr=0.654  livello non crescente nella tabella lenta (max precedente 434.138): riga SCARTATA
 [B] B04050 WSE= 433.698  Q= 77.749  Ks=50.69
 [B] B04050 WSE= 433.710  Q= 79.115  Ks=51.41
 [B] B04050 WSE= 433.722  Q= 80.479  Ks=52.11
@@ -1663,8 +1663,8 @@
 [B] B05200 WSE= 430.802  Q= 71.607  Ks=89.26
 [B] B05200 WSE= 430.807  Q= 71.852  Ks=89.21
 [B] B05450 WSE= 427.877  Q=  1.960  Ks=9.61
-[B] B05800 scalino 19  WSE= 429.360  Q= 55.810  Fr=0.491  livello non crescente nella tabella lenta (riga tenuta)
-[B] B05850 scalino 18  WSE= 429.213  Q= 59.218  Fr=0.484  livello non crescente nella tabella lenta (riga tenuta)
+[B] B05800 scalino 19  WSE= 429.360  Q= 55.810  Fr=0.491  livello non crescente nella tabella lenta (max precedente 429.362): riga SCARTATA
+[B] B05850 scalino 18  WSE= 429.213  Q= 59.218  Fr=0.484  livello non crescente nella tabella lenta (max precedente 429.214): riga SCARTATA
 [B] B05900 WSE= 428.975  Q= 52.196  Ks=51.94
 [B] B05900 WSE= 428.990  Q= 53.930  Ks=53.08
 [B] B05900 WSE= 429.000  Q= 55.105  Ks=53.85
@@ -1825,11 +1825,11 @@
 [B] B06950 WSE= 427.519  Q= 61.902  Ks=77.26
 [B] B06950 WSE= 427.534  Q= 62.248  Ks=76.74
 [B] B06950 WSE= 427.548  Q= 62.599  Ks=76.27
-[B] B07050 scalino 30  WSE= 426.947  Q= 74.597  Fr=0.488  livello non crescente nella tabella lenta (riga tenuta)
-[B] B07050 scalino 31  WSE= 426.957  Q= 75.885  Fr=0.493  livello non crescente nella tabella lenta (riga tenuta)
-[B] B07050 scalino 37  WSE= 426.996  Q= 83.785  Fr=0.531  livello non crescente nella tabella lenta (riga tenuta)
-[B] B07050 scalino 38  WSE= 426.998  Q= 84.980  Fr=0.538  livello non crescente nella tabella lenta (riga tenuta)
-[B] B07050 scalino 39  WSE= 427.002  Q= 86.081  Fr=0.543  livello non crescente nella tabella lenta (riga tenuta)
+[B] B07050 scalino 30  WSE= 426.947  Q= 74.597  Fr=0.488  livello non crescente nella tabella lenta (max precedente 426.965): riga SCARTATA
+[B] B07050 scalino 31  WSE= 426.957  Q= 75.885  Fr=0.493  livello non crescente nella tabella lenta (max precedente 426.965): riga SCARTATA
+[B] B07050 scalino 37  WSE= 426.996  Q= 83.785  Fr=0.531  livello non crescente nella tabella lenta (max precedente 427.002): riga SCARTATA
+[B] B07050 scalino 38  WSE= 426.998  Q= 84.980  Fr=0.538  livello non crescente nella tabella lenta (max precedente 427.002): riga SCARTATA
+[B] B07050 scalino 39  WSE= 427.002  Q= 86.081  Fr=0.543  livello non crescente nella tabella lenta (max precedente 427.002): riga SCARTATA
 [B] B07600 WSE= 423.536  Q=  5.179  Ks=75.07
 [B] B07600 WSE= 423.901  Q= 10.373  Ks=92.33
 [B] B07600 WSE= 424.210  Q= 15.539  Ks=98.83
@@ -2431,10 +2431,10 @@
 [B] B12200 WSE= 413.166  Q= 94.045  Ks=59.23
 [B] B12200 WSE= 413.301  Q= 93.719  Ks=54.68
 [B] B12200 WSE= 413.422  Q= 93.285  Ks=50.97
-[B] B12400 scalino 39  WSE= 412.511  Q=209.149  Fr=1.101  livello non crescente nella tabella veloce (riga tenuta)
-[B] B12400 scalino 40  WSE= 412.400  Q=215.491  Fr=1.202  livello non crescente nella tabella veloce (riga tenuta)
-[B] B12400 scalino 41  WSE= 412.340  Q=220.670  Fr=1.271  livello non crescente nella tabella veloce (riga tenuta)
-[B] B12400 scalino 42  WSE= 412.331  Q=226.675  Fr=1.312  livello non crescente nella tabella veloce (riga tenuta)
+[B] B12400 scalino 39  WSE= 412.511  Q=209.149  Fr=1.101  livello non crescente nella tabella veloce (max precedente 412.608): riga SCARTATA
+[B] B12400 scalino 40  WSE= 412.400  Q=215.491  Fr=1.202  livello non crescente nella tabella veloce (max precedente 412.608): riga SCARTATA
+[B] B12400 scalino 41  WSE= 412.340  Q=220.670  Fr=1.271  livello non crescente nella tabella veloce (max precedente 412.608): riga SCARTATA
+[B] B12400 scalino 42  WSE= 412.331  Q=226.675  Fr=1.312  livello non crescente nella tabella veloce (max precedente 412.608): riga SCARTATA
 [B] B12400 WSE= 410.056  Q= 11.377  Ks=55.76
 [B] B12400 WSE= 410.262  Q= 17.061  Ks=58.38
 [B] B12400 WSE= 410.453  Q= 22.550  Ks=58.26
@@ -2575,12 +2575,12 @@
 [B] B13000 WSE= 406.832  Q=  2.275  Ks=4.48
 [B] B13000 WSE= 407.039  Q=  5.689  Ks=7.11
 [B] B13000 WSE= 407.290  Q= 11.367  Ks=9.17
-[B] B13050 scalino 34  WSE= 407.908  Q=181.519  Fr=1.327  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13050 scalino 35  WSE= 407.963  Q=187.079  Fr=1.321  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13050 scalino 41  WSE= 408.183  Q=219.771  Fr=1.357  livello non crescente nella tabella veloce (riga tenuta)
+[B] B13050 scalino 34  WSE= 407.908  Q=181.519  Fr=1.327  livello non crescente nella tabella veloce (max precedente 408.017): riga SCARTATA
+[B] B13050 scalino 35  WSE= 407.963  Q=187.079  Fr=1.321  livello non crescente nella tabella veloce (max precedente 408.017): riga SCARTATA
+[B] B13050 scalino 41  WSE= 408.183  Q=219.771  Fr=1.357  livello non crescente nella tabella veloce (max precedente 408.214): riga SCARTATA
 [B] B13050 WSE= 405.540  Q=  2.275  Ks=5.48
 [B] B13050 WSE= 405.721  Q=  5.687  Ks=8.80
-[B] B13100 scalino  5  WSE= 404.260  Q= 17.066  Fr=0.877  livello non crescente nella tabella lenta (riga tenuta)
+[B] B13100 scalino  5  WSE= 404.260  Q= 17.066  Fr=0.877  livello non crescente nella tabella lenta (max precedente 404.344): riga SCARTATA
 [B] B13100 WSE= 404.132  Q=  2.275  Ks=3.92
 [B] B13100 WSE= 404.267  Q=  5.687  Ks=7.51
 [B] B13150 punto aggiunto in fondo alla tabella lenta: scalino 18, ΔWSE = 0.054 m
@@ -2594,45 +2594,45 @@
 [B] B13350 WSE= 399.555  Q=  4.834  Ks=5.47
 [B] B13350 WSE= 399.777  Q=  9.921  Ks=7.88
 [B] B13350 WSE= 399.953  Q= 15.164  Ks=9.46
-[B] B13400 scalino 37  WSE= 401.497  Q=178.915  Fr=0.689  livello non crescente nella tabella lenta (riga tenuta)
-[B] B13400 scalino 38  WSE= 401.532  Q=182.789  Fr=0.693  livello non crescente nella tabella lenta (riga tenuta)
+[B] B13400 scalino 37  WSE= 401.497  Q=178.915  Fr=0.689  livello non crescente nella tabella lenta (max precedente 401.540): riga SCARTATA
+[B] B13400 scalino 38  WSE= 401.532  Q=182.789  Fr=0.693  livello non crescente nella tabella lenta (max precedente 401.540): riga SCARTATA
 [B] B13400 WSE= 398.205  Q=  1.832  Ks=3.22
 [B] B13400 WSE= 398.415  Q=  4.835  Ks=5.86
 [B] B13400 WSE= 398.673  Q=  9.925  Ks=8.28
 [B] B13400 WSE= 398.876  Q= 14.965  Ks=9.65
 [B] B13450 WSE= 397.967  Q=  1.832  Ks=6.50
-[B] B13500 scalino 31  WSE= 399.192  Q=149.965  Fr=1.264  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13500 scalino 32  WSE= 399.223  Q=155.427  Fr=1.280  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13500 scalino 33  WSE= 399.254  Q=160.795  Fr=1.295  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13500 scalino 34  WSE= 399.282  Q=165.697  Fr=1.307  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13500 scalino 35  WSE= 399.311  Q=170.392  Fr=1.317  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13500 scalino 36  WSE= 399.342  Q=175.210  Fr=1.325  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13500 scalino 37  WSE= 399.447  Q=179.772  Fr=1.265  livello non crescente nella tabella veloce (riga tenuta)
+[B] B13500 scalino 31  WSE= 399.192  Q=149.965  Fr=1.264  livello non crescente nella tabella veloce (max precedente 399.449): riga SCARTATA
+[B] B13500 scalino 32  WSE= 399.223  Q=155.427  Fr=1.280  livello non crescente nella tabella veloce (max precedente 399.449): riga SCARTATA
+[B] B13500 scalino 33  WSE= 399.254  Q=160.795  Fr=1.295  livello non crescente nella tabella veloce (max precedente 399.449): riga SCARTATA
+[B] B13500 scalino 34  WSE= 399.282  Q=165.697  Fr=1.307  livello non crescente nella tabella veloce (max precedente 399.449): riga SCARTATA
+[B] B13500 scalino 35  WSE= 399.311  Q=170.392  Fr=1.317  livello non crescente nella tabella veloce (max precedente 399.449): riga SCARTATA
+[B] B13500 scalino 36  WSE= 399.342  Q=175.210  Fr=1.325  livello non crescente nella tabella veloce (max precedente 399.449): riga SCARTATA
+[B] B13500 scalino 37  WSE= 399.447  Q=179.772  Fr=1.265  livello non crescente nella tabella veloce (max precedente 399.449): riga SCARTATA
 [B] B13550 WSE= 395.931  Q=  1.833  Ks=3.98
 [B] B13550 WSE= 396.148  Q=  4.835  Ks=6.81
-[B] B13600 scalino 33  WSE= 397.254  Q=160.747  Fr=0.923  livello non crescente nella tabella lenta (riga tenuta)
-[B] B13600 scalino 34  WSE= 397.228  Q=165.729  Fr=0.966  livello non crescente nella tabella lenta (riga tenuta)
-[B] B13600 scalino 35  WSE= 397.228  Q=170.379  Fr=0.993  livello non crescente nella tabella lenta (riga tenuta)
-[B] B13600 scalino 37  WSE= 397.158  Q=179.687  Fr=1.089  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13600 scalino 38  WSE= 397.130  Q=183.521  Fr=1.131  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13600 scalino 39  WSE= 397.176  Q=187.629  Fr=1.126  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13600 scalino 40  WSE= 397.119  Q=191.827  Fr=1.190  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13600 scalino 41  WSE= 397.099  Q=194.748  Fr=1.222  livello non crescente nella tabella veloce (riga tenuta)
-[B] B13600 scalino 42  WSE= 396.857  Q=198.127  Fr=1.436  livello non crescente nella tabella veloce (riga tenuta)
+[B] B13600 scalino 33  WSE= 397.254  Q=160.747  Fr=0.923  livello non crescente nella tabella lenta (max precedente 397.280): riga SCARTATA
+[B] B13600 scalino 34  WSE= 397.228  Q=165.729  Fr=0.966  livello non crescente nella tabella lenta (max precedente 397.280): riga SCARTATA
+[B] B13600 scalino 35  WSE= 397.228  Q=170.379  Fr=0.993  livello non crescente nella tabella lenta (max precedente 397.280): riga SCARTATA
+[B] B13600 scalino 37  WSE= 397.158  Q=179.687  Fr=1.089  livello non crescente nella tabella veloce (max precedente 397.196): riga SCARTATA
+[B] B13600 scalino 38  WSE= 397.130  Q=183.521  Fr=1.131  livello non crescente nella tabella veloce (max precedente 397.196): riga SCARTATA
+[B] B13600 scalino 39  WSE= 397.176  Q=187.629  Fr=1.126  livello non crescente nella tabella veloce (max precedente 397.196): riga SCARTATA
+[B] B13600 scalino 40  WSE= 397.119  Q=191.827  Fr=1.190  livello non crescente nella tabella veloce (max precedente 397.196): riga SCARTATA
+[B] B13600 scalino 41  WSE= 397.099  Q=194.748  Fr=1.222  livello non crescente nella tabella veloce (max precedente 397.196): riga SCARTATA
+[B] B13600 scalino 42  WSE= 396.857  Q=198.127  Fr=1.436  livello non crescente nella tabella veloce (max precedente 397.196): riga SCARTATA
 [B] B13600 WSE= 394.675  Q=  1.833  Ks=4.94
 [B] B13600 WSE= 394.875  Q=  4.835  Ks=8.17
 [B] B13600 WSE= 395.163  Q=  9.922  Ks=9.95
-[B] B13750 scalino 36  WSE= 396.400  Q=175.260  Fr=0.702  livello non crescente nella tabella lenta (riga tenuta)
-[B] B13750 scalino 37  WSE= 396.422  Q=179.751  Fr=0.712  livello non crescente nella tabella lenta (riga tenuta)
+[B] B13750 scalino 36  WSE= 396.400  Q=175.260  Fr=0.702  livello non crescente nella tabella lenta (max precedente 396.439): riga SCARTATA
+[B] B13750 scalino 37  WSE= 396.422  Q=179.751  Fr=0.712  livello non crescente nella tabella lenta (max precedente 396.439): riga SCARTATA
 [B] B13750 WSE= 393.145  Q=  1.833  Ks=9.61
-[B] B13800 scalino 36  WSE= 395.771  Q=173.610  Fr=0.817  livello non crescente nella tabella lenta (riga tenuta)
+[B] B13800 scalino 36  WSE= 395.771  Q=173.610  Fr=0.817  livello non crescente nella tabella lenta (max precedente 395.783): riga SCARTATA
 [B] B13850 WSE= 392.591  Q=  1.833  Ks=6.80
 [B] B13950 WSE= 391.124  Q=  1.832  Ks=8.36
 [B] B14000 WSE= 391.072  Q=  1.832  Ks=7.10
 [B] B14050 WSE= 389.850  Q=  1.838  Ks=3.66
 [B] B14050 WSE= 390.078  Q=  4.837  Ks=6.94
-[B] B14100 scalino  6  WSE= 389.908  Q= 19.784  Fr=1.640  livello non crescente nella tabella veloce (riga tenuta)
-[B] B14100 scalino  7  WSE= 389.893  Q= 24.657  Fr=2.111  livello non crescente nella tabella veloce (riga tenuta)
+[B] B14100 scalino  6  WSE= 389.908  Q= 19.784  Fr=1.640  livello non crescente nella tabella veloce (max precedente 389.967): riga SCARTATA
+[B] B14100 scalino  7  WSE= 389.893  Q= 24.657  Fr=2.111  livello non crescente nella tabella veloce (max precedente 389.967): riga SCARTATA
 [B] B14100 WSE= 389.908  Q= 19.784  Ks=61.03
 [B] B14100 WSE= 389.893  Q= 24.657  Ks=78.74
 [B] B14100 WSE= 389.988  Q= 29.518  Ks=76.57
@@ -2640,19 +2640,19 @@
 [B] B14100 WSE= 390.195  Q= 40.133  Ks=70.85
 [B] B14100 WSE= 390.298  Q= 45.220  Ks=67.57
 [B] B14150 punto aggiunto in fondo alla tabella lenta: scalino 34, ΔWSE = 0.016 m
-[B] B14200 scalino 29  WSE= 391.741  Q=135.706  Fr=0.914  livello non crescente nella tabella lenta (riga tenuta)
-[B] B14200 scalino 30  WSE= 391.714  Q=140.041  Fr=0.958  livello non crescente nella tabella lenta (riga tenuta)
-[B] B14200 scalino 31  WSE= 391.720  Q=144.005  Fr=0.981  livello non crescente nella tabella lenta (riga tenuta)
-[B] B14200 scalino 36  WSE= 391.727  Q=160.182  Fr=1.087  livello non crescente nella tabella veloce (riga tenuta)
-[B] B14200 scalino 37  WSE= 391.720  Q=162.697  Fr=1.109  livello non crescente nella tabella veloce (riga tenuta)
-[B] B14200 scalino 38  WSE= 391.715  Q=164.839  Fr=1.127  livello non crescente nella tabella veloce (riga tenuta)
-[B] B14200 scalino 39  WSE= 391.719  Q=167.034  Fr=1.139  livello non crescente nella tabella veloce (riga tenuta)
-[B] B14200 scalino 40  WSE= 391.727  Q=169.071  Fr=1.148  livello non crescente nella tabella veloce (riga tenuta)
+[B] B14200 scalino 29  WSE= 391.741  Q=135.706  Fr=0.914  livello non crescente nella tabella lenta (max precedente 391.747): riga SCARTATA
+[B] B14200 scalino 30  WSE= 391.714  Q=140.041  Fr=0.958  livello non crescente nella tabella lenta (max precedente 391.747): riga SCARTATA
+[B] B14200 scalino 31  WSE= 391.720  Q=144.005  Fr=0.981  livello non crescente nella tabella lenta (max precedente 391.747): riga SCARTATA
+[B] B14200 scalino 36  WSE= 391.727  Q=160.182  Fr=1.087  livello non crescente nella tabella veloce (max precedente 391.728): riga SCARTATA
+[B] B14200 scalino 37  WSE= 391.720  Q=162.697  Fr=1.109  livello non crescente nella tabella veloce (max precedente 391.728): riga SCARTATA
+[B] B14200 scalino 38  WSE= 391.715  Q=164.839  Fr=1.127  livello non crescente nella tabella veloce (max precedente 391.728): riga SCARTATA
+[B] B14200 scalino 39  WSE= 391.719  Q=167.034  Fr=1.139  livello non crescente nella tabella veloce (max precedente 391.728): riga SCARTATA
+[B] B14200 scalino 40  WSE= 391.727  Q=169.071  Fr=1.148  livello non crescente nella tabella veloce (max precedente 391.728): riga SCARTATA
 [B] B14200 WSE= 389.368  Q=  1.831  Ks=6.62
-[B] B14300 scalino 38  WSE= 390.721  Q=160.373  Fr=0.954  livello non crescente nella tabella lenta (riga tenuta)
-[B] B14300 scalino 39  WSE= 390.726  Q=162.373  Fr=0.963  livello non crescente nella tabella lenta (riga tenuta)
+[B] B14300 scalino 38  WSE= 390.721  Q=160.373  Fr=0.954  livello non crescente nella tabella lenta (max precedente 390.732): riga SCARTATA
+[B] B14300 scalino 39  WSE= 390.726  Q=162.373  Fr=0.963  livello non crescente nella tabella lenta (max precedente 390.732): riga SCARTATA
 [B] B14350 punto aggiunto in fondo alla tabella lenta: scalino 39, ΔWSE = 0.010 m
-[B] B14400 scalino 36  WSE= 389.906  Q=144.367  Fr=0.847  livello non crescente nella tabella lenta (riga tenuta)
+[B] B14400 scalino 36  WSE= 389.906  Q=144.367  Fr=0.847  livello non crescente nella tabella lenta (max precedente 389.916): riga SCARTATA
 [B] B14400 WSE= 387.418  Q=  1.833  Ks=6.86
 [B] B14650 WSE= 385.545  Q=  1.836  Ks=52.54
 [B] B14650 WSE= 385.746  Q=  4.835  Ks=55.76
@@ -2767,7 +2767,7 @@
 [B] B16400 WSE= 381.464  Q=147.511  Ks=59.22
 [B] B16400 WSE= 381.489  Q=149.580  Ks=58.68
 [B] B16400 WSE= 381.510  Q=151.298  Ks=58.24
-[B] B16600 scalino 16  WSE= 378.863  Q= 95.532  Fr=0.865  livello non crescente nella tabella lenta (riga tenuta)
+[B] B16600 scalino 16  WSE= 378.863  Q= 95.532  Fr=0.865  livello non crescente nella tabella lenta (max precedente 379.350): riga SCARTATA
 [B] B16600 WSE= 377.369  Q=  2.736  Ks=7.14
 [B] B16600 WSE= 377.924  Q=102.262  Ks=87.97
 [B] B16600 WSE= 377.973  Q=109.014  Ks=87.51
@@ -2833,7 +2833,7 @@
 [B] B17600 WSE= 372.707  Q= 13.663  Ks=54.66
 [B] B17600 WSE= 372.865  Q= 20.520  Ks=53.18
 [B] B17650 WSE= 372.332  Q=  2.736  Ks=7.26
-[B] B17700 scalino 35  WSE= 375.160  Q=224.728  Fr=0.594  livello non crescente nella tabella lenta (riga tenuta)
+[B] B17700 scalino 35  WSE= 375.160  Q=224.728  Fr=0.594  livello non crescente nella tabella lenta (max precedente 375.163): riga SCARTATA
 [B] B17700 WSE= 372.300  Q=  2.730  Ks=1.66
 [B] B17700 WSE= 372.491  Q=  6.824  Ks=3.16
 [B] B17700 WSE= 372.727  Q= 13.669  Ks=4.75
@@ -2847,14 +2847,14 @@
 [B] B17700 WSE= 373.768  Q= 67.810  Ks=9.35
 [B] B17700 WSE= 373.860  Q= 74.887  Ks=9.67
 [B] B17700 WSE= 373.949  Q= 81.850  Ks=9.94
-[B] B17750 scalino  7  WSE= 371.805  Q= 34.047  Fr=0.565  livello non crescente nella tabella lenta (riga tenuta)
-[B] B17750 scalino  8  WSE= 371.771  Q= 40.547  Fr=0.711  livello non crescente nella tabella lenta (riga tenuta)
-[B] B17750 scalino  9  WSE= 371.758  Q= 47.855  Fr=0.859  livello non crescente nella tabella lenta (riga tenuta)
-[B] B17750 scalino 22  WSE= 372.092  Q=135.541  Fr=1.503  livello non crescente nella tabella veloce (riga tenuta)
+[B] B17750 scalino  7  WSE= 371.805  Q= 34.047  Fr=0.565  livello non crescente nella tabella lenta (max precedente 371.818): riga SCARTATA
+[B] B17750 scalino  8  WSE= 371.771  Q= 40.547  Fr=0.711  livello non crescente nella tabella lenta (max precedente 371.818): riga SCARTATA
+[B] B17750 scalino  9  WSE= 371.758  Q= 47.855  Fr=0.859  livello non crescente nella tabella lenta (max precedente 371.818): riga SCARTATA
+[B] B17750 scalino 22  WSE= 372.092  Q=135.541  Fr=1.503  livello non crescente nella tabella veloce (max precedente 372.098): riga SCARTATA
 [B] B17750 WSE= 371.319  Q=  2.734  Ks=4.16
 [B] B17750 WSE= 371.442  Q=  6.845  Ks=7.28
-[B] B17800 scalino 22  WSE= 372.146  Q=150.449  Fr=0.409  livello non crescente nella tabella lenta (riga tenuta)
-[B] B17800 scalino 23  WSE= 372.152  Q=158.631  Fr=0.430  livello non crescente nella tabella lenta (riga tenuta)
+[B] B17800 scalino 22  WSE= 372.146  Q=150.449  Fr=0.409  livello non crescente nella tabella lenta (max precedente 372.157): riga SCARTATA
+[B] B17800 scalino 23  WSE= 372.152  Q=158.631  Fr=0.430  livello non crescente nella tabella lenta (max precedente 372.157): riga SCARTATA
 [B] B17800 WSE= 369.915  Q=  3.033  Ks=7.66
 [B] B17800 WSE= 370.424  Q= 15.164  Ks=7.37
 [B] B17800 WSE= 370.698  Q= 22.746  Ks=5.87
@@ -2895,12 +2895,12 @@
 [B] B17800 WSE= 372.568  Q=278.559  Ks=9.64
 [B] B17800 WSE= 372.589  Q=285.501  Ks=9.74
 [B] B17800 WSE= 372.608  Q=293.018  Ks=9.88
-[B] B17850 scalino  6  WSE= 370.295  Q= 30.137  Fr=0.371  livello non crescente nella tabella lenta (riga tenuta)
-[B] B17850 scalino  7  WSE= 370.371  Q= 37.750  Fr=0.412  livello non crescente nella tabella lenta (riga tenuta)
-[B] B17850 scalino  8  WSE= 370.291  Q= 44.959  Fr=0.557  livello non crescente nella tabella lenta (riga tenuta)
-[B] B17850 scalino  9  WSE= 370.213  Q= 53.027  Fr=0.746  livello non crescente nella tabella lenta (riga tenuta)
-[B] B17850 scalino 10  WSE= 370.158  Q= 60.644  Fr=0.938  livello non crescente nella tabella lenta (riga tenuta)
-[B] B17850 scalino 11  WSE= 370.198  Q= 68.219  Fr=0.984  livello non crescente nella tabella lenta (riga tenuta)
+[B] B17850 scalino  6  WSE= 370.295  Q= 30.137  Fr=0.371  livello non crescente nella tabella lenta (max precedente 370.409): riga SCARTATA
+[B] B17850 scalino  7  WSE= 370.371  Q= 37.750  Fr=0.412  livello non crescente nella tabella lenta (max precedente 370.409): riga SCARTATA
+[B] B17850 scalino  8  WSE= 370.291  Q= 44.959  Fr=0.557  livello non crescente nella tabella lenta (max precedente 370.409): riga SCARTATA
+[B] B17850 scalino  9  WSE= 370.213  Q= 53.027  Fr=0.746  livello non crescente nella tabella lenta (max precedente 370.409): riga SCARTATA
+[B] B17850 scalino 10  WSE= 370.158  Q= 60.644  Fr=0.938  livello non crescente nella tabella lenta (max precedente 370.409): riga SCARTATA
+[B] B17850 scalino 11  WSE= 370.198  Q= 68.219  Fr=0.984  livello non crescente nella tabella lenta (max precedente 370.409): riga SCARTATA
 [B] B17850 WSE= 369.679  Q=  3.028  Ks=3.31
 [B] B17850 WSE= 369.919  Q=  7.576  Ks=4.03
 [B] B17850 WSE= 370.201  Q= 15.161  Ks=4.44
@@ -2916,19 +2916,19 @@
 [B] B18000 WSE= 366.746  Q=  3.515  Ks=7.43
 [B] B18100 WSE= 364.650  Q=  3.514  Ks=6.70
 [B] B18150 WSE= 363.698  Q=  3.516  Ks=8.76
-[B] B18250 scalino 12  WSE= 363.363  Q= 87.270  Fr=0.949  livello non crescente nella tabella lenta (riga tenuta)
-[B] B18250 scalino 14  WSE= 363.253  Q=105.206  Fr=1.296  livello non crescente nella tabella veloce (riga tenuta)
-[B] B18300 scalino 34  WSE= 363.752  Q=280.227  Fr=1.371  livello non crescente nella tabella veloce (riga tenuta)
-[B] B18300 scalino 35  WSE= 363.790  Q=288.807  Fr=1.376  livello non crescente nella tabella veloce (riga tenuta)
+[B] B18250 scalino 12  WSE= 363.363  Q= 87.270  Fr=0.949  livello non crescente nella tabella lenta (max precedente 363.384): riga SCARTATA
+[B] B18250 scalino 14  WSE= 363.253  Q=105.206  Fr=1.296  livello non crescente nella tabella veloce (max precedente 363.281): riga SCARTATA
+[B] B18300 scalino 34  WSE= 363.752  Q=280.227  Fr=1.371  livello non crescente nella tabella veloce (max precedente 363.793): riga SCARTATA
+[B] B18300 scalino 35  WSE= 363.790  Q=288.807  Fr=1.376  livello non crescente nella tabella veloce (max precedente 363.793): riga SCARTATA
 [B] B18300 punto aggiunto in fondo alla tabella lenta: scalino 6, ΔWSE = 0.082 m
 [B] B18650 WSE= 358.348  Q=  8.788  Ks=55.22
-[B] B18700 scalino 40  WSE= 359.823  Q=312.453  Fr=1.234  livello non crescente nella tabella veloce (riga tenuta)
-[B] B18700 scalino 41  WSE= 359.844  Q=318.849  Fr=1.245  livello non crescente nella tabella veloce (riga tenuta)
-[B] B18700 scalino 42  WSE= 359.868  Q=325.722  Fr=1.257  livello non crescente nella tabella veloce (riga tenuta)
+[B] B18700 scalino 40  WSE= 359.823  Q=312.453  Fr=1.234  livello non crescente nella tabella veloce (max precedente 359.885): riga SCARTATA
+[B] B18700 scalino 41  WSE= 359.844  Q=318.849  Fr=1.245  livello non crescente nella tabella veloce (max precedente 359.885): riga SCARTATA
+[B] B18700 scalino 42  WSE= 359.868  Q=325.722  Fr=1.257  livello non crescente nella tabella veloce (max precedente 359.885): riga SCARTATA
 [B] B18700 punto aggiunto in fondo alla tabella lenta: scalino 8, ΔWSE = 0.067 m
 [B] B18700 WSE= 357.236  Q=  3.518  Ks=3.62
 [B] B18700 WSE= 357.341  Q=  8.798  Ks=7.46
-[B] B18800 scalino 17  WSE= 357.401  Q=131.444  Fr=1.171  livello non crescente nella tabella veloce (riga tenuta)
+[B] B18800 scalino 17  WSE= 357.401  Q=131.444  Fr=1.171  livello non crescente nella tabella veloce (max precedente 357.423): riga SCARTATA
 [B] B18800 punto aggiunto in fondo alla tabella lenta: scalino 15, ΔWSE = 0.039 m
 [B] B18800 WSE= 355.716  Q=  3.514  Ks=6.19
 [B] B18800 WSE= 355.990  Q=  8.790  Ks=9.52
@@ -2957,18 +2957,19 @@
 [B] B20450 WSE= 338.273  Q=  8.781  Ks=50.28
 [B] B20500 punto aggiunto in fondo alla tabella lenta: scalino 25, ΔWSE = 0.057 m
 [B] B20550 punto aggiunto in fondo alla tabella lenta: scalino 39, ΔWSE = 0.034 m
-[B] B20600 scalino 37  WSE= 339.288  Q=290.226  Fr=1.036  livello non crescente nella tabella veloce (riga tenuta)
-[B] B20600 scalino 38  WSE= 339.233  Q=297.979  Fr=1.098  livello non crescente nella tabella veloce (riga tenuta)
-[B] B20600 scalino 39  WSE= 339.230  Q=305.639  Fr=1.128  livello non crescente nella tabella veloce (riga tenuta)
-[B] B20600 scalino 40  WSE= 339.238  Q=313.915  Fr=1.153  livello non crescente nella tabella veloce (riga tenuta)
-[B] B20600 scalino 41  WSE= 339.259  Q=320.981  Fr=1.165  livello non crescente nella tabella veloce (riga tenuta)
-[B] B20600 scalino 42  WSE= 339.285  Q=328.459  Fr=1.175  livello non crescente nella tabella veloce (riga tenuta)
+[B] B20600 scalino 37  WSE= 339.288  Q=290.226  Fr=1.036  livello non crescente nella tabella veloce (max precedente 339.292): riga SCARTATA
+[B] B20600 scalino 38  WSE= 339.233  Q=297.979  Fr=1.098  livello non crescente nella tabella veloce (max precedente 339.292): riga SCARTATA
+[B] B20600 scalino 39  WSE= 339.230  Q=305.639  Fr=1.128  livello non crescente nella tabella veloce (max precedente 339.292): riga SCARTATA
+[B] B20600 scalino 40  WSE= 339.238  Q=313.915  Fr=1.153  livello non crescente nella tabella veloce (max precedente 339.292): riga SCARTATA
+[B] B20600 scalino 41  WSE= 339.259  Q=320.981  Fr=1.165  livello non crescente nella tabella veloce (max precedente 339.292): riga SCARTATA
+[B] B20600 scalino 42  WSE= 339.285  Q=328.459  Fr=1.175  livello non crescente nella tabella veloce (max precedente 339.292): riga SCARTATA
+[B] B20600 punto aggiunto in fondo alla tabella lenta: scalino 36, ΔWSE = 0.005 m
 [B] B20600 WSE= 336.691  Q=  3.516  Ks=9.43
 [B] B20650 WSE= 336.087  Q=  3.522  Ks=51.51
 [B] B20700 punto aggiunto in fondo alla tabella lenta: scalino 4, ΔWSE = 0.071 m
 [B] B20750 punto aggiunto in fondo alla tabella lenta: scalino 7, ΔWSE = 0.093 m
 [B] B20850 punto aggiunto in fondo alla tabella lenta: scalino 12, ΔWSE = 0.063 m
-[B] B20950 scalino 17  WSE= 334.266  Q=131.452  Fr=0.880  livello non crescente nella tabella lenta (riga tenuta)
+[B] B20950 scalino 17  WSE= 334.266  Q=131.452  Fr=0.880  livello non crescente nella tabella lenta (max precedente 334.278): riga SCARTATA
 [B] B20950 punto aggiunto in fondo alla tabella lenta: scalino 22, ΔWSE = 0.035 m
 [B] B21100 punto aggiunto in fondo alla tabella lenta: scalino 6, ΔWSE = 0.086 m
 [B] B21150 punto aggiunto in fondo alla tabella lenta: scalino 5, ΔWSE = 0.086 m
@@ -2989,19 +2990,19 @@
 [B] B22300 WSE= 317.203  Q=  5.241  Ks=62.63
 [B] B22350 punto aggiunto in fondo alla tabella lenta: scalino 11, ΔWSE = 0.064 m
 [B] B22400 punto aggiunto in fondo alla tabella lenta: scalino 26, ΔWSE = 0.045 m
-[B] B22450 scalino 28  WSE= 317.757  Q=329.861  Fr=0.754  livello non crescente nella tabella lenta (riga tenuta)
-[B] B22450 scalino 29  WSE= 317.485  Q=341.353  Fr=0.918  livello non crescente nella tabella lenta (riga tenuta)
-[B] B22450 scalino 30  WSE= 317.534  Q=352.825  Fr=0.920  livello non crescente nella tabella lenta (riga tenuta)
-[B] B22450 scalino 31  WSE= 317.544  Q=364.056  Fr=0.944  livello non crescente nella tabella lenta (riga tenuta)
-[B] B22450 scalino 32  WSE= 317.525  Q=375.280  Fr=0.984  livello non crescente nella tabella lenta (riga tenuta)
-[B] B22450 scalino 33  WSE= 317.612  Q=386.330  Fr=0.961  livello non crescente nella tabella lenta (riga tenuta)
-[B] B22450 scalino 34  WSE= 317.651  Q=397.384  Fr=0.966  livello non crescente nella tabella lenta (riga tenuta)
-[B] B22450 scalino 35  WSE= 317.693  Q=408.206  Fr=0.968  livello non crescente nella tabella lenta (riga tenuta)
-[B] B22450 scalino 36  WSE= 317.725  Q=419.191  Fr=0.976  livello non crescente nella tabella lenta (riga tenuta)
-[B] B22450 scalino 39  WSE= 317.713  Q=451.917  Fr=1.059  livello non crescente nella tabella veloce (riga tenuta)
-[B] B22450 scalino 40  WSE= 317.705  Q=463.526  Fr=1.092  livello non crescente nella tabella veloce (riga tenuta)
-[B] B22450 scalino 41  WSE= 317.639  Q=474.496  Fr=1.162  livello non crescente nella tabella veloce (riga tenuta)
-[B] B22450 scalino 42  WSE= 317.553  Q=485.854  Fr=1.253  livello non crescente nella tabella veloce (riga tenuta)
+[B] B22450 scalino 28  WSE= 317.757  Q=329.861  Fr=0.754  livello non crescente nella tabella lenta (max precedente 317.775): riga SCARTATA
+[B] B22450 scalino 29  WSE= 317.485  Q=341.353  Fr=0.918  livello non crescente nella tabella lenta (max precedente 317.775): riga SCARTATA
+[B] B22450 scalino 30  WSE= 317.534  Q=352.825  Fr=0.920  livello non crescente nella tabella lenta (max precedente 317.775): riga SCARTATA
+[B] B22450 scalino 31  WSE= 317.544  Q=364.056  Fr=0.944  livello non crescente nella tabella lenta (max precedente 317.775): riga SCARTATA
+[B] B22450 scalino 32  WSE= 317.525  Q=375.280  Fr=0.984  livello non crescente nella tabella lenta (max precedente 317.775): riga SCARTATA
+[B] B22450 scalino 33  WSE= 317.612  Q=386.330  Fr=0.961  livello non crescente nella tabella lenta (max precedente 317.775): riga SCARTATA
+[B] B22450 scalino 34  WSE= 317.651  Q=397.384  Fr=0.966  livello non crescente nella tabella lenta (max precedente 317.775): riga SCARTATA
+[B] B22450 scalino 35  WSE= 317.693  Q=408.206  Fr=0.968  livello non crescente nella tabella lenta (max precedente 317.775): riga SCARTATA
+[B] B22450 scalino 36  WSE= 317.725  Q=419.191  Fr=0.976  livello non crescente nella tabella lenta (max precedente 317.775): riga SCARTATA
+[B] B22450 scalino 39  WSE= 317.713  Q=451.917  Fr=1.059  livello non crescente nella tabella veloce (max precedente 317.717): riga SCARTATA
+[B] B22450 scalino 40  WSE= 317.705  Q=463.526  Fr=1.092  livello non crescente nella tabella veloce (max precedente 317.717): riga SCARTATA
+[B] B22450 scalino 41  WSE= 317.639  Q=474.496  Fr=1.162  livello non crescente nella tabella veloce (max precedente 317.717): riga SCARTATA
+[B] B22450 scalino 42  WSE= 317.553  Q=485.854  Fr=1.253  livello non crescente nella tabella veloce (max precedente 317.717): riga SCARTATA
 [B] B22450 WSE= 315.338  Q=  5.240  Ks=4.28
 [B] B22450 WSE= 315.552  Q= 13.097  Ks=7.08
 [B] B22550 punto aggiunto in fondo alla tabella lenta: scalino 32, ΔWSE = 0.046 m
@@ -3032,11 +3033,11 @@
 [B] B24550 punto aggiunto in fondo alla tabella lenta: scalino 34, ΔWSE = 0.035 m
 [B] B24650 punto aggiunto in fondo alla tabella lenta: scalino 19, ΔWSE = 0.068 m
 [B] B24700 punto aggiunto in fondo alla tabella lenta: scalino 5, ΔWSE = 0.179 m
-[B] B24800 scalino 24  WSE= 296.714  Q=307.298  Fr=1.156  livello non crescente nella tabella veloce (riga tenuta)
-[B] B24800 scalino 25  WSE= 296.714  Q=321.021  Fr=1.208  livello non crescente nella tabella veloce (riga tenuta)
+[B] B24800 scalino 24  WSE= 296.714  Q=307.298  Fr=1.156  livello non crescente nella tabella veloce (max precedente 296.725): riga SCARTATA
+[B] B24800 scalino 25  WSE= 296.714  Q=321.021  Fr=1.208  livello non crescente nella tabella veloce (max precedente 296.725): riga SCARTATA
 [B] B24800 punto aggiunto in fondo alla tabella lenta: scalino 21, ΔWSE = 0.048 m
-[B] B24850 scalino 40  WSE= 297.338  Q=484.698  Fr=0.998  livello non crescente nella tabella lenta (riga tenuta)
-[B] B24850 scalino 42  WSE= 297.327  Q=496.935  Fr=1.029  livello non crescente nella tabella veloce (riga tenuta)
+[B] B24850 scalino 40  WSE= 297.338  Q=484.698  Fr=0.998  livello non crescente nella tabella lenta (max precedente 297.339): riga SCARTATA
+[B] B24850 scalino 42  WSE= 297.327  Q=496.935  Fr=1.029  livello non crescente nella tabella veloce (max precedente 297.333): riga SCARTATA
 [B] B24900 punto aggiunto in fondo alla tabella lenta: scalino 31, ΔWSE = 0.039 m
 [B] B24950 punto aggiunto in fondo alla tabella lenta: scalino 21, ΔWSE = 0.056 m
 [B] B25000 punto aggiunto in fondo alla tabella lenta: scalino 35, ΔWSE = 0.027 m
@@ -3110,8 +3111,8 @@
 [B] B25800 WSE= 285.162  Q= 14.009  Ks=9.81
 [B] B26100 punto aggiunto in fondo alla tabella lenta: scalino 35, ΔWSE = 0.023 m
 [B] B26150 punto aggiunto in fondo alla tabella lenta: scalino 28, ΔWSE = 0.039 m
-[B] B26200 scalino 22  WSE= 283.888  Q=279.099  Fr=1.153  livello non crescente nella tabella veloce (riga tenuta)
-[B] B26200 scalino 23  WSE= 283.882  Q=293.735  Fr=1.219  livello non crescente nella tabella veloce (riga tenuta)
+[B] B26200 scalino 22  WSE= 283.888  Q=279.099  Fr=1.153  livello non crescente nella tabella veloce (max precedente 283.896): riga SCARTATA
+[B] B26200 scalino 23  WSE= 283.882  Q=293.735  Fr=1.219  livello non crescente nella tabella veloce (max precedente 283.896): riga SCARTATA
 [B] B26200 punto aggiunto in fondo alla tabella lenta: scalino 19, ΔWSE = 0.051 m
 [B] B26250 punto aggiunto in fondo alla tabella lenta: scalino 5, ΔWSE = 0.145 m
 [B] B26300 punto aggiunto in fondo alla tabella lenta: scalino 11, ΔWSE = 0.092 m
@@ -3189,9 +3190,9 @@
 [B] B29150 WSE= 260.924  Q=  5.938  Ks=7.19
 [B] B29200 WSE= 260.763  Q=  5.915  Ks=5.98
 [B] B29200 WSE= 260.900  Q= 14.305  Ks=8.68
-[B] B29250 scalino 29  WSE= 258.383  Q=385.680  Fr=2.755  livello non crescente nella tabella veloce (riga tenuta)
-[B] B29250 scalino 30  WSE= 258.402  Q=400.168  Fr=2.762  livello non crescente nella tabella veloce (riga tenuta)
-[B] B29250 scalino 31  WSE= 258.422  Q=414.477  Fr=2.767  livello non crescente nella tabella veloce (riga tenuta)
+[B] B29250 scalino 29  WSE= 258.383  Q=385.680  Fr=2.755  livello non crescente nella tabella veloce (max precedente 258.440): riga SCARTATA
+[B] B29250 scalino 30  WSE= 258.402  Q=400.168  Fr=2.762  livello non crescente nella tabella veloce (max precedente 258.440): riga SCARTATA
+[B] B29250 scalino 31  WSE= 258.422  Q=414.477  Fr=2.767  livello non crescente nella tabella veloce (max precedente 258.440): riga SCARTATA
 [B] B29250 punto aggiunto in fondo alla tabella lenta: scalino 6, ΔWSE = 0.039 m
 [B] B29250 WSE= 257.619  Q=  5.932  Ks=8.51
 [B] B29250 WSE= 258.016  Q=126.845  Ks=50.89
@@ -3587,8 +3588,8 @@
 [B] B32200 WSE= 248.331  Q=496.095  Ks=9.24
 [B] B32200 WSE= 248.395  Q=504.514  Ks=9.16
 [B] B32200 WSE= 248.459  Q=513.342  Ks=9.08
-[B] B32300 scalino 11  WSE= 245.186  Q=138.591  Fr=0.564  livello non crescente nella tabella lenta (riga tenuta)
-[B] B32300 scalino 14  WSE= 245.487  Q=184.644  Fr=0.596  livello non crescente nella tabella lenta (riga tenuta)
+[B] B32300 scalino 11  WSE= 245.186  Q=138.591  Fr=0.564  livello non crescente nella tabella lenta (max precedente 245.213): riga SCARTATA
+[B] B32300 scalino 14  WSE= 245.487  Q=184.644  Fr=0.596  livello non crescente nella tabella lenta (max precedente 245.494): riga SCARTATA
 [B] B32350 WSE= 243.596  Q=  6.174  Ks=9.32
 [B] B32400 WSE= 243.588  Q=  7.137  Ks=6.83
 [B] B32400 WSE= 243.822  Q= 17.818  Ks=8.24
@@ -3634,9 +3635,9 @@
 [B] B33100 WSE= 241.397  Q=282.070  Ks=50.70
 [B] B33100 WSE= 241.485  Q=298.595  Ks=50.55
 [B] B33100 WSE= 241.572  Q=313.897  Ks=50.20
-[B] B33150 scalino 21  WSE= 241.024  Q=337.670  Fr=0.885  livello non crescente nella tabella lenta (riga tenuta)
-[B] B33150 scalino 24  WSE= 240.864  Q=387.917  Fr=1.140  livello non crescente nella tabella veloce (riga tenuta)
-[B] B33150 scalino 35  WSE= 241.157  Q=542.347  Fr=1.300  livello non crescente nella tabella veloce (riga tenuta)
+[B] B33150 scalino 21  WSE= 241.024  Q=337.670  Fr=0.885  livello non crescente nella tabella lenta (max precedente 241.029): riga SCARTATA
+[B] B33150 scalino 24  WSE= 240.864  Q=387.917  Fr=1.140  livello non crescente nella tabella veloce (max precedente 240.872): riga SCARTATA
+[B] B33150 scalino 35  WSE= 241.157  Q=542.347  Fr=1.300  livello non crescente nella tabella veloce (max precedente 241.165): riga SCARTATA
 [B] B33150 WSE= 239.254  Q=  6.809  Ks=8.79
 [B] B33150 WSE= 241.085  Q=507.005  Ks=50.11
 [B] B33150 WSE= 241.113  Q=520.925  Ks=50.44
@@ -3650,20 +3651,20 @@
 [B] B33150 WSE= 241.243  Q=585.533  Ks=51.73
 [B] B33150 WSE= 241.248  Q=587.990  Ks=51.76
 [B] B33150 WSE= 241.248  Q=588.077  Ks=51.75
-[B] B33200 scalino 35  WSE= 241.629  Q=533.864  Fr=0.768  livello non crescente nella tabella lenta (riga tenuta)
-[B] B33200 scalino 42  WSE= 241.778  Q=582.284  Fr=0.774  livello non crescente nella tabella lenta (riga tenuta)
-[B] B33250 scalino 35  WSE= 241.646  Q=552.869  Fr=0.590  livello non crescente nella tabella lenta (riga tenuta)
-[B] B33300 scalino 35  WSE= 241.527  Q=552.879  Fr=0.551  livello non crescente nella tabella lenta (riga tenuta)
-[B] B33350 scalino 35  WSE= 241.462  Q=552.579  Fr=0.491  livello non crescente nella tabella lenta (riga tenuta)
+[B] B33200 scalino 35  WSE= 241.629  Q=533.864  Fr=0.768  livello non crescente nella tabella lenta (max precedente 241.643): riga SCARTATA
+[B] B33200 scalino 42  WSE= 241.778  Q=582.284  Fr=0.774  livello non crescente nella tabella lenta (max precedente 241.779): riga SCARTATA
+[B] B33250 scalino 35  WSE= 241.646  Q=552.869  Fr=0.590  livello non crescente nella tabella lenta (max precedente 241.664): riga SCARTATA
+[B] B33300 scalino 35  WSE= 241.527  Q=552.879  Fr=0.551  livello non crescente nella tabella lenta (max precedente 241.545): riga SCARTATA
+[B] B33350 scalino 35  WSE= 241.462  Q=552.579  Fr=0.491  livello non crescente nella tabella lenta (max precedente 241.482): riga SCARTATA
 [B] B33350 WSE= 237.886  Q=  6.811  Ks=7.75
-[B] B33400 scalino 35  WSE= 241.313  Q=552.877  Fr=0.511  livello non crescente nella tabella lenta (riga tenuta)
-[B] B33450 scalino 35  WSE= 239.755  Q=552.882  Fr=1.132  livello non crescente nella tabella veloce (riga tenuta)
+[B] B33400 scalino 35  WSE= 241.313  Q=552.877  Fr=0.511  livello non crescente nella tabella lenta (max precedente 241.333): riga SCARTATA
+[B] B33450 scalino 35  WSE= 239.755  Q=552.882  Fr=1.132  livello non crescente nella tabella veloce (max precedente 239.767): riga SCARTATA
 [B] B33450 punto aggiunto in fondo alla tabella lenta: scalino 22, ΔWSE = 0.030 m
-[B] B33500 scalino 35  WSE= 240.116  Q=552.869  Fr=0.749  livello non crescente nella tabella lenta (riga tenuta)
-[B] B33550 scalino 35  WSE= 240.206  Q=544.718  Fr=0.592  livello non crescente nella tabella lenta (riga tenuta)
+[B] B33500 scalino 35  WSE= 240.116  Q=552.869  Fr=0.749  livello non crescente nella tabella lenta (max precedente 240.126): riga SCARTATA
+[B] B33550 scalino 35  WSE= 240.206  Q=544.718  Fr=0.592  livello non crescente nella tabella lenta (max precedente 240.219): riga SCARTATA
 [B] B33550 WSE= 237.100  Q=  6.806  Ks=6.98
-[B] B33600 scalino 35  WSE= 240.012  Q=552.866  Fr=0.653  livello non crescente nella tabella lenta (riga tenuta)
-[B] B33650 scalino 35  WSE= 239.841  Q=552.870  Fr=0.550  livello non crescente nella tabella lenta (riga tenuta)
+[B] B33600 scalino 35  WSE= 240.012  Q=552.866  Fr=0.653  livello non crescente nella tabella lenta (max precedente 240.026): riga SCARTATA
+[B] B33650 scalino 35  WSE= 239.841  Q=552.870  Fr=0.550  livello non crescente nella tabella lenta (max precedente 239.856): riga SCARTATA
 [B] B33650 WSE= 236.736  Q=  6.808  Ks=50.47
 [B] B33650 WSE= 236.915  Q= 17.835  Ks=70.97
 [B] B33650 WSE= 237.105  Q= 35.677  Ks=86.85
@@ -3705,9 +3706,9 @@
 [B] B33650 WSE= 239.986  Q=598.352  Ks=77.55
 [B] B33650 WSE= 239.995  Q=601.268  Ks=77.57
 [B] B33650 WSE= 239.996  Q=601.907  Ks=77.58
-[B] B33700 scalino 35  WSE= 239.606  Q=552.311  Fr=0.674  livello non crescente nella tabella lenta (riga tenuta)
-[B] B33750 scalino 35  WSE= 239.310  Q=552.305  Fr=0.709  livello non crescente nella tabella lenta (riga tenuta)
-[B] B33800 scalino 35  WSE= 238.932  Q=552.299  Fr=0.778  livello non crescente nella tabella lenta (riga tenuta)
+[B] B33700 scalino 35  WSE= 239.606  Q=552.311  Fr=0.674  livello non crescente nella tabella lenta (max precedente 239.622): riga SCARTATA
+[B] B33750 scalino 35  WSE= 239.310  Q=552.305  Fr=0.709  livello non crescente nella tabella lenta (max precedente 239.324): riga SCARTATA
+[B] B33800 scalino 35  WSE= 238.932  Q=552.299  Fr=0.778  livello non crescente nella tabella lenta (max precedente 238.945): riga SCARTATA
 [V] V00000 1 righe con Q = 0 escluse (scalini 1)
 [V] V00050 1 righe con Q = 0 escluse (scalini 1)
 [V] V00100 1 righe con Q = 0 escluse (scalini 1)
@@ -3875,7 +3876,7 @@
 [V] V01500 WSE= 390.835  Q= 13.779  Ks=53.71
 [V] V01500 WSE= 390.879  Q= 14.826  Ks=51.75
 [V] V01550 WSE= 389.596  Q=  0.589  Ks=52.98
-[V] V01700 scalino 37  WSE= 390.468  Q= 27.142  Fr=0.601  livello non crescente nella tabella lenta (riga tenuta)
+[V] V01700 scalino 37  WSE= 390.468  Q= 27.142  Fr=0.601  livello non crescente nella tabella lenta (max precedente 390.468): riga SCARTATA
 [V] V01700 WSE= 388.962  Q=  0.588  Ks=53.77
 [V] V01850 punto aggiunto in fondo alla tabella veloce: scalino 5, ΔWSE = 0.110 m
 [V] V01850 WSE= 388.191  Q=  0.590  Ks=90.33
@@ -3883,7 +3884,7 @@
 [V] V01850 WSE= 388.412  Q=  2.185  Ks=64.83
 [V] V01850 WSE= 388.523  Q=  3.167  Ks=56.92
 [V] V01850 WSE= 388.623  Q=  4.276  Ks=52.73
-[V] V01950 scalino 39  WSE= 388.874  Q= 23.773  Fr=0.870  livello non crescente nella tabella lenta (riga tenuta)
+[V] V01950 scalino 39  WSE= 388.874  Q= 23.773  Fr=0.870  livello non crescente nella tabella lenta (max precedente 388.876): riga SCARTATA
 [V] V01950 WSE= 387.716  Q=  0.588  Ks=58.28
 [V] V01950 WSE= 387.806  Q=  1.218  Ks=56.03
 [V] V02100 punto aggiunto in fondo alla tabella veloce: scalino 8, ΔWSE = 0.076 m
@@ -3900,10 +3901,10 @@
 [V] V02150 WSE= 386.989  Q=  4.290  Ks=55.22
 [V] V02150 WSE= 387.061  Q=  5.459  Ks=54.06
 [V] V02150 WSE= 387.120  Q=  6.305  Ks=51.23
-[V] V02350 scalino 37  WSE= 386.879  Q= 19.711  Fr=0.676  livello non crescente nella tabella lenta (riga tenuta)
-[V] V02350 scalino 38  WSE= 386.879  Q= 19.843  Fr=0.680  livello non crescente nella tabella lenta (riga tenuta)
-[V] V02350 scalino 39  WSE= 386.879  Q= 19.925  Fr=0.683  livello non crescente nella tabella lenta (riga tenuta)
-[V] V02350 scalino 40  WSE= 386.880  Q= 20.005  Fr=0.685  livello non crescente nella tabella lenta (riga tenuta)
+[V] V02350 scalino 37  WSE= 386.879  Q= 19.711  Fr=0.676  livello non crescente nella tabella lenta (max precedente 386.880): riga SCARTATA
+[V] V02350 scalino 38  WSE= 386.879  Q= 19.843  Fr=0.680  livello non crescente nella tabella lenta (max precedente 386.880): riga SCARTATA
+[V] V02350 scalino 39  WSE= 386.879  Q= 19.925  Fr=0.683  livello non crescente nella tabella lenta (max precedente 386.880): riga SCARTATA
+[V] V02350 scalino 40  WSE= 386.880  Q= 20.005  Fr=0.685  livello non crescente nella tabella lenta (max precedente 386.880): riga SCARTATA
 [V] V02400 punto aggiunto in fondo alla tabella veloce: scalino 6, ΔWSE = 0.148 m
 [V] V02400 WSE= 385.348  Q=  0.589  Ks=83.97
 [V] V02400 WSE= 385.445  Q=  1.216  Ks=65.77
@@ -3982,8 +3983,8 @@
 [V] V02800 WSE= 386.000  Q= 24.696  Ks=6.06
 [V] V02800 WSE= 386.016  Q= 25.279  Ks=6.13
 [V] V02800 WSE= 386.035  Q= 26.038  Ks=6.22
-[V] V02850 scalino 12  WSE= 383.326  Q= 11.081  Fr=0.971  livello non crescente nella tabella lenta (riga tenuta)
-[V] V02850 scalino 14  WSE= 383.292  Q= 12.495  Fr=1.199  livello non crescente nella tabella veloce (riga tenuta)
+[V] V02850 scalino 12  WSE= 383.326  Q= 11.081  Fr=0.971  livello non crescente nella tabella lenta (max precedente 383.326): riga SCARTATA
+[V] V02850 scalino 14  WSE= 383.292  Q= 12.495  Fr=1.199  livello non crescente nella tabella veloce (max precedente 383.327): riga SCARTATA
 [V] V02850 WSE= 383.327  Q= 11.932  Ks=53.33
 [V] V02850 WSE= 383.292  Q= 12.495  Ks=61.82
 [V] V02850 WSE= 384.823  Q= 16.239  Ks=7.93
