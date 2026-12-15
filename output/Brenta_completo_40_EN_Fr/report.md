@@ -1,6 +1,6 @@
 # Tabelle lenta / veloce: `Brenta_completo_40`
 
-Generato da `src/main_engelund_Fr.jl` il 2026-12-03 19:02 con `stencil_F5 = 2`, `Ks_dry = 35.0`.
+Generato da `src/main_engelund_Fr.jl` il 2026-12-15 10:23 con `stencil_F5 = 2`, `Ks_dry = 35.0`.
 
 Fr = Q / (Ω √(g Ω / W)) con Ω e W da Engelund e Q da BASEMENT. Fr ≤ 1: tabella lenta; Fr > 1: veloce.
 γ_den = Q² / (g Ω² (−iF5)) con iF5 pendenza del fondo (talweg) su stencil ±2, ridotto agli estremi dell'asta.
@@ -10,24 +10,24 @@ Bagnato = Ω_Engelund(WSE BASEMENT) > 0.
 
 ## Riepilogo
 
-- Sezioni: 738. Righe lente (BASEMENT, senza minima né punti aggiunti): **26632**; righe veloci: **3619**
+- Sezioni: 738. Righe lente (BASEMENT, senza minima né punti aggiunti): **26532**; righe veloci: **3550**
 - Righe minime: 738 per tabella
 - Sezioni con sola lenta: **545**; sola veloce (nessuna riga lenta BASEMENT): **5**; entrambe: **188**
-- Zona di transizione (una tabella sopra l'altra): punto **aggiunto** in **108** sezioni; tabelle **sovrapposte** in WSE (nessun buco, nulla da aggiungere): **80**; una sola tabella con righe BASEMENT: **550**
+- Zona di transizione (una tabella sopra l'altra): punto **aggiunto** in **110** sezioni; tabelle **sovrapposte** in WSE (nessun buco, nulla da aggiungere): **78**; una sola tabella con righe BASEMENT: **550**
 - Sezioni con iF5 ≥ 0 a ±2 (stencil allargato, vedi sotto): **28**, di cui con fallback alla pendenza media dell'asta: **0**
-- Righe con WSE non crescente DENTRO la propria tabella (tenute): **169** in 65 sezioni
+- Righe con WSE non crescente DENTRO la propria tabella, **scartate** (elenco sotto e in avvisi.txt): **169** in 65 sezioni
 - Righe in cui il livello non supera il massimo precedente (scalini BASEMENT, ordine di scalino): **208**,
   di cui con cambio di regime rispetto alla riga del massimo: **64**, **senza** cambio di regime: **144**
 
 ## Sezioni in evidenza
 
-| Sezione | Righe lente | Righe veloci | Transizione | Non crescenti nella tabella |
+| Sezione | Righe lente | Righe veloci | Transizione | Scartate (non crescenti) |
 |---|--:|--:|---|--:|
-| [B02100](#b02100) | 41 | 0 | una_sola | 1 |
-| [B13050](#b13050) | 35 | 6 | sovrapposte | 2 |
-| [B29250](#b29250) | 4 | 37 | aggiunto | 3 |
-| [B25750](#b25750) | 2 | 39 | aggiunto | 1 |
-| [V00400](#v00400) | 37 | 4 | aggiunto | 1 |
+| [B02100](#b02100) | 40 | 0 | una_sola | 1 |
+| [B13050](#b13050) | 34 | 5 | aggiunto | 2 |
+| [B29250](#b29250) | 4 | 34 | aggiunto | 3 |
+| [B25750](#b25750) | 2 | 38 | aggiunto | 1 |
+| [V00400](#v00400) | 36 | 4 | aggiunto | 1 |
 
 ## Punti aggiunti nella zona di transizione
 
@@ -47,6 +47,7 @@ Quando il WSE minimo (riga minima esclusa) di una tabella supera il WSE massimo 
 | [B12700](#b12700) | veloce | 3 | 0.229 |
 | [B12750](#b12750) | veloce | 3 | 0.234 |
 | [B12800](#b12800) | veloce | 6 | 0.199 |
+| [B13050](#b13050) | lenta | 37 | 0.008 |
 | [B13150](#b13150) | lenta | 21 | 0.056 |
 | [B14150](#b14150) | lenta | 35 | 0.018 |
 | [B14350](#b14350) | lenta | 39 | 0.007 |
@@ -69,6 +70,7 @@ Quando il WSE minimo (riga minima esclusa) di una tabella supera il WSE massimo 
 | [B20400](#b20400) | lenta | 23 | 0.052 |
 | [B20500](#b20500) | lenta | 25 | 0.066 |
 | [B20550](#b20550) | lenta | 39 | 0.035 |
+| [B20600](#b20600) | lenta | 36 | 0.003 |
 | [B20700](#b20700) | lenta | 4 | 0.071 |
 | [B20750](#b20750) | lenta | 7 | 0.092 |
 | [B20850](#b20850) | lenta | 12 | 0.062 |
@@ -178,6 +180,182 @@ Sezioni con iF5 ≥ 0 con lo stencil ±2; politica `allarga_stencil`.
 | 551 | [B27500](#b27500) | +0.003060 | 3 | -0.006079 | no |
 | 592 | [B29550](#b29550) | +0.002037 | 3 | -0.002060 | no |
 | 607 | [B30300](#b30300) | +0.000324 | 3 | -0.007741 | no |
+
+## Righe scartate (WSE non crescente dentro la tabella)
+
+Scorrendo ogni tabella per scalino (riga minima in testa), la riga è scartata se il suo WSE non supera il massimo delle righe tenute prima. Lo scarto è fatto prima della zona di transizione.
+
+| Sezione | Tabella | Scalino | WSE [m] | WSE max precedente [m] | Q [m³/s] | Fr |
+|---|---|--:|--:|--:|--:|--:|
+| [B01300](#b01300) | lenta | 38 | 445.404 | 445.408 | 11.010 | 0.856 |
+| [B01450](#b01450) | lenta | 27 | 444.110 | 444.116 | 7.660 | 0.914 |
+| [B01500](#b01500) | lenta | 34 | 443.994 | 443.996 | 9.803 | 0.929 |
+| [B01600](#b01600) | lenta | 33 | 443.930 | 443.937 | 9.522 | 0.380 |
+| [B01600](#b01600) | lenta | 34 | 443.932 | 443.937 | 9.773 | 0.390 |
+| [B01950](#b01950) | lenta | 27 | 443.826 | 443.831 | 60.924 | 0.225 |
+| [B02000](#b02000) | lenta | 27 | 443.521 | 443.524 | 60.996 | 0.442 |
+| [B02050](#b02050) | lenta | 27 | 443.118 | 443.121 | 60.152 | 0.550 |
+| [B02100](#b02100) | lenta | 27 | 442.703 | 442.705 | 60.309 | 0.757 |
+| [B02150](#b02150) | veloce | 8 | 439.926 | 439.986 | 10.041 | 1.986 |
+| [B03700](#b03700) | lenta | 8 | 433.485 | 433.527 | 27.543 | 0.478 |
+| [B03850](#b03850) | lenta | 42 | 435.171 | 435.171 | 96.269 | 0.452 |
+| [B03900](#b03900) | lenta | 18 | 433.921 | 433.944 | 70.864 | 0.541 |
+| [B03900](#b03900) | lenta | 19 | 433.916 | 433.944 | 72.549 | 0.556 |
+| [B03900](#b03900) | lenta | 20 | 433.920 | 433.944 | 74.565 | 0.570 |
+| [B03900](#b03900) | lenta | 21 | 433.896 | 433.944 | 76.041 | 0.590 |
+| [B03900](#b03900) | lenta | 22 | 433.849 | 433.944 | 77.497 | 0.620 |
+| [B03900](#b03900) | lenta | 23 | 433.814 | 433.944 | 78.804 | 0.645 |
+| [B03900](#b03900) | lenta | 24 | 433.782 | 433.944 | 80.012 | 0.670 |
+| [B03900](#b03900) | lenta | 25 | 433.752 | 433.944 | 81.343 | 0.695 |
+| [B03900](#b03900) | lenta | 26 | 433.708 | 433.944 | 82.675 | 0.727 |
+| [B03900](#b03900) | lenta | 27 | 433.682 | 433.944 | 83.964 | 0.752 |
+| [B03900](#b03900) | lenta | 28 | 433.744 | 433.944 | 85.268 | 0.732 |
+| [B03900](#b03900) | lenta | 29 | 433.740 | 433.944 | 86.493 | 0.745 |
+| [B03900](#b03900) | lenta | 30 | 433.745 | 433.944 | 87.705 | 0.752 |
+| [B03900](#b03900) | lenta | 31 | 433.792 | 433.944 | 88.863 | 0.739 |
+| [B03900](#b03900) | lenta | 32 | 433.817 | 433.944 | 90.046 | 0.736 |
+| [B03900](#b03900) | lenta | 33 | 433.857 | 433.944 | 91.219 | 0.726 |
+| [B03900](#b03900) | lenta | 34 | 433.881 | 433.944 | 92.702 | 0.727 |
+| [B03900](#b03900) | lenta | 35 | 433.896 | 433.944 | 94.179 | 0.731 |
+| [B03900](#b03900) | lenta | 36 | 433.909 | 433.944 | 95.729 | 0.737 |
+| [B03900](#b03900) | lenta | 37 | 433.939 | 433.944 | 97.226 | 0.734 |
+| [B04000](#b04000) | lenta | 42 | 434.121 | 434.138 | 114.612 | 0.653 |
+| [B05850](#b05850) | lenta | 18 | 429.214 | 429.216 | 59.144 | 0.483 |
+| [B07050](#b07050) | lenta | 26 | 426.888 | 426.889 | 69.196 | 0.471 |
+| [B07050](#b07050) | lenta | 37 | 427.012 | 427.031 | 83.733 | 0.525 |
+| [B07050](#b07050) | lenta | 38 | 427.007 | 427.031 | 85.037 | 0.535 |
+| [B07050](#b07050) | lenta | 39 | 427.009 | 427.031 | 86.146 | 0.541 |
+| [B07050](#b07050) | lenta | 40 | 427.012 | 427.031 | 87.198 | 0.547 |
+| [B07050](#b07050) | lenta | 41 | 427.015 | 427.031 | 88.224 | 0.552 |
+| [B07050](#b07050) | lenta | 42 | 427.023 | 427.031 | 89.142 | 0.555 |
+| [B12400](#b12400) | veloce | 39 | 412.512 | 412.613 | 209.119 | 1.101 |
+| [B12400](#b12400) | veloce | 40 | 412.409 | 412.613 | 214.542 | 1.192 |
+| [B12400](#b12400) | veloce | 41 | 412.342 | 412.613 | 220.592 | 1.269 |
+| [B12400](#b12400) | veloce | 42 | 412.329 | 412.613 | 226.110 | 1.310 |
+| [B13050](#b13050) | lenta | 24 | 407.899 | 407.920 | 124.451 | 0.826 |
+| [B13050](#b13050) | veloce | 38 | 408.384 | 408.406 | 203.048 | 1.040 |
+| [B13100](#b13100) | lenta | 5 | 404.414 | 404.450 | 17.055 | 0.683 |
+| [B13100](#b13100) | lenta | 6 | 404.404 | 404.450 | 22.575 | 0.918 |
+| [B13100](#b13100) | veloce | 9 | 404.360 | 404.378 | 39.245 | 1.709 |
+| [B13100](#b13100) | veloce | 10 | 404.285 | 404.378 | 45.463 | 2.238 |
+| [B13100](#b13100) | veloce | 11 | 404.282 | 404.378 | 50.412 | 2.494 |
+| [B13100](#b13100) | veloce | 12 | 404.336 | 404.378 | 55.427 | 2.508 |
+| [B13400](#b13400) | lenta | 41 | 401.648 | 401.678 | 192.497 | 0.694 |
+| [B13500](#b13500) | veloce | 31 | 399.190 | 399.438 | 149.520 | 1.262 |
+| [B13500](#b13500) | veloce | 32 | 399.220 | 399.438 | 154.847 | 1.278 |
+| [B13500](#b13500) | veloce | 33 | 399.250 | 399.438 | 160.156 | 1.293 |
+| [B13500](#b13500) | veloce | 34 | 399.280 | 399.438 | 165.286 | 1.307 |
+| [B13500](#b13500) | veloce | 35 | 399.310 | 399.438 | 170.248 | 1.317 |
+| [B13500](#b13500) | veloce | 36 | 399.337 | 399.438 | 174.042 | 1.321 |
+| [B13600](#b13600) | lenta | 33 | 397.112 | 397.113 | 160.165 | 0.992 |
+| [B13600](#b13600) | veloce | 38 | 397.132 | 397.147 | 182.516 | 1.117 |
+| [B13600](#b13600) | veloce | 39 | 397.075 | 397.147 | 186.396 | 1.179 |
+| [B13600](#b13600) | veloce | 40 | 397.028 | 397.147 | 189.266 | 1.230 |
+| [B13600](#b13600) | veloce | 41 | 396.973 | 397.147 | 192.648 | 1.294 |
+| [B13600](#b13600) | veloce | 42 | 396.978 | 397.147 | 195.595 | 1.310 |
+| [B13750](#b13750) | lenta | 37 | 396.414 | 396.452 | 178.289 | 0.709 |
+| [B13750](#b13750) | lenta | 38 | 396.436 | 396.452 | 182.358 | 0.718 |
+| [B13800](#b13800) | veloce | 37 | 395.391 | 395.414 | 176.411 | 1.156 |
+| [B13800](#b13800) | veloce | 38 | 395.413 | 395.414 | 180.088 | 1.164 |
+| [B14100](#b14100) | veloce | 6 | 389.859 | 389.941 | 19.750 | 1.820 |
+| [B14100](#b14100) | veloce | 7 | 389.893 | 389.941 | 24.675 | 2.110 |
+| [B14200](#b14200) | lenta | 30 | 391.757 | 391.765 | 139.403 | 0.930 |
+| [B14200](#b14200) | lenta | 31 | 391.729 | 391.765 | 143.839 | 0.975 |
+| [B14200](#b14200) | lenta | 32 | 391.737 | 391.765 | 147.620 | 0.996 |
+| [B14200](#b14200) | veloce | 40 | 391.782 | 391.789 | 167.702 | 1.102 |
+| [B14200](#b14200) | veloce | 41 | 391.775 | 391.789 | 169.388 | 1.118 |
+| [B14200](#b14200) | veloce | 42 | 391.768 | 391.789 | 170.823 | 1.132 |
+| [B14300](#b14300) | lenta | 37 | 390.702 | 390.709 | 158.699 | 0.954 |
+| [B14550](#b14550) | lenta | 41 | 388.951 | 388.952 | 138.095 | 0.792 |
+| [B16600](#b16600) | lenta | 17 | 379.303 | 379.484 | 102.123 | 0.696 |
+| [B16850](#b16850) | lenta | 31 | 379.172 | 379.216 | 197.093 | 0.944 |
+| [B16850](#b16850) | lenta | 32 | 379.181 | 379.216 | 203.481 | 0.969 |
+| [B17700](#b17700) | lenta | 34 | 375.162 | 375.168 | 216.882 | 0.595 |
+| [B17750](#b17750) | lenta | 8 | 371.889 | 371.919 | 40.499 | 0.641 |
+| [B17750](#b17750) | lenta | 9 | 371.762 | 371.919 | 47.312 | 0.913 |
+| [B17750](#b17750) | veloce | 21 | 372.152 | 372.168 | 128.343 | 1.416 |
+| [B17800](#b17800) | lenta | 21 | 372.080 | 372.134 | 142.420 | 0.407 |
+| [B17800](#b17800) | lenta | 22 | 372.101 | 372.134 | 149.926 | 0.421 |
+| [B17800](#b17800) | lenta | 23 | 372.125 | 372.134 | 156.881 | 0.433 |
+| [B17850](#b17850) | lenta | 6 | 370.295 | 370.409 | 30.141 | 0.371 |
+| [B17850](#b17850) | lenta | 7 | 370.370 | 370.409 | 37.710 | 0.412 |
+| [B17850](#b17850) | lenta | 8 | 370.291 | 370.409 | 44.827 | 0.555 |
+| [B17850](#b17850) | lenta | 9 | 370.209 | 370.409 | 52.514 | 0.743 |
+| [B17850](#b17850) | lenta | 10 | 370.157 | 370.409 | 60.577 | 0.937 |
+| [B17850](#b17850) | lenta | 11 | 370.196 | 370.409 | 67.801 | 0.981 |
+| [B18250](#b18250) | lenta | 12 | 363.358 | 363.373 | 86.368 | 0.945 |
+| [B18250](#b18250) | veloce | 14 | 363.249 | 363.282 | 103.775 | 1.284 |
+| [B18700](#b18700) | lenta | 7 | 357.862 | 357.865 | 43.758 | 0.747 |
+| [B18700](#b18700) | veloce | 15 | 358.093 | 358.130 | 113.820 | 1.549 |
+| [B18700](#b18700) | veloce | 41 | 360.026 | 360.027 | 318.132 | 1.182 |
+| [B18700](#b18700) | veloce | 42 | 360.021 | 360.027 | 324.714 | 1.209 |
+| [B18800](#b18800) | veloce | 17 | 357.404 | 357.429 | 131.298 | 1.168 |
+| [B20100](#b20100) | veloce | 31 | 343.866 | 343.868 | 253.347 | 1.099 |
+| [B20600](#b20600) | veloce | 38 | 339.237 | 339.293 | 297.533 | 1.094 |
+| [B20600](#b20600) | veloce | 39 | 339.230 | 339.293 | 305.540 | 1.128 |
+| [B20600](#b20600) | veloce | 40 | 339.237 | 339.293 | 312.917 | 1.150 |
+| [B20600](#b20600) | veloce | 41 | 339.258 | 339.293 | 320.412 | 1.164 |
+| [B20600](#b20600) | veloce | 42 | 339.283 | 339.293 | 327.582 | 1.173 |
+| [B20950](#b20950) | lenta | 17 | 334.266 | 334.272 | 131.280 | 0.878 |
+| [B22450](#b22450) | lenta | 28 | 317.758 | 317.775 | 329.560 | 0.753 |
+| [B22450](#b22450) | lenta | 29 | 317.485 | 317.775 | 341.151 | 0.918 |
+| [B22450](#b22450) | lenta | 30 | 317.483 | 317.775 | 351.894 | 0.948 |
+| [B22450](#b22450) | lenta | 31 | 317.542 | 317.775 | 363.404 | 0.943 |
+| [B22450](#b22450) | lenta | 32 | 317.570 | 317.775 | 374.247 | 0.955 |
+| [B22450](#b22450) | lenta | 33 | 317.609 | 317.775 | 385.486 | 0.961 |
+| [B22450](#b22450) | lenta | 34 | 317.647 | 317.775 | 396.268 | 0.966 |
+| [B22450](#b22450) | lenta | 35 | 317.687 | 317.775 | 406.753 | 0.968 |
+| [B22450](#b22450) | lenta | 36 | 317.729 | 317.775 | 417.603 | 0.970 |
+| [B22450](#b22450) | veloce | 38 | 317.713 | 317.717 | 440.433 | 1.032 |
+| [B22450](#b22450) | veloce | 39 | 317.713 | 317.717 | 451.806 | 1.059 |
+| [B22450](#b22450) | veloce | 40 | 317.711 | 317.717 | 462.449 | 1.085 |
+| [B22450](#b22450) | veloce | 41 | 317.643 | 317.717 | 473.866 | 1.157 |
+| [B22450](#b22450) | veloce | 42 | 317.554 | 317.717 | 484.895 | 1.249 |
+| [B23150](#b23150) | veloce | 9 | 309.597 | 309.627 | 97.544 | 1.235 |
+| [B23150](#b23150) | veloce | 23 | 310.803 | 310.818 | 285.946 | 1.108 |
+| [B23150](#b23150) | veloce | 24 | 310.776 | 310.818 | 298.092 | 1.179 |
+| [B23150](#b23150) | veloce | 25 | 310.761 | 310.818 | 311.543 | 1.247 |
+| [B23150](#b23150) | veloce | 26 | 310.790 | 310.818 | 323.673 | 1.266 |
+| [B23150](#b23150) | veloce | 27 | 310.817 | 310.818 | 335.926 | 1.287 |
+| [B23150](#b23150) | veloce | 28 | 310.811 | 310.818 | 347.501 | 1.338 |
+| [B24000](#b24000) | veloce | 40 | 303.774 | 303.792 | 509.740 | 1.341 |
+| [B24550](#b24550) | veloce | 41 | 299.217 | 299.219 | 513.812 | 1.275 |
+| [B24850](#b24850) | lenta | 36 | 297.255 | 297.256 | 452.945 | 0.964 |
+| [B24850](#b24850) | lenta | 37 | 297.245 | 297.256 | 463.229 | 0.990 |
+| [B24850](#b24850) | veloce | 39 | 297.180 | 297.220 | 479.751 | 1.058 |
+| [B24850](#b24850) | veloce | 40 | 297.150 | 297.220 | 486.633 | 1.088 |
+| [B24850](#b24850) | veloce | 41 | 297.136 | 297.220 | 493.015 | 1.110 |
+| [B24850](#b24850) | veloce | 42 | 297.130 | 297.220 | 498.591 | 1.126 |
+| [B25750](#b25750) | veloce | 22 | 287.152 | 287.159 | 278.647 | 1.496 |
+| [B26200](#b26200) | veloce | 22 | 283.889 | 283.895 | 278.643 | 1.150 |
+| [B26200](#b26200) | veloce | 23 | 283.877 | 283.895 | 291.917 | 1.216 |
+| [B29250](#b29250) | veloce | 30 | 258.401 | 258.457 | 398.912 | 2.761 |
+| [B29250](#b29250) | veloce | 31 | 258.420 | 258.457 | 413.362 | 2.767 |
+| [B29250](#b29250) | veloce | 32 | 258.439 | 258.457 | 427.592 | 2.773 |
+| [B33150](#b33150) | lenta | 21 | 241.023 | 241.028 | 337.348 | 0.884 |
+| [B33150](#b33150) | veloce | 24 | 240.865 | 240.874 | 385.245 | 1.131 |
+| [B33150](#b33150) | veloce | 25 | 240.870 | 240.874 | 402.599 | 1.177 |
+| [B33150](#b33150) | veloce | 35 | 241.154 | 241.162 | 541.220 | 1.299 |
+| [B33200](#b33200) | lenta | 35 | 241.625 | 241.638 | 532.774 | 0.768 |
+| [B33200](#b33200) | lenta | 42 | 241.778 | 241.779 | 582.115 | 0.774 |
+| [B33250](#b33250) | lenta | 35 | 241.642 | 241.657 | 551.701 | 0.590 |
+| [B33300](#b33300) | lenta | 35 | 241.523 | 241.538 | 551.699 | 0.551 |
+| [B33350](#b33350) | lenta | 35 | 241.457 | 241.474 | 551.419 | 0.491 |
+| [B33400](#b33400) | lenta | 35 | 241.308 | 241.325 | 551.701 | 0.511 |
+| [B33450](#b33450) | veloce | 35 | 239.752 | 239.763 | 551.709 | 1.132 |
+| [B33500](#b33500) | lenta | 35 | 240.113 | 240.122 | 551.697 | 0.748 |
+| [B33550](#b33550) | lenta | 35 | 240.202 | 240.214 | 543.568 | 0.592 |
+| [B33600](#b33600) | lenta | 35 | 240.008 | 240.021 | 551.693 | 0.653 |
+| [B33650](#b33650) | lenta | 35 | 239.836 | 239.850 | 551.716 | 0.550 |
+| [B33700](#b33700) | lenta | 35 | 239.602 | 239.616 | 551.154 | 0.674 |
+| [B33750](#b33750) | lenta | 35 | 239.306 | 239.319 | 551.142 | 0.709 |
+| [B33800](#b33800) | lenta | 35 | 238.929 | 238.940 | 551.150 | 0.778 |
+| [V00400](#v00400) | lenta | 9 | 398.163 | 398.167 | 7.435 | 0.904 |
+| [V02050](#v02050) | lenta | 41 | 388.732 | 388.733 | 27.955 | 0.579 |
+| [V02350](#v02350) | lenta | 40 | 386.879 | 386.879 | 19.851 | 0.680 |
+| [V02350](#v02350) | lenta | 41 | 386.879 | 386.879 | 19.889 | 0.682 |
+| [V02350](#v02350) | lenta | 42 | 386.879 | 386.879 | 19.935 | 0.683 |
+| [V02850](#v02850) | veloce | 14 | 383.292 | 383.326 | 12.407 | 1.190 |
 
 ## Livello non crescente senza cambio di regime
 
@@ -336,11 +514,11 @@ Scalino (BASEMENT) il cui WSE non supera il massimo degli scalini precedenti, co
 
 ## Dettaglio per sezione
 
-Per ogni sezione: scalino (0 = riga minima), WSE, Q (BASEMENT; ricostruita per la riga minima), Fr, regime e tabella di appartenenza. In **grassetto** le righe con WSE non crescente dentro la propria tabella.
+Per ogni sezione: scalino (0 = riga minima), WSE, Q (BASEMENT; ricostruita per la riga minima), Fr, regime e tabella di appartenenza. In **grassetto** le righe scartate dalla propria tabella perché con WSE non crescente.
 
 ### B02100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010109; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010109; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -370,7 +548,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010109; 
 | 24 | 442.675 | 58.738 | 0.755 | lenta |  |
 | 25 | 442.691 | 59.631 | 0.756 | lenta |  |
 | 26 | 442.705 | 60.460 | 0.757 | lenta |  |
-| **27** | **442.703** | **60.309** | **0.757** | lenta |  non crescente in lenta |
+| **27** | **442.703** | **60.309** | **0.757** | lenta |  scartata (non crescente) da lenta |
 | 28 | 442.724 | 61.027 | 0.753 | lenta |  |
 | 29 | 442.740 | 61.930 | 0.754 | lenta |  |
 | 30 | 442.752 | 62.742 | 0.756 | lenta |  |
@@ -389,7 +567,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010109; 
 
 ### B13050
 
-Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.024608; transizione: sovrapposte; non crescenti nella tabella: 2.
+Lenta: 36 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.024608; transizione: aggiunto; righe scartate: 2.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -416,7 +594,7 @@ Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.024608; 
 | 21 | 407.827 | 107.436 | 0.742 | lenta |  |
 | 22 | 407.881 | 113.373 | 0.760 | lenta |  |
 | 23 | 407.920 | 118.836 | 0.779 | lenta |  |
-| **24** | **407.899** | **124.451** | **0.826** | lenta |  non crescente in lenta |
+| **24** | **407.899** | **124.451** | **0.826** | lenta |  scartata (non crescente) da lenta |
 | 25 | 407.941 | 130.413 | 0.845 | lenta |  |
 | 26 | 407.956 | 135.838 | 0.873 | lenta |  |
 | 27 | 407.978 | 141.985 | 0.901 | lenta |  |
@@ -429,8 +607,8 @@ Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.024608; 
 | 34 | 408.328 | 180.807 | 0.945 | lenta |  |
 | 35 | 408.361 | 186.077 | 0.959 | lenta |  |
 | 36 | 408.398 | 191.349 | 0.976 | lenta |  |
-| 37 | 408.406 | 197.250 | 1.004 | veloce |  |
-| **38** | **408.384** | **203.048** | **1.040** | veloce |  non crescente in veloce |
+| 37 | 408.406 | 197.250 | 1.004 | veloce |  punto aggiunto in fondo alla tabella lenta |
+| **38** | **408.384** | **203.048** | **1.040** | veloce |  scartata (non crescente) da veloce |
 | 39 | 408.413 | 208.723 | 1.060 | veloce |  |
 | 40 | 408.478 | 214.021 | 1.064 | veloce |  |
 | 41 | 408.507 | 219.828 | 1.082 | veloce |  |
@@ -438,7 +616,7 @@ Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.024608; 
 
 ### B29250
 
-Lenta: 6 righe, veloce: 38 righe (minima inclusa in entrambe); iF5 = -0.018251; transizione: aggiunto; non crescenti nella tabella: 3.
+Lenta: 6 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.018251; transizione: aggiunto; righe scartate: 3.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -471,9 +649,9 @@ Lenta: 6 righe, veloce: 38 righe (minima inclusa in entrambe); iF5 = -0.018251; 
 | 27 | 258.423 | 356.382 | 2.375 | veloce |  |
 | 28 | 258.440 | 370.546 | 2.399 | veloce |  |
 | 29 | 258.457 | 384.923 | 2.426 | veloce |  |
-| **30** | **258.401** | **398.912** | **2.761** | veloce |  non crescente in veloce |
-| **31** | **258.420** | **413.362** | **2.767** | veloce |  non crescente in veloce |
-| **32** | **258.439** | **427.592** | **2.773** | veloce |  non crescente in veloce |
+| **30** | **258.401** | **398.912** | **2.761** | veloce |  scartata (non crescente) da veloce |
+| **31** | **258.420** | **413.362** | **2.767** | veloce |  scartata (non crescente) da veloce |
+| **32** | **258.439** | **427.592** | **2.773** | veloce |  scartata (non crescente) da veloce |
 | 33 | 258.459 | 442.123 | 2.778 | veloce |  |
 | 34 | 258.477 | 455.510 | 2.782 | veloce |  |
 | 35 | 258.493 | 468.118 | 2.784 | veloce |  |
@@ -487,7 +665,7 @@ Lenta: 6 righe, veloce: 38 righe (minima inclusa in entrambe); iF5 = -0.018251; 
 
 ### B25750
 
-Lenta: 4 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.021822; transizione: aggiunto; non crescenti nella tabella: 1.
+Lenta: 4 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.021822; transizione: aggiunto; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -512,7 +690,7 @@ Lenta: 4 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.021822; 
 | 19 | 287.064 | 236.283 | 1.383 | veloce |  |
 | 20 | 287.122 | 250.560 | 1.384 | veloce |  |
 | 21 | 287.159 | 264.665 | 1.410 | veloce |  |
-| **22** | **287.152** | **278.647** | **1.496** | veloce |  non crescente in veloce |
+| **22** | **287.152** | **278.647** | **1.496** | veloce |  scartata (non crescente) da veloce |
 | 23 | 287.189 | 291.919 | 1.512 | veloce |  |
 | 24 | 287.228 | 304.954 | 1.524 | veloce |  |
 | 25 | 287.267 | 319.046 | 1.538 | veloce |  |
@@ -536,7 +714,7 @@ Lenta: 4 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.021822; 
 
 ### V00400
 
-Lenta: 38 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.009153; transizione: aggiunto; non crescenti nella tabella: 1.
+Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.009153; transizione: aggiunto; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -548,7 +726,7 @@ Lenta: 38 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.009153; 
 | 6 | 397.967 | 4.289 | 0.939 | lenta |  punto aggiunto in fondo alla tabella veloce |
 | 7 | 398.053 | 5.615 | 0.932 | lenta |  |
 | 8 | 398.167 | 6.601 | 0.795 | lenta |  |
-| **9** | **398.163** | **7.435** | **0.904** | lenta |  non crescente in lenta |
+| **9** | **398.163** | **7.435** | **0.904** | lenta |  scartata (non crescente) da lenta |
 | 10 | 398.168 | 8.325 | 0.998 | lenta |  |
 | 11 | 398.242 | 9.272 | 0.927 | lenta |  |
 | 12 | 398.268 | 10.120 | 0.952 | lenta |  |
@@ -585,7 +763,7 @@ Lenta: 38 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.009153; 
 
 ### B00000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000057; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000057; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -634,7 +812,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000057; 
 
 ### B00050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000057; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000057; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -683,7 +861,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000057; 
 
 ### B00100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000057; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000057; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -732,7 +910,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000057; 
 
 ### B00150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000222; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000222; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -781,7 +959,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000222; 
 
 ### B00200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001374; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001374; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -830,7 +1008,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001374; 
 
 ### B00250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002673; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002673; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -879,7 +1057,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002673; 
 
 ### B00300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001200; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001200; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -928,7 +1106,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001200; 
 
 ### B00350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000654; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000654; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -977,7 +1155,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000654; 
 
 ### B00400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001037; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001037; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1026,7 +1204,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001037; 
 
 ### B00450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000589; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000589; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1075,7 +1253,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000589; 
 
 ### B00500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001322; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001322; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1124,7 +1302,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001322; 
 
 ### B00550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001055; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001055; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1173,7 +1351,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001055; 
 
 ### B00600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002633; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002633; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1222,7 +1400,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002633; 
 
 ### B00650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001600; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001600; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1271,7 +1449,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001600; 
 
 ### B00700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000110; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000110; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1320,7 +1498,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000110; 
 
 ### B00750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000098; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000098; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1369,7 +1547,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000098; 
 
 ### B00800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001358; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001358; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1418,7 +1596,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001358; 
 
 ### B00850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000632; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000632; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1467,7 +1645,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000632; 
 
 ### B00900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002602; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002602; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1516,7 +1694,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002602; 
 
 ### B00950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004315; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004315; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1565,7 +1743,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004315; 
 
 ### B01000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005974; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005974; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1614,7 +1792,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005974; 
 
 ### B01050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006734; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006734; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1663,7 +1841,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006734; 
 
 ### B01100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004699; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004699; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1712,7 +1890,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004699; 
 
 ### B01150
 
-Lenta: 17 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.007235; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 17 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.007235; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1761,7 +1939,7 @@ Lenta: 17 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.007235;
 
 ### B01200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007131; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007131; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1810,7 +1988,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007131; 
 
 ### B01250
 
-Lenta: 25 righe, veloce: 19 righe (minima inclusa in entrambe); iF5 = -0.009334; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 25 righe, veloce: 19 righe (minima inclusa in entrambe); iF5 = -0.009334; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1859,7 +2037,7 @@ Lenta: 25 righe, veloce: 19 righe (minima inclusa in entrambe); iF5 = -0.009334;
 
 ### B01300
 
-Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.010119; transizione: aggiunto; non crescenti nella tabella: 1.
+Lenta: 14 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.010119; transizione: aggiunto; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1900,7 +2078,7 @@ Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.010119;
 | 35 | 445.351 | 10.111 | 0.864 | lenta |  |
 | 36 | 445.378 | 10.415 | 0.848 | lenta |  |
 | 37 | 445.408 | 10.676 | 0.825 | lenta |  |
-| **38** | **445.404** | **11.010** | **0.856** | lenta |  non crescente in lenta |
+| **38** | **445.404** | **11.010** | **0.856** | lenta |  scartata (non crescente) da lenta |
 | 39 | 445.422 | 11.385 | 0.858 | lenta |  |
 | 40 | 445.433 | 11.685 | 0.865 | lenta |  |
 | 41 | 445.452 | 11.947 | 0.857 | lenta |  |
@@ -1908,7 +2086,7 @@ Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.010119;
 
 ### B01350
 
-Lenta: 30 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.007722; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 30 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.007722; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -1957,7 +2135,7 @@ Lenta: 30 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.007722;
 
 ### B01400
 
-Lenta: 34 righe, veloce: 9 righe (minima inclusa in entrambe); iF5 = -0.006936; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 34 righe, veloce: 9 righe (minima inclusa in entrambe); iF5 = -0.006936; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2006,7 +2184,7 @@ Lenta: 34 righe, veloce: 9 righe (minima inclusa in entrambe); iF5 = -0.006936; 
 
 ### B01450
 
-Lenta: 30 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.005683; transizione: sovrapposte; non crescenti nella tabella: 1.
+Lenta: 29 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.005683; transizione: sovrapposte; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2036,7 +2214,7 @@ Lenta: 30 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.005683;
 | 24 | 444.046 | 6.739 | 0.907 | lenta |  |
 | 25 | 444.071 | 7.045 | 0.903 | lenta |  |
 | 26 | 444.116 | 7.354 | 0.868 | lenta |  |
-| **27** | **444.110** | **7.660** | **0.914** | lenta |  non crescente in lenta |
+| **27** | **444.110** | **7.660** | **0.914** | lenta |  scartata (non crescente) da lenta |
 | 28 | 444.124 | 7.965 | 0.927 | lenta |  |
 | 29 | 444.144 | 8.270 | 0.928 | lenta |  |
 | 30 | 444.165 | 8.577 | 0.929 | lenta |  |
@@ -2055,7 +2233,7 @@ Lenta: 30 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.005683;
 
 ### B01500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003719; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003719; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2092,7 +2270,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003719; 
 | 31 | 443.969 | 8.888 | 0.876 | lenta |  |
 | 32 | 443.984 | 9.182 | 0.884 | lenta |  |
 | 33 | 443.996 | 9.494 | 0.897 | lenta |  |
-| **34** | **443.994** | **9.803** | **0.929** | lenta |  non crescente in lenta |
+| **34** | **443.994** | **9.803** | **0.929** | lenta |  scartata (non crescente) da lenta |
 | 35 | 444.005 | 10.106 | 0.940 | lenta |  |
 | 36 | 444.020 | 10.415 | 0.947 | lenta |  |
 | 37 | 444.034 | 10.721 | 0.954 | lenta |  |
@@ -2104,7 +2282,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003719; 
 
 ### B01550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003496; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003496; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2153,7 +2331,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003496; 
 
 ### B01600
 
-Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.004545; transizione: aggiunto; non crescenti nella tabella: 2.
+Lenta: 39 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.004545; transizione: aggiunto; righe scartate: 2.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2189,8 +2367,8 @@ Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.004545; 
 | 30 | 443.926 | 8.599 | 0.346 | lenta |  |
 | 31 | 443.931 | 8.892 | 0.355 | lenta |  |
 | 32 | 443.937 | 9.211 | 0.364 | lenta |  |
-| **33** | **443.930** | **9.522** | **0.380** | lenta |  non crescente in lenta |
-| **34** | **443.932** | **9.773** | **0.390** | lenta |  non crescente in lenta |
+| **33** | **443.930** | **9.522** | **0.380** | lenta |  scartata (non crescente) da lenta |
+| **34** | **443.932** | **9.773** | **0.390** | lenta |  scartata (non crescente) da lenta |
 | 35 | 443.937 | 10.078 | 0.399 | lenta |  |
 | 36 | 443.941 | 10.361 | 0.415 | lenta |  |
 | 37 | 443.960 | 10.685 | 0.453 | lenta |  |
@@ -2202,7 +2380,7 @@ Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.004545; 
 
 ### B01650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001576; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001576; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2251,7 +2429,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001576; 
 
 ### B01700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002417; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002417; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2300,7 +2478,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002417; 
 
 ### B01750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005508; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005508; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2349,7 +2527,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005508; 
 
 ### B01800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008614; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008614; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2398,7 +2576,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008614; 
 
 ### B01850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005802; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005802; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2447,7 +2625,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005802; 
 
 ### B01900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006121; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006121; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2496,7 +2674,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006121; 
 
 ### B01950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003069; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003069; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2526,7 +2704,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003069; 
 | 24 | 443.792 | 59.262 | 0.224 | lenta |  |
 | 25 | 443.813 | 60.301 | 0.224 | lenta |  |
 | 26 | 443.831 | 61.500 | 0.226 | lenta |  |
-| **27** | **443.826** | **60.924** | **0.225** | lenta |  non crescente in lenta |
+| **27** | **443.826** | **60.924** | **0.225** | lenta |  scartata (non crescente) da lenta |
 | 28 | 443.846 | 62.174 | 0.226 | lenta |  |
 | 29 | 443.864 | 63.623 | 0.229 | lenta |  |
 | 30 | 443.879 | 64.848 | 0.231 | lenta |  |
@@ -2545,7 +2723,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003069; 
 
 ### B02000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006820; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006820; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2575,7 +2753,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006820; 
 | 24 | 443.497 | 59.232 | 0.437 | lenta |  |
 | 25 | 443.515 | 60.199 | 0.438 | lenta |  |
 | 26 | 443.524 | 61.174 | 0.442 | lenta |  |
-| **27** | **443.521** | **60.996** | **0.442** | lenta |  non crescente in lenta |
+| **27** | **443.521** | **60.996** | **0.442** | lenta |  scartata (non crescente) da lenta |
 | 28 | 443.537 | 61.840 | 0.443 | lenta |  |
 | 29 | 443.552 | 62.847 | 0.446 | lenta |  |
 | 30 | 443.563 | 63.781 | 0.449 | lenta |  |
@@ -2594,7 +2772,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006820; 
 
 ### B02050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009233; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009233; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2624,7 +2802,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009233; 
 | 24 | 443.077 | 58.677 | 0.553 | lenta |  |
 | 25 | 443.099 | 59.504 | 0.552 | lenta |  |
 | 26 | 443.121 | 60.308 | 0.550 | lenta |  |
-| **27** | **443.118** | **60.152** | **0.550** | lenta |  non crescente in lenta |
+| **27** | **443.118** | **60.152** | **0.550** | lenta |  scartata (non crescente) da lenta |
 | 28 | 443.134 | 60.867 | 0.549 | lenta |  |
 | 29 | 443.156 | 61.707 | 0.548 | lenta |  |
 | 30 | 443.175 | 62.427 | 0.546 | lenta |  |
@@ -2643,7 +2821,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009233; 
 
 ### B02150
 
-Lenta: 30 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.011273; transizione: sovrapposte; non crescenti nella tabella: 1.
+Lenta: 30 righe, veloce: 11 righe (minima inclusa in entrambe); iF5 = -0.011273; transizione: sovrapposte; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2653,7 +2831,7 @@ Lenta: 30 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.011273;
 | 5 | 439.759 | 3.564 | 1.096 | veloce |  |
 | 6 | 439.945 | 5.620 | 1.060 | veloce |  |
 | 7 | 439.986 | 7.756 | 1.323 | veloce |  |
-| **8** | **439.926** | **10.041** | **1.986** | veloce |  non crescente in veloce |
+| **8** | **439.926** | **10.041** | **1.986** | veloce |  scartata (non crescente) da veloce |
 | 9 | 440.017 | 12.342 | 1.956 | veloce |  |
 | 10 | 440.130 | 14.706 | 1.832 | veloce |  |
 | 11 | 440.243 | 17.097 | 1.728 | veloce |  |
@@ -2691,7 +2869,7 @@ Lenta: 30 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.011273;
 
 ### B02200
 
-Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.016225; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.016225; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2739,7 +2917,7 @@ Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.016225; 
 
 ### B02250
 
-Lenta: 24 righe, veloce: 19 righe (minima inclusa in entrambe); iF5 = -0.014947; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 24 righe, veloce: 19 righe (minima inclusa in entrambe); iF5 = -0.014947; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2787,7 +2965,7 @@ Lenta: 24 righe, veloce: 19 righe (minima inclusa in entrambe); iF5 = -0.014947;
 
 ### B02300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012130; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012130; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2836,7 +3014,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012130; 
 
 ### B02350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010563; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010563; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2885,7 +3063,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010563; 
 
 ### B02400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006170; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006170; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2934,7 +3112,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006170; 
 
 ### B02450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003680; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003680; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -2983,7 +3161,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003680; 
 
 ### B02500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000868; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000868; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3032,7 +3210,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000868; 
 
 ### B02550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005679; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005679; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3081,7 +3259,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005679; 
 
 ### B02600
 
-Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002178; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002178; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3129,7 +3307,7 @@ Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002178; 
 
 ### B02650
 
-Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004544; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004544; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3177,7 +3355,7 @@ Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004544; 
 
 ### B02700
 
-Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007769; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007769; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3225,7 +3403,7 @@ Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007769; 
 
 ### B02750
 
-Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001472; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001472; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3273,7 +3451,7 @@ Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001472; 
 
 ### B02800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008217; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008217; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3322,7 +3500,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008217; 
 
 ### B02850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007762; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007762; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3371,7 +3549,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007762; 
 
 ### B02900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004352; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004352; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3420,7 +3598,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004352; 
 
 ### B02950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007697; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007697; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3469,7 +3647,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007697; 
 
 ### B03000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000340; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000340; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3518,7 +3696,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000340; 
 
 ### B03050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003252; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003252; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3567,7 +3745,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003252; 
 
 ### B03100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001642; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001642; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3616,7 +3794,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001642; 
 
 ### B03150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000873; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000873; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3665,7 +3843,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000873; 
 
 ### B03200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001739; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001739; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3714,7 +3892,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001739; 
 
 ### B03250
 
-Lenta: 26 righe, veloce: 18 righe (minima inclusa in entrambe); iF5 = -0.001333; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 26 righe, veloce: 18 righe (minima inclusa in entrambe); iF5 = -0.001333; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3763,7 +3941,7 @@ Lenta: 26 righe, veloce: 18 righe (minima inclusa in entrambe); iF5 = -0.001333;
 
 ### B03300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005361; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005361; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3812,7 +3990,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005361; 
 
 ### B03350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003402; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003402; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3861,7 +4039,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003402; 
 
 ### B03400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005017; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005017; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3910,7 +4088,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005017; 
 
 ### B03450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003393; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003393; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -3959,7 +4137,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003393; 
 
 ### B03500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003779; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003779; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4008,7 +4186,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003779; 
 
 ### B03550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004468; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004468; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4057,7 +4235,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004468; 
 
 ### B03600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004858; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004858; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4106,7 +4284,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004858; 
 
 ### B03650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004860; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004860; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4155,7 +4333,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004860; 
 
 ### B03700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003237; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003237; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4166,7 +4344,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003237; 
 | 5 | 432.940 | 14.647 | 0.485 | lenta |  |
 | 6 | 433.146 | 19.163 | 0.485 | lenta |  |
 | 7 | 433.527 | 23.496 | 0.391 | lenta |  |
-| **8** | **433.485** | **27.543** | **0.478** | lenta |  non crescente in lenta |
+| **8** | **433.485** | **27.543** | **0.478** | lenta |  scartata (non crescente) da lenta |
 | 9 | 433.612 | 31.617 | 0.485 | lenta |  |
 | 10 | 433.861 | 35.666 | 0.437 | lenta |  |
 | 11 | 433.981 | 39.646 | 0.440 | lenta |  |
@@ -4204,7 +4382,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003237; 
 
 ### B03750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002789; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002789; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4253,7 +4431,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002789; 
 
 ### B03800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003134; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003134; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4302,7 +4480,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003134; 
 
 ### B03850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004609; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004609; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4347,11 +4525,11 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004609; 
 | 39 | 435.137 | 92.343 | 0.441 | lenta |  |
 | 40 | 435.151 | 93.312 | 0.443 | lenta |  |
 | 41 | 435.171 | 94.353 | 0.443 | lenta |  |
-| **42** | **435.171** | **96.269** | **0.452** | lenta |  non crescente in lenta |
+| **42** | **435.171** | **96.269** | **0.452** | lenta |  scartata (non crescente) da lenta |
 
 ### B03900
 
-Lenta: 41 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.004073; transizione: sovrapposte; non crescenti nella tabella: 20.
+Lenta: 21 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.004073; transizione: sovrapposte; righe scartate: 20.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4372,26 +4550,26 @@ Lenta: 41 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.004073; 
 | 15 | 433.859 | 59.861 | 0.476 | lenta |  |
 | 16 | 433.879 | 64.174 | 0.504 | lenta |  |
 | 17 | 433.944 | 67.933 | 0.511 | lenta |  |
-| **18** | **433.921** | **70.864** | **0.541** | lenta |  non crescente in lenta |
-| **19** | **433.916** | **72.549** | **0.556** | lenta |  non crescente in lenta |
-| **20** | **433.920** | **74.565** | **0.570** | lenta |  non crescente in lenta |
-| **21** | **433.896** | **76.041** | **0.590** | lenta |  non crescente in lenta |
-| **22** | **433.849** | **77.497** | **0.620** | lenta |  non crescente in lenta |
-| **23** | **433.814** | **78.804** | **0.645** | lenta |  non crescente in lenta |
-| **24** | **433.782** | **80.012** | **0.670** | lenta |  non crescente in lenta |
-| **25** | **433.752** | **81.343** | **0.695** | lenta |  non crescente in lenta |
-| **26** | **433.708** | **82.675** | **0.727** | lenta |  non crescente in lenta |
-| **27** | **433.682** | **83.964** | **0.752** | lenta |  non crescente in lenta |
-| **28** | **433.744** | **85.268** | **0.732** | lenta |  non crescente in lenta |
-| **29** | **433.740** | **86.493** | **0.745** | lenta |  non crescente in lenta |
-| **30** | **433.745** | **87.705** | **0.752** | lenta |  non crescente in lenta |
-| **31** | **433.792** | **88.863** | **0.739** | lenta |  non crescente in lenta |
-| **32** | **433.817** | **90.046** | **0.736** | lenta |  non crescente in lenta |
-| **33** | **433.857** | **91.219** | **0.726** | lenta |  non crescente in lenta |
-| **34** | **433.881** | **92.702** | **0.727** | lenta |  non crescente in lenta |
-| **35** | **433.896** | **94.179** | **0.731** | lenta |  non crescente in lenta |
-| **36** | **433.909** | **95.729** | **0.737** | lenta |  non crescente in lenta |
-| **37** | **433.939** | **97.226** | **0.734** | lenta |  non crescente in lenta |
+| **18** | **433.921** | **70.864** | **0.541** | lenta |  scartata (non crescente) da lenta |
+| **19** | **433.916** | **72.549** | **0.556** | lenta |  scartata (non crescente) da lenta |
+| **20** | **433.920** | **74.565** | **0.570** | lenta |  scartata (non crescente) da lenta |
+| **21** | **433.896** | **76.041** | **0.590** | lenta |  scartata (non crescente) da lenta |
+| **22** | **433.849** | **77.497** | **0.620** | lenta |  scartata (non crescente) da lenta |
+| **23** | **433.814** | **78.804** | **0.645** | lenta |  scartata (non crescente) da lenta |
+| **24** | **433.782** | **80.012** | **0.670** | lenta |  scartata (non crescente) da lenta |
+| **25** | **433.752** | **81.343** | **0.695** | lenta |  scartata (non crescente) da lenta |
+| **26** | **433.708** | **82.675** | **0.727** | lenta |  scartata (non crescente) da lenta |
+| **27** | **433.682** | **83.964** | **0.752** | lenta |  scartata (non crescente) da lenta |
+| **28** | **433.744** | **85.268** | **0.732** | lenta |  scartata (non crescente) da lenta |
+| **29** | **433.740** | **86.493** | **0.745** | lenta |  scartata (non crescente) da lenta |
+| **30** | **433.745** | **87.705** | **0.752** | lenta |  scartata (non crescente) da lenta |
+| **31** | **433.792** | **88.863** | **0.739** | lenta |  scartata (non crescente) da lenta |
+| **32** | **433.817** | **90.046** | **0.736** | lenta |  scartata (non crescente) da lenta |
+| **33** | **433.857** | **91.219** | **0.726** | lenta |  scartata (non crescente) da lenta |
+| **34** | **433.881** | **92.702** | **0.727** | lenta |  scartata (non crescente) da lenta |
+| **35** | **433.896** | **94.179** | **0.731** | lenta |  scartata (non crescente) da lenta |
+| **36** | **433.909** | **95.729** | **0.737** | lenta |  scartata (non crescente) da lenta |
+| **37** | **433.939** | **97.226** | **0.734** | lenta |  scartata (non crescente) da lenta |
 | 38 | 433.971 | 98.700 | 0.731 | lenta |  |
 | 39 | 434.021 | 100.110 | 0.718 | lenta |  |
 | 40 | 434.070 | 101.440 | 0.707 | lenta |  |
@@ -4400,7 +4578,7 @@ Lenta: 41 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.004073; 
 
 ### B03950
 
-Lenta: 41 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.005745; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 41 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.005745; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4449,7 +4627,7 @@ Lenta: 41 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.005745; 
 
 ### B04000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002439; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002439; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4494,11 +4672,11 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002439; 
 | 39 | 434.101 | 107.411 | 0.620 | lenta |  |
 | 40 | 434.120 | 109.196 | 0.623 | lenta |  |
 | 41 | 434.138 | 111.030 | 0.627 | lenta |  |
-| **42** | **434.121** | **114.612** | **0.653** | lenta |  non crescente in lenta |
+| **42** | **434.121** | **114.612** | **0.653** | lenta |  scartata (non crescente) da lenta |
 
 ### B04050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001193; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001193; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4547,7 +4725,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001193; 
 
 ### B04100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002362; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002362; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4596,7 +4774,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002362; 
 
 ### B04150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002781; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002781; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4645,7 +4823,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002781; 
 
 ### B04200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003013; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003013; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4694,7 +4872,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003013; 
 
 ### B04250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000845; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000845; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4743,7 +4921,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000845; 
 
 ### B04300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001636; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001636; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4792,7 +4970,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001636; 
 
 ### B04350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001687; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001687; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4841,7 +5019,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001687; 
 
 ### B04400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000651; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000651; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4890,7 +5068,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000651; 
 
 ### B04450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003164; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003164; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4939,7 +5117,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003164; 
 
 ### B04500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003137; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003137; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -4988,7 +5166,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003137; 
 
 ### B04550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004929; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004929; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5037,7 +5215,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004929; 
 
 ### B04600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006440; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006440; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5086,7 +5264,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006440; 
 
 ### B04650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003624; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003624; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5135,7 +5313,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003624; 
 
 ### B04700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003173; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003173; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5184,7 +5362,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003173; 
 
 ### B04750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003136; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003136; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5233,7 +5411,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003136; 
 
 ### B04800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001272; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001272; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5282,7 +5460,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001272; 
 
 ### B04850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002195; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002195; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5331,7 +5509,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002195; 
 
 ### B04900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004275; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004275; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5380,7 +5558,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004275; 
 
 ### B04950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001816; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001816; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5429,7 +5607,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001816; 
 
 ### B05000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004106; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004106; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5478,7 +5656,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004106; 
 
 ### B05050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003078; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003078; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5527,7 +5705,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003078; 
 
 ### B05100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000682; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000682; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5576,7 +5754,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000682; 
 
 ### B05150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002727; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002727; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5625,7 +5803,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002727; 
 
 ### B05200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000482; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000482; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5674,7 +5852,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000482; 
 
 ### B05250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002950; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002950; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5723,7 +5901,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002950; 
 
 ### B05300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001004; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001004; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5772,7 +5950,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001004; 
 
 ### B05350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002338; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002338; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5821,7 +5999,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002338; 
 
 ### B05400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002194; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002194; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5870,7 +6048,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002194; 
 
 ### B05450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001847; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001847; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5919,7 +6097,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001847; 
 
 ### B05500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003632; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003632; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -5968,7 +6146,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003632; 
 
 ### B05550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002411; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002411; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6017,7 +6195,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002411; 
 
 ### B05600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001982; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001982; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6066,7 +6244,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001982; 
 
 ### B05650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001112; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001112; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6115,7 +6293,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001112; 
 
 ### B05700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001613; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001613; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6164,7 +6342,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001613; 
 
 ### B05750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002056; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002056; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6213,7 +6391,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002056; 
 
 ### B05800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001718; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001718; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6262,7 +6440,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001718; 
 
 ### B05850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002150; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002150; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6283,7 +6461,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002150; 
 | 15 | 429.186 | 54.983 | 0.458 | lenta |  |
 | 16 | 429.199 | 56.118 | 0.463 | lenta |  |
 | 17 | 429.216 | 57.625 | 0.470 | lenta |  |
-| **18** | **429.214** | **59.144** | **0.483** | lenta |  non crescente in lenta |
+| **18** | **429.214** | **59.144** | **0.483** | lenta |  scartata (non crescente) da lenta |
 | 19 | 429.227 | 60.483 | 0.489 | lenta |  |
 | 20 | 429.237 | 61.742 | 0.496 | lenta |  |
 | 21 | 429.247 | 62.756 | 0.501 | lenta |  |
@@ -6311,7 +6489,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002150; 
 
 ### B05900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000972; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000972; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6360,7 +6538,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000972; 
 
 ### B05950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004156; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004156; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6409,7 +6587,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004156; 
 
 ### B06000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001544; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001544; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6458,7 +6636,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001544; 
 
 ### B06050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001746; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001746; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6507,7 +6685,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001746; 
 
 ### B06100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004669; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004669; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6556,7 +6734,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004669; 
 
 ### B06150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003722; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003722; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6605,7 +6783,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003722; 
 
 ### B06200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003882; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003882; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6654,7 +6832,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003882; 
 
 ### B06250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003301; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003301; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6703,7 +6881,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003301; 
 
 ### B06300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000679; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000679; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6752,7 +6930,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000679; 
 
 ### B06350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001251; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001251; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6801,7 +6979,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001251; 
 
 ### B06400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000346; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000346; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6850,7 +7028,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000346; 
 
 ### B06450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002094; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002094; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6899,7 +7077,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002094; 
 
 ### B06500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001508; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001508; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6948,7 +7126,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001508; 
 
 ### B06550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001706; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001706; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -6997,7 +7175,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001706; 
 
 ### B06600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002372; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002372; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7046,7 +7224,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002372; 
 
 ### B06650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002854; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002854; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7095,7 +7273,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002854; 
 
 ### B06700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002376; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002376; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7144,7 +7322,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002376; 
 
 ### B06750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001596; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001596; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7193,7 +7371,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001596; 
 
 ### B06800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001709; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001709; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7242,7 +7420,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001709; 
 
 ### B06850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000144; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000144; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7291,7 +7469,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000144; 
 
 ### B06900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001059; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001059; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7340,7 +7518,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001059; 
 
 ### B06950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000172; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000172; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7389,7 +7567,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000172; 
 
 ### B07000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002357; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002357; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7438,7 +7616,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002357; 
 
 ### B07050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002399; transizione: una_sola; non crescenti nella tabella: 7.
+Lenta: 35 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002399; transizione: una_sola; righe scartate: 7.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7467,7 +7645,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002399; 
 | 23 | 426.821 | 64.251 | 0.457 | lenta |  |
 | 24 | 426.857 | 65.837 | 0.457 | lenta |  |
 | 25 | 426.889 | 67.452 | 0.459 | lenta |  |
-| **26** | **426.888** | **69.196** | **0.471** | lenta |  non crescente in lenta |
+| **26** | **426.888** | **69.196** | **0.471** | lenta |  scartata (non crescente) da lenta |
 | 27 | 426.906 | 70.918 | 0.477 | lenta |  |
 | 28 | 426.921 | 72.436 | 0.482 | lenta |  |
 | 29 | 426.932 | 73.887 | 0.488 | lenta |  |
@@ -7478,16 +7656,16 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002399; 
 | 34 | 427.024 | 79.604 | 0.496 | lenta |  |
 | 35 | 427.029 | 80.790 | 0.501 | lenta |  |
 | 36 | 427.031 | 81.969 | 0.508 | lenta |  |
-| **37** | **427.012** | **83.733** | **0.525** | lenta |  non crescente in lenta |
-| **38** | **427.007** | **85.037** | **0.535** | lenta |  non crescente in lenta |
-| **39** | **427.009** | **86.146** | **0.541** | lenta |  non crescente in lenta |
-| **40** | **427.012** | **87.198** | **0.547** | lenta |  non crescente in lenta |
-| **41** | **427.015** | **88.224** | **0.552** | lenta |  non crescente in lenta |
-| **42** | **427.023** | **89.142** | **0.555** | lenta |  non crescente in lenta |
+| **37** | **427.012** | **83.733** | **0.525** | lenta |  scartata (non crescente) da lenta |
+| **38** | **427.007** | **85.037** | **0.535** | lenta |  scartata (non crescente) da lenta |
+| **39** | **427.009** | **86.146** | **0.541** | lenta |  scartata (non crescente) da lenta |
+| **40** | **427.012** | **87.198** | **0.547** | lenta |  scartata (non crescente) da lenta |
+| **41** | **427.015** | **88.224** | **0.552** | lenta |  scartata (non crescente) da lenta |
+| **42** | **427.023** | **89.142** | **0.555** | lenta |  scartata (non crescente) da lenta |
 
 ### B07100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004344; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004344; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7536,7 +7714,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004344; 
 
 ### B07150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002813; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002813; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7585,7 +7763,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002813; 
 
 ### B07200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002133; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002133; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7634,7 +7812,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002133; 
 
 ### B07250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002337; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002337; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7683,7 +7861,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002337; 
 
 ### B07300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001107; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001107; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7732,7 +7910,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001107; 
 
 ### B07350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003461; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003461; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7781,7 +7959,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003461; 
 
 ### B07400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002483; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002483; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7830,7 +8008,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002483; 
 
 ### B07450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001528; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001528; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7879,7 +8057,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001528; 
 
 ### B07500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003270; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003270; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7928,7 +8106,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003270; 
 
 ### B07550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001601; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001601; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -7977,7 +8155,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001601; 
 
 ### B07600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000242; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000242; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8026,7 +8204,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000242; 
 
 ### B07650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001923; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001923; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8075,7 +8253,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001923; 
 
 ### B07700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001884; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001884; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8124,7 +8302,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001884; 
 
 ### B07750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001220; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001220; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8173,7 +8351,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001220; 
 
 ### B07800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002474; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002474; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8222,7 +8400,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002474; 
 
 ### B07850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003353; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003353; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8271,7 +8449,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003353; 
 
 ### B07900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002632; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002632; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8320,7 +8498,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002632; 
 
 ### B07950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001559; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001559; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8369,7 +8547,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001559; 
 
 ### B08000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002221; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002221; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8418,7 +8596,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002221; 
 
 ### B08050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000107; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000107; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8467,7 +8645,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000107; 
 
 ### B08100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001562; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001562; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8516,7 +8694,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001562; 
 
 ### B08150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002637; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002637; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8565,7 +8743,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002637; 
 
 ### B08200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003056; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003056; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8614,7 +8792,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003056; 
 
 ### B08250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004267; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004267; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8663,7 +8841,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004267; 
 
 ### B08300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004804; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004804; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8712,7 +8890,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004804; 
 
 ### B08350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002707; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002707; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8761,7 +8939,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002707; 
 
 ### B08400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004007; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004007; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8810,7 +8988,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004007; 
 
 ### B08450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003452; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003452; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8859,7 +9037,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003452; 
 
 ### B08500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003656; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003656; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8908,7 +9086,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003656; 
 
 ### B08550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004254; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004254; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -8957,7 +9135,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004254; 
 
 ### B08600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000517; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000517; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9006,7 +9184,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000517; 
 
 ### B08650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002293; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002293; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9055,7 +9233,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002293; 
 
 ### B08700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001798; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001798; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9104,7 +9282,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001798; 
 
 ### B08750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001812; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001812; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9153,7 +9331,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001812; 
 
 ### B08800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002626; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002626; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9202,7 +9380,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002626; 
 
 ### B08850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001408; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001408; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9251,7 +9429,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001408; 
 
 ### B08900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003610; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003610; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9300,7 +9478,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003610; 
 
 ### B08950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001715; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001715; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9349,7 +9527,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001715; 
 
 ### B09000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002687; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002687; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9398,7 +9576,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002687; 
 
 ### B09050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001039; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001039; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9447,7 +9625,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001039; 
 
 ### B09100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000172; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000172; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9496,7 +9674,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000172; 
 
 ### B09150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000059; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000059; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9545,7 +9723,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000059; 
 
 ### B09200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000481; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000481; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9594,7 +9772,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000481; 
 
 ### B09250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002070; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002070; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9643,7 +9821,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002070; 
 
 ### B09300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001192; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001192; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9692,7 +9870,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001192; 
 
 ### B09350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002594; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002594; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9741,7 +9919,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002594; 
 
 ### B09400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002891; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002891; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9790,7 +9968,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002891; 
 
 ### B09450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000714; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000714; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9839,7 +10017,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000714; 
 
 ### B09500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003234; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003234; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9888,7 +10066,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003234; 
 
 ### B09550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001714; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001714; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9937,7 +10115,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001714; 
 
 ### B09600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002263; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002263; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -9986,7 +10164,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002263; 
 
 ### B09650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004831; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004831; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10035,7 +10213,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004831; 
 
 ### B09700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002176; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002176; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10084,7 +10262,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002176; 
 
 ### B09750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000968; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000968; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10133,7 +10311,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000968; 
 
 ### B09800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003548; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003548; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10182,7 +10360,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003548; 
 
 ### B09850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002919; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002919; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10231,7 +10409,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002919; 
 
 ### B09900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002831; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002831; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10280,7 +10458,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002831; 
 
 ### B09950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004265; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004265; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10329,7 +10507,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004265; 
 
 ### B10000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003395; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003395; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10378,7 +10556,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003395; 
 
 ### B10050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002637; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002637; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10427,7 +10605,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002637; 
 
 ### B10100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000409; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000409; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10476,7 +10654,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000409; 
 
 ### B10150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002513; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002513; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10525,7 +10703,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002513; 
 
 ### B10200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000792; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000792; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10574,7 +10752,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000792; 
 
 ### B10250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002302; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002302; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10623,7 +10801,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002302; 
 
 ### B10300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001953; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001953; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10672,7 +10850,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001953; 
 
 ### B10350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001376; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001376; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10721,7 +10899,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001376; 
 
 ### B10400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002910; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002910; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10770,7 +10948,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002910; 
 
 ### B10450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002208; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002208; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10819,7 +10997,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002208; 
 
 ### B10500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001558; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001558; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10868,7 +11046,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001558; 
 
 ### B10550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001712; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001712; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10917,7 +11095,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001712; 
 
 ### B10600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002213; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002213; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -10966,7 +11144,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002213; 
 
 ### B10650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006860; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006860; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11015,7 +11193,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006860; 
 
 ### B10700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009916; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009916; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11064,7 +11242,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009916; 
 
 ### B10750
 
-Lenta: 10 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.014944; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 10 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.014944; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11113,7 +11291,7 @@ Lenta: 10 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.014944;
 
 ### B10800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015803; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015803; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11162,7 +11340,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015803; 
 
 ### B10850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.017755; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.017755; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11211,7 +11389,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.017755; 
 
 ### B10900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009887; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009887; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11260,7 +11438,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009887; 
 
 ### B10950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004755; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004755; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11309,7 +11487,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004755; 
 
 ### B11000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003896; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003896; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11358,7 +11536,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003896; 
 
 ### B11050
 
-Lenta: 40 righe, veloce: 4 righe (minima inclusa in entrambe); iF5 = -0.004899; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 40 righe, veloce: 4 righe (minima inclusa in entrambe); iF5 = -0.004899; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11407,7 +11585,7 @@ Lenta: 40 righe, veloce: 4 righe (minima inclusa in entrambe); iF5 = -0.004899; 
 
 ### B11100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001996; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001996; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11456,7 +11634,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001996; 
 
 ### B11150
 
-Lenta: 40 righe, veloce: 4 righe (minima inclusa in entrambe); iF5 = -0.006585; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 40 righe, veloce: 4 righe (minima inclusa in entrambe); iF5 = -0.006585; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11505,7 +11683,7 @@ Lenta: 40 righe, veloce: 4 righe (minima inclusa in entrambe); iF5 = -0.006585; 
 
 ### B11200
 
-Lenta: 12 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.004479; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 12 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.004479; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11554,7 +11732,7 @@ Lenta: 12 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.004479;
 
 ### B11250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005686; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005686; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11603,7 +11781,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005686; 
 
 ### B11300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009492; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009492; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11652,7 +11830,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009492; 
 
 ### B11350
 
-Lenta: 40 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.003490; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 40 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.003490; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11701,7 +11879,7 @@ Lenta: 40 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.003490; 
 
 ### B11400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004473; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004473; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11750,7 +11928,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004473; 
 
 ### B11450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004772; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004772; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11799,7 +11977,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004772; 
 
 ### B11500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002666; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002666; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11848,7 +12026,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002666; 
 
 ### B11550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003429; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003429; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11897,7 +12075,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003429; 
 
 ### B11600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002894; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002894; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11946,7 +12124,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002894; 
 
 ### B11650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002112; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002112; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -11995,7 +12173,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002112; 
 
 ### B11700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000918; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000918; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12044,7 +12222,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000918; 
 
 ### B11750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002291; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002291; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12093,7 +12271,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002291; 
 
 ### B11800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002495; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002495; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12142,7 +12320,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002495; 
 
 ### B11850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002301; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002301; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12191,7 +12369,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002301; 
 
 ### B11900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002317; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002317; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12240,7 +12418,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002317; 
 
 ### B11950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002614; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002614; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12289,7 +12467,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002614; 
 
 ### B12000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001797; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001797; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12338,7 +12516,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001797; 
 
 ### B12050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000079; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000079; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12387,7 +12565,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000079; 
 
 ### B12100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002000; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002000; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12436,7 +12614,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002000; 
 
 ### B12150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000535; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000535; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12485,7 +12663,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000535; 
 
 ### B12200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000296; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000296; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12534,7 +12712,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000296; 
 
 ### B12250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001270; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001270; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12583,7 +12761,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001270; 
 
 ### B12300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001821; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001821; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12632,7 +12810,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001821; 
 
 ### B12350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002052; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002052; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12681,7 +12859,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002052; 
 
 ### B12400
 
-Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.001081; transizione: sovrapposte; non crescenti nella tabella: 4.
+Lenta: 37 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.001081; transizione: sovrapposte; righe scartate: 4.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12723,14 +12901,14 @@ Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.001081; 
 | 36 | 412.630 | 191.440 | 0.949 | lenta |  |
 | 37 | 412.650 | 197.415 | 0.969 | lenta |  |
 | 38 | 412.613 | 203.302 | 1.017 | veloce |  |
-| **39** | **412.512** | **209.119** | **1.101** | veloce |  non crescente in veloce |
-| **40** | **412.409** | **214.542** | **1.192** | veloce |  non crescente in veloce |
-| **41** | **412.342** | **220.592** | **1.269** | veloce |  non crescente in veloce |
-| **42** | **412.329** | **226.110** | **1.310** | veloce |  non crescente in veloce |
+| **39** | **412.512** | **209.119** | **1.101** | veloce |  scartata (non crescente) da veloce |
+| **40** | **412.409** | **214.542** | **1.192** | veloce |  scartata (non crescente) da veloce |
+| **41** | **412.342** | **220.592** | **1.269** | veloce |  scartata (non crescente) da veloce |
+| **42** | **412.329** | **226.110** | **1.310** | veloce |  scartata (non crescente) da veloce |
 
 ### B12450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002005; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002005; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12779,7 +12957,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002005; 
 
 ### B12500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003421; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003421; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12828,7 +13006,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003421; 
 
 ### B12550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001420; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001420; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12877,7 +13055,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001420; 
 
 ### B12600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001568; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001568; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12926,7 +13104,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001568; 
 
 ### B12650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000951; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000951; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -12975,7 +13153,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000951; 
 
 ### B12700
 
-Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.000755; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.000755; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13024,7 +13202,7 @@ Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.000755; 
 
 ### B12750
 
-Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.004007; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.004007; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13073,7 +13251,7 @@ Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.004007; 
 
 ### B12800
 
-Lenta: 38 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.005533; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 38 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.005533; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13122,7 +13300,7 @@ Lenta: 38 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.005533; 
 
 ### B12850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003408; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003408; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13171,7 +13349,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003408; 
 
 ### B12900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010524; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010524; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13220,7 +13398,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010524; 
 
 ### B12950
 
-Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.013611; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.013611; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13269,7 +13447,7 @@ Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.013611; 
 
 ### B13000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.020833; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.020833; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13318,7 +13496,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.020833; 
 
 ### B13100
 
-Lenta: 6 righe, veloce: 37 righe (minima inclusa in entrambe); iF5 = -0.017177; transizione: sovrapposte; non crescenti nella tabella: 6.
+Lenta: 4 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.017177; transizione: sovrapposte; righe scartate: 6.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13326,14 +13504,14 @@ Lenta: 6 righe, veloce: 37 righe (minima inclusa in entrambe); iF5 = -0.017177; 
 | 2 | 404.110 | 2.037 | 0.138 | lenta |  |
 | 3 | 404.286 | 5.683 | 0.279 | lenta |  |
 | 4 | 404.450 | 11.374 | 0.432 | lenta |  |
-| **5** | **404.414** | **17.055** | **0.683** | lenta |  non crescente in lenta |
-| **6** | **404.404** | **22.575** | **0.918** | lenta |  non crescente in lenta |
+| **5** | **404.414** | **17.055** | **0.683** | lenta |  scartata (non crescente) da lenta |
+| **6** | **404.404** | **22.575** | **0.918** | lenta |  scartata (non crescente) da lenta |
 | 7 | 404.356 | 28.432 | 1.246 | veloce |  |
 | 8 | 404.378 | 33.923 | 1.437 | veloce |  |
-| **9** | **404.360** | **39.245** | **1.709** | veloce |  non crescente in veloce |
-| **10** | **404.285** | **45.463** | **2.238** | veloce |  non crescente in veloce |
-| **11** | **404.282** | **50.412** | **2.494** | veloce |  non crescente in veloce |
-| **12** | **404.336** | **55.427** | **2.508** | veloce |  non crescente in veloce |
+| **9** | **404.360** | **39.245** | **1.709** | veloce |  scartata (non crescente) da veloce |
+| **10** | **404.285** | **45.463** | **2.238** | veloce |  scartata (non crescente) da veloce |
+| **11** | **404.282** | **50.412** | **2.494** | veloce |  scartata (non crescente) da veloce |
+| **12** | **404.336** | **55.427** | **2.508** | veloce |  scartata (non crescente) da veloce |
 | 13 | 404.407 | 61.987 | 2.511 | veloce |  |
 | 14 | 404.461 | 66.984 | 2.506 | veloce |  |
 | 15 | 404.535 | 73.885 | 2.491 | veloce |  |
@@ -13367,7 +13545,7 @@ Lenta: 6 righe, veloce: 37 righe (minima inclusa in entrambe); iF5 = -0.017177; 
 
 ### B13150
 
-Lenta: 21 righe, veloce: 23 righe (minima inclusa in entrambe); iF5 = -0.014280; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 21 righe, veloce: 23 righe (minima inclusa in entrambe); iF5 = -0.014280; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13416,7 +13594,7 @@ Lenta: 21 righe, veloce: 23 righe (minima inclusa in entrambe); iF5 = -0.014280;
 
 ### B13200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.016762; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.016762; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13465,7 +13643,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.016762; 
 
 ### B13250
 
-Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.021603; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.021603; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13514,7 +13692,7 @@ Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.021603; 
 
 ### B13300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.026788; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.026788; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13563,7 +13741,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.026788; 
 
 ### B13350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.023366; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.023366; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13612,7 +13790,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.023366; 
 
 ### B13400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015383; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015383; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13656,12 +13834,12 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015383; 
 | 38 | 401.532 | 182.776 | 0.693 | lenta |  |
 | 39 | 401.570 | 186.243 | 0.695 | lenta |  |
 | 40 | 401.678 | 189.139 | 0.674 | lenta |  |
-| **41** | **401.648** | **192.497** | **0.694** | lenta |  non crescente in lenta |
+| **41** | **401.648** | **192.497** | **0.694** | lenta |  scartata (non crescente) da lenta |
 | 42 | 401.735 | 195.644 | 0.680 | lenta |  |
 
 ### B13450
 
-Lenta: 33 righe, veloce: 10 righe (minima inclusa in entrambe); iF5 = -0.016451; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 33 righe, veloce: 10 righe (minima inclusa in entrambe); iF5 = -0.016451; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13710,7 +13888,7 @@ Lenta: 33 righe, veloce: 10 righe (minima inclusa in entrambe); iF5 = -0.016451;
 
 ### B13500
 
-Lenta: 8 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.016567; transizione: sovrapposte; non crescenti nella tabella: 6.
+Lenta: 8 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.016567; transizione: sovrapposte; righe scartate: 6.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13744,12 +13922,12 @@ Lenta: 8 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.016567; 
 | 28 | 399.327 | 133.333 | 1.019 | veloce |  |
 | 29 | 399.386 | 138.737 | 1.017 | veloce |  |
 | 30 | 399.438 | 143.782 | 1.017 | veloce |  |
-| **31** | **399.190** | **149.520** | **1.262** | veloce |  non crescente in veloce |
-| **32** | **399.220** | **154.847** | **1.278** | veloce |  non crescente in veloce |
-| **33** | **399.250** | **160.156** | **1.293** | veloce |  non crescente in veloce |
-| **34** | **399.280** | **165.286** | **1.307** | veloce |  non crescente in veloce |
-| **35** | **399.310** | **170.248** | **1.317** | veloce |  non crescente in veloce |
-| **36** | **399.337** | **174.042** | **1.321** | veloce |  non crescente in veloce |
+| **31** | **399.190** | **149.520** | **1.262** | veloce |  scartata (non crescente) da veloce |
+| **32** | **399.220** | **154.847** | **1.278** | veloce |  scartata (non crescente) da veloce |
+| **33** | **399.250** | **160.156** | **1.293** | veloce |  scartata (non crescente) da veloce |
+| **34** | **399.280** | **165.286** | **1.307** | veloce |  scartata (non crescente) da veloce |
+| **35** | **399.310** | **170.248** | **1.317** | veloce |  scartata (non crescente) da veloce |
+| **36** | **399.337** | **174.042** | **1.321** | veloce |  scartata (non crescente) da veloce |
 | 37 | 399.444 | 178.462 | 1.258 | veloce |  |
 | 38 | 399.451 | 182.293 | 1.278 | veloce |  |
 | 39 | 399.458 | 186.316 | 1.300 | veloce |  |
@@ -13759,7 +13937,7 @@ Lenta: 8 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.016567; 
 
 ### B13550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015275; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015275; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13808,7 +13986,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015275; 
 
 ### B13600
 
-Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.014917; transizione: sovrapposte; non crescenti nella tabella: 6.
+Lenta: 34 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.014917; transizione: sovrapposte; righe scartate: 6.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13844,20 +14022,20 @@ Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.014917; 
 | 30 | 397.067 | 143.777 | 0.914 | lenta |  |
 | 31 | 397.085 | 149.536 | 0.941 | lenta |  |
 | 32 | 397.113 | 154.834 | 0.958 | lenta |  |
-| **33** | **397.112** | **160.165** | **0.992** | lenta |  non crescente in lenta |
+| **33** | **397.112** | **160.165** | **0.992** | lenta |  scartata (non crescente) da lenta |
 | 34 | 397.115 | 165.238 | 1.021 | veloce |  |
 | 35 | 397.262 | 170.220 | 0.968 | lenta |  |
 | 36 | 397.269 | 174.070 | 0.987 | lenta |  |
 | 37 | 397.147 | 178.280 | 1.082 | veloce |  |
-| **38** | **397.132** | **182.516** | **1.117** | veloce |  non crescente in veloce |
-| **39** | **397.075** | **186.396** | **1.179** | veloce |  non crescente in veloce |
-| **40** | **397.028** | **189.266** | **1.230** | veloce |  non crescente in veloce |
-| **41** | **396.973** | **192.648** | **1.294** | veloce |  non crescente in veloce |
-| **42** | **396.978** | **195.595** | **1.310** | veloce |  non crescente in veloce |
+| **38** | **397.132** | **182.516** | **1.117** | veloce |  scartata (non crescente) da veloce |
+| **39** | **397.075** | **186.396** | **1.179** | veloce |  scartata (non crescente) da veloce |
+| **40** | **397.028** | **189.266** | **1.230** | veloce |  scartata (non crescente) da veloce |
+| **41** | **396.973** | **192.648** | **1.294** | veloce |  scartata (non crescente) da veloce |
+| **42** | **396.978** | **195.595** | **1.310** | veloce |  scartata (non crescente) da veloce |
 
 ### B13650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012295; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012295; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13906,7 +14084,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012295; 
 
 ### B13700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007626; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007626; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13955,7 +14133,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007626; 
 
 ### B13750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011379; transizione: una_sola; non crescenti nella tabella: 2.
+Lenta: 40 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011379; transizione: una_sola; righe scartate: 2.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -13995,8 +14173,8 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011379; 
 | 34 | 396.403 | 165.239 | 0.661 | lenta |  |
 | 35 | 396.434 | 170.136 | 0.670 | lenta |  |
 | 36 | 396.452 | 173.878 | 0.679 | lenta |  |
-| **37** | **396.414** | **178.289** | **0.709** | lenta |  non crescente in lenta |
-| **38** | **396.436** | **182.358** | **0.718** | lenta |  non crescente in lenta |
+| **37** | **396.414** | **178.289** | **0.709** | lenta |  scartata (non crescente) da lenta |
+| **38** | **396.436** | **182.358** | **0.718** | lenta |  scartata (non crescente) da lenta |
 | 39 | 396.459 | 186.234 | 0.726 | lenta |  |
 | 40 | 396.482 | 189.225 | 0.729 | lenta |  |
 | 41 | 396.508 | 192.369 | 0.733 | lenta |  |
@@ -14004,7 +14182,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011379; 
 
 ### B13800
 
-Lenta: 17 righe, veloce: 26 righe (minima inclusa in entrambe); iF5 = -0.013081; transizione: sovrapposte; non crescenti nella tabella: 2.
+Lenta: 17 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.013081; transizione: sovrapposte; righe scartate: 2.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14044,8 +14222,8 @@ Lenta: 17 righe, veloce: 26 righe (minima inclusa in entrambe); iF5 = -0.013081;
 | 34 | 395.367 | 163.798 | 1.090 | veloce |  |
 | 35 | 395.395 | 168.113 | 1.099 | veloce |  |
 | 36 | 395.414 | 171.725 | 1.109 | veloce |  |
-| **37** | **395.391** | **176.411** | **1.156** | veloce |  non crescente in veloce |
-| **38** | **395.413** | **180.088** | **1.164** | veloce |  non crescente in veloce |
+| **37** | **395.391** | **176.411** | **1.156** | veloce |  scartata (non crescente) da veloce |
+| **38** | **395.413** | **180.088** | **1.164** | veloce |  scartata (non crescente) da veloce |
 | 39 | 395.432 | 183.385 | 1.171 | veloce |  |
 | 40 | 395.449 | 185.978 | 1.175 | veloce |  |
 | 41 | 395.468 | 188.902 | 1.180 | veloce |  |
@@ -14053,7 +14231,7 @@ Lenta: 17 righe, veloce: 26 righe (minima inclusa in entrambe); iF5 = -0.013081;
 
 ### B13850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010000; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010000; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14102,7 +14280,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010000; 
 
 ### B13900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009941; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009941; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14151,7 +14329,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009941; 
 
 ### B13950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.017102; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.017102; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14200,7 +14378,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.017102; 
 
 ### B14000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009648; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009648; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14249,7 +14427,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009648; 
 
 ### B14050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008204; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008204; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14298,7 +14476,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008204; 
 
 ### B14100
 
-Lenta: 26 righe, veloce: 17 righe (minima inclusa in entrambe); iF5 = -0.008909; transizione: sovrapposte; non crescenti nella tabella: 2.
+Lenta: 26 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.008909; transizione: sovrapposte; righe scartate: 2.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14307,8 +14485,8 @@ Lenta: 26 righe, veloce: 17 righe (minima inclusa in entrambe); iF5 = -0.008909;
 | 3 | 389.670 | 4.834 | 0.723 | lenta |  |
 | 4 | 389.868 | 9.927 | 0.897 | lenta |  |
 | 5 | 389.941 | 14.969 | 1.158 | veloce |  |
-| **6** | **389.859** | **19.750** | **1.820** | veloce |  non crescente in veloce |
-| **7** | **389.893** | **24.675** | **2.110** | veloce |  non crescente in veloce |
+| **6** | **389.859** | **19.750** | **1.820** | veloce |  scartata (non crescente) da veloce |
+| **7** | **389.893** | **24.675** | **2.110** | veloce |  scartata (non crescente) da veloce |
 | 8 | 389.988 | 29.524 | 2.082 | veloce |  |
 | 9 | 390.080 | 34.374 | 2.047 | veloce |  |
 | 10 | 390.194 | 40.109 | 1.974 | veloce |  |
@@ -14347,7 +14525,7 @@ Lenta: 26 righe, veloce: 17 righe (minima inclusa in entrambe); iF5 = -0.008909;
 
 ### B14150
 
-Lenta: 35 righe, veloce: 9 righe (minima inclusa in entrambe); iF5 = -0.006658; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 35 righe, veloce: 9 righe (minima inclusa in entrambe); iF5 = -0.006658; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14396,7 +14574,7 @@ Lenta: 35 righe, veloce: 9 righe (minima inclusa in entrambe); iF5 = -0.006658; 
 
 ### B14200
 
-Lenta: 32 righe, veloce: 11 righe (minima inclusa in entrambe); iF5 = -0.009436; transizione: sovrapposte; non crescenti nella tabella: 6.
+Lenta: 29 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.009436; transizione: sovrapposte; righe scartate: 6.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14429,9 +14607,9 @@ Lenta: 32 righe, veloce: 11 righe (minima inclusa in entrambe); iF5 = -0.009436;
 | 27 | 391.750 | 126.212 | 0.845 | lenta |  |
 | 28 | 391.760 | 130.920 | 0.872 | lenta |  |
 | 29 | 391.765 | 135.395 | 0.899 | lenta |  |
-| **30** | **391.757** | **139.403** | **0.930** | lenta |  non crescente in lenta |
-| **31** | **391.729** | **143.839** | **0.975** | lenta |  non crescente in lenta |
-| **32** | **391.737** | **147.620** | **0.996** | lenta |  non crescente in lenta |
+| **30** | **391.757** | **139.403** | **0.930** | lenta |  scartata (non crescente) da lenta |
+| **31** | **391.729** | **143.839** | **0.975** | lenta |  scartata (non crescente) da lenta |
+| **32** | **391.737** | **147.620** | **0.996** | lenta |  scartata (non crescente) da lenta |
 | 33 | 391.743 | 151.065 | 1.016 | veloce |  |
 | 34 | 391.750 | 154.158 | 1.032 | veloce |  |
 | 35 | 391.758 | 156.974 | 1.046 | veloce |  |
@@ -14439,13 +14617,13 @@ Lenta: 32 righe, veloce: 11 righe (minima inclusa in entrambe); iF5 = -0.009436;
 | 37 | 391.775 | 161.880 | 1.068 | veloce |  |
 | 38 | 391.785 | 164.124 | 1.077 | veloce |  |
 | 39 | 391.789 | 166.221 | 1.088 | veloce |  |
-| **40** | **391.782** | **167.702** | **1.102** | veloce |  non crescente in veloce |
-| **41** | **391.775** | **169.388** | **1.118** | veloce |  non crescente in veloce |
-| **42** | **391.768** | **170.823** | **1.132** | veloce |  non crescente in veloce |
+| **40** | **391.782** | **167.702** | **1.102** | veloce |  scartata (non crescente) da veloce |
+| **41** | **391.775** | **169.388** | **1.118** | veloce |  scartata (non crescente) da veloce |
+| **42** | **391.768** | **170.823** | **1.132** | veloce |  scartata (non crescente) da veloce |
 
 ### B14250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010104; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010104; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14494,7 +14672,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010104; 
 
 ### B14300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009607; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009607; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14534,7 +14712,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009607; 
 | 34 | 390.662 | 151.627 | 0.933 | lenta |  |
 | 35 | 390.673 | 154.216 | 0.943 | lenta |  |
 | 36 | 390.709 | 156.458 | 0.937 | lenta |  |
-| **37** | **390.702** | **158.699** | **0.954** | lenta |  non crescente in lenta |
+| **37** | **390.702** | **158.699** | **0.954** | lenta |  scartata (non crescente) da lenta |
 | 38 | 390.711 | 160.681 | 0.962 | lenta |  |
 | 39 | 390.718 | 162.652 | 0.969 | lenta |  |
 | 40 | 390.724 | 163.928 | 0.974 | lenta |  |
@@ -14543,7 +14721,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009607; 
 
 ### B14350
 
-Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.005197; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.005197; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14592,7 +14770,7 @@ Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.005197; 
 
 ### B14400
 
-Lenta: 36 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.007304; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 36 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.007304; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14641,7 +14819,7 @@ Lenta: 36 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.007304; 
 
 ### B14450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007231; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007231; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14690,7 +14868,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007231; 
 
 ### B14500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007034; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007034; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14739,7 +14917,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007034; 
 
 ### B14550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004129; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004129; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14783,12 +14961,12 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004129; 
 | 38 | 388.943 | 136.152 | 0.785 | lenta |  |
 | 39 | 388.947 | 136.928 | 0.787 | lenta |  |
 | 40 | 388.952 | 137.436 | 0.788 | lenta |  |
-| **41** | **388.951** | **138.095** | **0.792** | lenta |  non crescente in lenta |
+| **41** | **388.951** | **138.095** | **0.792** | lenta |  scartata (non crescente) da lenta |
 | 42 | 388.954 | 138.636 | 0.794 | lenta |  |
 
 ### B14600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004158; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004158; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14837,7 +15015,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004158; 
 
 ### B14650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002954; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002954; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14886,7 +15064,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002954; 
 
 ### B14700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004433; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004433; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14935,7 +15113,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004433; 
 
 ### B14750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005251; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005251; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -14984,7 +15162,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005251; 
 
 ### B14800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004742; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004742; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15033,7 +15211,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004742; 
 
 ### B14850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005475; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005475; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15082,7 +15260,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005475; 
 
 ### B14900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003447; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003447; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15131,7 +15309,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003447; 
 
 ### B14950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004505; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004505; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15180,7 +15358,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004505; 
 
 ### B15000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002856; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002856; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15229,7 +15407,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002856; 
 
 ### B15050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003258; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003258; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15278,7 +15456,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003258; 
 
 ### B15100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002619; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002619; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15327,7 +15505,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002619; 
 
 ### B15150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001306; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001306; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15376,7 +15554,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001306; 
 
 ### B15200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004449; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004449; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15425,7 +15603,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004449; 
 
 ### B15250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002678; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002678; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15474,7 +15652,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002678; 
 
 ### B15300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002941; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002941; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15523,7 +15701,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002941; 
 
 ### B15350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002953; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002953; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15572,7 +15750,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002953; 
 
 ### B15400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000835; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000835; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15621,7 +15799,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000835; 
 
 ### B15450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001666; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001666; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15670,7 +15848,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001666; 
 
 ### B15500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003637; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003637; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15719,7 +15897,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003637; 
 
 ### B15550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002402; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002402; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15768,7 +15946,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002402; 
 
 ### B15600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002953; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002953; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15817,7 +15995,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002953; 
 
 ### B15650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002693; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002693; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15866,7 +16044,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002693; 
 
 ### B15700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002183; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002183; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15915,7 +16093,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002183; 
 
 ### B15750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004015; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004015; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -15964,7 +16142,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004015; 
 
 ### B15800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002875; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002875; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16013,7 +16191,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002875; 
 
 ### B15850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003505; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003505; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16062,7 +16240,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003505; 
 
 ### B15900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002080; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002080; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16111,7 +16289,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002080; 
 
 ### B15950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002019; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002019; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16160,7 +16338,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002019; 
 
 ### B16000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001738; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001738; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16209,7 +16387,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001738; 
 
 ### B16050
 
-Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.001667; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.001667; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16258,7 +16436,7 @@ Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.001667; 
 
 ### B16100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002380; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002380; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16307,7 +16485,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002380; 
 
 ### B16150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005364; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005364; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16356,7 +16534,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005364; 
 
 ### B16200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003647; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003647; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16405,7 +16583,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003647; 
 
 ### B16250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004727; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004727; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16454,7 +16632,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004727; 
 
 ### B16300
 
-Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.003931; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.003931; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16503,7 +16681,7 @@ Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.003931;
 
 ### B16350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003776; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003776; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16552,7 +16730,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003776; 
 
 ### B16400
 
-Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.009019; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.009019; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16601,7 +16779,7 @@ Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.009019; 
 
 ### B16450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008367; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008367; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16650,7 +16828,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008367; 
 
 ### B16500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.014493; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.014493; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16699,7 +16877,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.014493; 
 
 ### B16550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.014668; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.014668; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16748,7 +16926,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.014668; 
 
 ### B16600
 
-Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.007682; transizione: sovrapposte; non crescenti nella tabella: 1.
+Lenta: 34 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.007682; transizione: sovrapposte; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16768,7 +16946,7 @@ Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.007682; 
 | 14 | 379.232 | 80.418 | 0.573 | lenta |  |
 | 15 | 379.374 | 88.514 | 0.578 | lenta |  |
 | 16 | 379.484 | 95.011 | 0.582 | lenta |  |
-| **17** | **379.303** | **102.123** | **0.696** | lenta |  non crescente in lenta |
+| **17** | **379.303** | **102.123** | **0.696** | lenta |  scartata (non crescente) da lenta |
 | 18 | 377.977 | 108.861 | 2.350 | veloce |  |
 | 19 | 378.018 | 114.620 | 2.348 | veloce |  |
 | 20 | 378.070 | 122.010 | 2.346 | veloce |  |
@@ -16797,7 +16975,7 @@ Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.007682; 
 
 ### B16650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006577; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006577; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16846,7 +17024,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006577; 
 
 ### B16700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001192; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001192; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16895,7 +17073,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001192; 
 
 ### B16750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002169; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002169; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16944,7 +17122,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002169; 
 
 ### B16800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003930; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003930; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -16993,7 +17171,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003930; 
 
 ### B16850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005403; transizione: una_sola; non crescenti nella tabella: 2.
+Lenta: 40 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005403; transizione: una_sola; righe scartate: 2.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17027,8 +17205,8 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005403; 
 | 28 | 379.183 | 177.109 | 0.842 | lenta |  |
 | 29 | 379.204 | 183.926 | 0.863 | lenta |  |
 | 30 | 379.216 | 189.986 | 0.885 | lenta |  |
-| **31** | **379.172** | **197.093** | **0.944** | lenta |  non crescente in lenta |
-| **32** | **379.181** | **203.481** | **0.969** | lenta |  non crescente in lenta |
+| **31** | **379.172** | **197.093** | **0.944** | lenta |  scartata (non crescente) da lenta |
+| **32** | **379.181** | **203.481** | **0.969** | lenta |  scartata (non crescente) da lenta |
 | 33 | 379.229 | 210.446 | 0.973 | lenta |  |
 | 34 | 379.244 | 215.874 | 0.989 | lenta |  |
 | 35 | 379.287 | 220.877 | 0.985 | lenta |  |
@@ -17042,7 +17220,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005403; 
 
 ### B16900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004621; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004621; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17091,7 +17269,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004621; 
 
 ### B16950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005682; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005682; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17140,7 +17318,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005682; 
 
 ### B17000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004441; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004441; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17189,7 +17367,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004441; 
 
 ### B17050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004754; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004754; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17238,7 +17416,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004754; 
 
 ### B17100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005866; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005866; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17287,7 +17465,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005866; 
 
 ### B17150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003344; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003344; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17336,7 +17514,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003344; 
 
 ### B17200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005965; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005965; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17385,7 +17563,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005965; 
 
 ### B17250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004107; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004107; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17434,7 +17612,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004107; 
 
 ### B17300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004783; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004783; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17483,7 +17661,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004783; 
 
 ### B17350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009030; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009030; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17532,7 +17710,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009030; 
 
 ### B17400
 
-Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.007074; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.007074; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17581,7 +17759,7 @@ Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.007074; 
 
 ### B17450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006937; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006937; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17630,7 +17808,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006937; 
 
 ### B17500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007054; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007054; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17679,7 +17857,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007054; 
 
 ### B17550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005131; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005131; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17728,7 +17906,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005131; 
 
 ### B17600
 
-Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.006295; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.006295; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17777,7 +17955,7 @@ Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.006295; 
 
 ### B17650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008881; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008881; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17826,7 +18004,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008881; 
 
 ### B17700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013868; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013868; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17863,7 +18041,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013868; 
 | 31 | 375.093 | 197.362 | 0.560 | lenta |  |
 | 32 | 375.099 | 203.733 | 0.576 | lenta |  |
 | 33 | 375.168 | 210.727 | 0.576 | lenta |  |
-| **34** | **375.162** | **216.882** | **0.595** | lenta |  non crescente in lenta |
+| **34** | **375.162** | **216.882** | **0.595** | lenta |  scartata (non crescente) da lenta |
 | 35 | 375.193 | 222.991 | 0.603 | lenta |  |
 | 36 | 375.230 | 229.699 | 0.610 | lenta |  |
 | 37 | 375.266 | 237.057 | 0.620 | lenta |  |
@@ -17875,7 +18053,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013868; 
 
 ### B17750
 
-Lenta: 9 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.011508; transizione: sovrapposte; non crescenti nella tabella: 3.
+Lenta: 7 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.011508; transizione: sovrapposte; righe scartate: 3.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17886,8 +18064,8 @@ Lenta: 9 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.011508; 
 | 5 | 371.754 | 20.476 | 0.400 | lenta |  |
 | 6 | 371.861 | 27.183 | 0.449 | lenta |  |
 | 7 | 371.919 | 33.997 | 0.515 | lenta |  |
-| **8** | **371.889** | **40.499** | **0.641** | lenta |  non crescente in lenta |
-| **9** | **371.762** | **47.312** | **0.913** | lenta |  non crescente in lenta |
+| **8** | **371.889** | **40.499** | **0.641** | lenta |  scartata (non crescente) da lenta |
+| **9** | **371.762** | **47.312** | **0.913** | lenta |  scartata (non crescente) da lenta |
 | 10 | 371.794 | 54.654 | 1.001 | veloce |  |
 | 11 | 371.833 | 61.127 | 1.052 | veloce |  |
 | 12 | 371.924 | 66.972 | 1.007 | veloce |  |
@@ -17899,7 +18077,7 @@ Lenta: 9 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.011508; 
 | 18 | 372.111 | 108.850 | 1.266 | veloce |  |
 | 19 | 372.137 | 114.580 | 1.289 | veloce |  |
 | 20 | 372.168 | 121.406 | 1.312 | veloce |  |
-| **21** | **372.152** | **128.343** | **1.416** | veloce |  non crescente in veloce |
+| **21** | **372.152** | **128.343** | **1.416** | veloce |  scartata (non crescente) da veloce |
 | 22 | 372.249 | 135.133 | 1.324 | veloce |  |
 | 23 | 372.336 | 141.320 | 1.299 | veloce |  |
 | 24 | 372.354 | 147.309 | 1.353 | veloce |  |
@@ -17924,7 +18102,7 @@ Lenta: 9 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.011508; 
 
 ### B17800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.026971; transizione: una_sola; non crescenti nella tabella: 3.
+Lenta: 39 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.026971; transizione: una_sola; righe scartate: 3.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17948,9 +18126,9 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.026971; 
 | 18 | 372.060 | 120.704 | 0.350 | lenta |  |
 | 19 | 372.105 | 127.173 | 0.356 | lenta |  |
 | 20 | 372.134 | 134.812 | 0.370 | lenta |  |
-| **21** | **372.080** | **142.420** | **0.407** | lenta |  non crescente in lenta |
-| **22** | **372.101** | **149.926** | **0.421** | lenta |  non crescente in lenta |
-| **23** | **372.125** | **156.881** | **0.433** | lenta |  non crescente in lenta |
+| **21** | **372.080** | **142.420** | **0.407** | lenta |  scartata (non crescente) da lenta |
+| **22** | **372.101** | **149.926** | **0.421** | lenta |  scartata (non crescente) da lenta |
+| **23** | **372.125** | **156.881** | **0.433** | lenta |  scartata (non crescente) da lenta |
 | 24 | 372.152 | 163.616 | 0.444 | lenta |  |
 | 25 | 372.181 | 172.023 | 0.457 | lenta |  |
 | 26 | 372.209 | 179.095 | 0.466 | lenta |  |
@@ -17973,7 +18151,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.026971; 
 
 ### B17850
 
-Lenta: 11 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.026163; transizione: sovrapposte; non crescenti nella tabella: 6.
+Lenta: 5 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.026163; transizione: sovrapposte; righe scartate: 6.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -17982,12 +18160,12 @@ Lenta: 11 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.026163;
 | 3 | 369.920 | 7.583 | 0.189 | lenta |  |
 | 4 | 370.201 | 15.164 | 0.218 | lenta |  |
 | 5 | 370.409 | 22.704 | 0.234 | lenta |  |
-| **6** | **370.295** | **30.141** | **0.371** | lenta |  non crescente in lenta |
-| **7** | **370.370** | **37.710** | **0.412** | lenta |  non crescente in lenta |
-| **8** | **370.291** | **44.827** | **0.555** | lenta |  non crescente in lenta |
-| **9** | **370.209** | **52.514** | **0.743** | lenta |  non crescente in lenta |
-| **10** | **370.157** | **60.577** | **0.937** | lenta |  non crescente in lenta |
-| **11** | **370.196** | **67.801** | **0.981** | lenta |  non crescente in lenta |
+| **6** | **370.295** | **30.141** | **0.371** | lenta |  scartata (non crescente) da lenta |
+| **7** | **370.370** | **37.710** | **0.412** | lenta |  scartata (non crescente) da lenta |
+| **8** | **370.291** | **44.827** | **0.555** | lenta |  scartata (non crescente) da lenta |
+| **9** | **370.209** | **52.514** | **0.743** | lenta |  scartata (non crescente) da lenta |
+| **10** | **370.157** | **60.577** | **0.937** | lenta |  scartata (non crescente) da lenta |
+| **11** | **370.196** | **67.801** | **0.981** | lenta |  scartata (non crescente) da lenta |
 | 12 | 370.228 | 74.364 | 1.020 | veloce |  |
 | 13 | 370.268 | 82.102 | 1.056 | veloce |  |
 | 14 | 370.299 | 89.317 | 1.090 | veloce |  |
@@ -18022,7 +18200,7 @@ Lenta: 11 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.026163;
 
 ### B17900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015449; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015449; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18071,7 +18249,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015449; 
 
 ### B17950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.023145; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.023145; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18120,7 +18298,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.023145; 
 
 ### B18000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008863; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008863; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18169,7 +18347,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008863; 
 
 ### B18050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011951; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011951; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18218,7 +18396,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011951; 
 
 ### B18100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015284; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015284; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18267,7 +18445,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.015284; 
 
 ### B18150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.014302; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.014302; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18316,7 +18494,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.014302; 
 
 ### B18200
 
-Lenta: 28 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.013251; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 28 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.013251; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18365,7 +18543,7 @@ Lenta: 28 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.013251;
 
 ### B18250
 
-Lenta: 12 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.011829; transizione: sovrapposte; non crescenti nella tabella: 2.
+Lenta: 11 righe, veloce: 30 righe (minima inclusa in entrambe); iF5 = -0.011829; transizione: sovrapposte; righe scartate: 2.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18380,9 +18558,9 @@ Lenta: 12 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.011829;
 | 9 | 363.269 | 60.933 | 0.736 | lenta |  |
 | 10 | 363.339 | 70.217 | 0.784 | lenta |  |
 | 11 | 363.373 | 78.651 | 0.846 | lenta |  |
-| **12** | **363.358** | **86.368** | **0.945** | lenta |  non crescente in lenta |
+| **12** | **363.358** | **86.368** | **0.945** | lenta |  scartata (non crescente) da lenta |
 | 13 | 363.282 | 95.357 | 1.135 | veloce |  |
-| **14** | **363.249** | **103.775** | **1.284** | veloce |  non crescente in veloce |
+| **14** | **363.249** | **103.775** | **1.284** | veloce |  scartata (non crescente) da veloce |
 | 15 | 363.296 | 113.803 | 1.334 | veloce |  |
 | 16 | 363.342 | 122.235 | 1.360 | veloce |  |
 | 17 | 363.391 | 131.306 | 1.386 | veloce |  |
@@ -18414,7 +18592,7 @@ Lenta: 12 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.011829;
 
 ### B18300
 
-Lenta: 24 righe, veloce: 20 righe (minima inclusa in entrambe); iF5 = -0.015645; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 24 righe, veloce: 20 righe (minima inclusa in entrambe); iF5 = -0.015645; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18463,7 +18641,7 @@ Lenta: 24 righe, veloce: 20 righe (minima inclusa in entrambe); iF5 = -0.015645;
 
 ### B18350
 
-Lenta: 16 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.010758; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 16 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.010758; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18512,7 +18690,7 @@ Lenta: 16 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.010758;
 
 ### B18400
 
-Lenta: 40 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.011085; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 40 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.011085; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18561,7 +18739,7 @@ Lenta: 40 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.011085; 
 
 ### B18450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009237; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009237; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18610,7 +18788,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009237; 
 
 ### B18500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005926; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005926; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18659,7 +18837,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005926; 
 
 ### B18550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007624; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007624; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18708,7 +18886,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007624; 
 
 ### B18600
 
-Lenta: 8 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.015072; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 8 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.015072; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18757,7 +18935,7 @@ Lenta: 8 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.015072; 
 
 ### B18650
 
-Lenta: 12 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.017340; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 12 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.017340; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18806,7 +18984,7 @@ Lenta: 12 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.017340;
 
 ### B18700
 
-Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.020406; transizione: aggiunto; non crescenti nella tabella: 4.
+Lenta: 10 righe, veloce: 30 righe (minima inclusa in entrambe); iF5 = -0.020406; transizione: aggiunto; righe scartate: 4.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18816,7 +18994,7 @@ Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.020406;
 | 4 | 357.776 | 17.562 | 0.329 | lenta |  |
 | 5 | 357.832 | 26.319 | 0.464 | lenta |  |
 | 6 | 357.865 | 34.971 | 0.595 | lenta |  |
-| **7** | **357.862** | **43.758** | **0.747** | lenta |  non crescente in lenta |
+| **7** | **357.862** | **43.758** | **0.747** | lenta |  scartata (non crescente) da lenta |
 | 8 | 357.905 | 52.220 | 0.853 | lenta |  |
 | 9 | 358.008 | 60.930 | 0.898 | lenta |  |
 | 10 | 358.062 | 70.215 | 0.983 | lenta |  |
@@ -18824,7 +19002,7 @@ Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.020406;
 | 12 | 358.111 | 86.406 | 1.156 | veloce |  |
 | 13 | 358.120 | 95.370 | 1.266 | veloce |  |
 | 14 | 358.130 | 103.774 | 1.365 | veloce |  |
-| **15** | **358.093** | **113.820** | **1.549** | veloce |  non crescente in veloce |
+| **15** | **358.093** | **113.820** | **1.549** | veloce |  scartata (non crescente) da veloce |
 | 16 | 358.323 | 122.241 | 1.353 | veloce |  |
 | 17 | 358.367 | 131.306 | 1.400 | veloce |  |
 | 18 | 358.413 | 139.973 | 1.436 | veloce |  |
@@ -18850,12 +19028,12 @@ Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.020406;
 | 38 | 359.995 | 298.193 | 1.126 | veloce |  |
 | 39 | 360.018 | 304.965 | 1.137 | veloce |  |
 | 40 | 360.027 | 311.341 | 1.156 | veloce |  |
-| **41** | **360.026** | **318.132** | **1.182** | veloce |  non crescente in veloce |
-| **42** | **360.021** | **324.714** | **1.209** | veloce |  non crescente in veloce |
+| **41** | **360.026** | **318.132** | **1.182** | veloce |  scartata (non crescente) da veloce |
+| **42** | **360.021** | **324.714** | **1.209** | veloce |  scartata (non crescente) da veloce |
 
 ### B18750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.016407; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.016407; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18904,7 +19082,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.016407; 
 
 ### B18800
 
-Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.012884; transizione: aggiunto; non crescenti nella tabella: 1.
+Lenta: 15 righe, veloce: 28 righe (minima inclusa in entrambe); iF5 = -0.012884; transizione: aggiunto; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -18924,7 +19102,7 @@ Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.012884;
 | 14 | 357.351 | 103.575 | 0.958 | lenta |  |
 | 15 | 357.399 | 113.798 | 1.016 | veloce |  punto aggiunto in fondo alla tabella lenta |
 | 16 | 357.429 | 122.229 | 1.068 | veloce |  |
-| **17** | **357.404** | **131.298** | **1.168** | veloce |  non crescente in veloce |
+| **17** | **357.404** | **131.298** | **1.168** | veloce |  scartata (non crescente) da veloce |
 | 18 | 357.457 | 139.978 | 1.199 | veloce |  |
 | 19 | 357.510 | 147.625 | 1.218 | veloce |  |
 | 20 | 357.571 | 156.535 | 1.239 | veloce |  |
@@ -18953,7 +19131,7 @@ Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.012884;
 
 ### B18850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010741; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010741; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19002,7 +19180,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010741; 
 
 ### B18900
 
-Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.009729; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.009729; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19051,7 +19229,7 @@ Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.009729; 
 
 ### B18950
 
-Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.012813; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.012813; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19100,7 +19278,7 @@ Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.012813; 
 
 ### B19000
 
-Lenta: 29 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.008143; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 29 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.008143; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19149,7 +19327,7 @@ Lenta: 29 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.008143;
 
 ### B19050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009797; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009797; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19198,7 +19376,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009797; 
 
 ### B19100
 
-Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.008854; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.008854; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19247,7 +19425,7 @@ Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.008854;
 
 ### B19150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006006; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006006; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19296,7 +19474,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006006; 
 
 ### B19200
 
-Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.008705; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.008705; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19345,7 +19523,7 @@ Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.008705; 
 
 ### B19250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008832; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008832; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19394,7 +19572,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008832; 
 
 ### B19300
 
-Lenta: 4 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.009442; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 4 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.009442; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19443,7 +19621,7 @@ Lenta: 4 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.009442; 
 
 ### B19350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009470; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009470; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19492,7 +19670,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009470; 
 
 ### B19400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010685; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010685; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19541,7 +19719,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010685; 
 
 ### B19450
 
-Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.009494; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.009494; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19590,7 +19768,7 @@ Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.009494; 
 
 ### B19500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.019853; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.019853; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19639,7 +19817,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.019853; 
 
 ### B19550
 
-Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.021239; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.021239; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19688,7 +19866,7 @@ Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.021239; 
 
 ### B19600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.018361; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.018361; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19737,7 +19915,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.018361; 
 
 ### B19650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.018559; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.018559; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19786,7 +19964,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.018559; 
 
 ### B19700
 
-Lenta: 34 righe, veloce: 9 righe (minima inclusa in entrambe); iF5 = -0.009685; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 34 righe, veloce: 9 righe (minima inclusa in entrambe); iF5 = -0.009685; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19835,7 +20013,7 @@ Lenta: 34 righe, veloce: 9 righe (minima inclusa in entrambe); iF5 = -0.009685; 
 
 ### B19750
 
-Lenta: 28 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.008275; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 28 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.008275; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19884,7 +20062,7 @@ Lenta: 28 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.008275;
 
 ### B19800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008465; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008465; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19933,7 +20111,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008465; 
 
 ### B19850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007662; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007662; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -19982,7 +20160,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007662; 
 
 ### B19900
 
-Lenta: 12 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.008803; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 12 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.008803; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20031,7 +20209,7 @@ Lenta: 12 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.008803;
 
 ### B19950
 
-Lenta: 27 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.009055; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 27 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.009055; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20080,7 +20258,7 @@ Lenta: 27 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.009055;
 
 ### B20000
 
-Lenta: 18 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.008303; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 18 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.008303; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20129,7 +20307,7 @@ Lenta: 18 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.008303;
 
 ### B20050
 
-Lenta: 20 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.008533; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 20 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.008533; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20178,7 +20356,7 @@ Lenta: 20 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.008533;
 
 ### B20100
 
-Lenta: 29 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.007794; transizione: aggiunto; non crescenti nella tabella: 1.
+Lenta: 29 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.007794; transizione: aggiunto; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20212,7 +20390,7 @@ Lenta: 29 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.007794;
 | 28 | 343.863 | 227.486 | 0.988 | lenta |  |
 | 29 | 343.864 | 236.446 | 1.027 | veloce |  punto aggiunto in fondo alla tabella lenta |
 | 30 | 343.868 | 244.360 | 1.059 | veloce |  |
-| **31** | **343.866** | **253.347** | **1.099** | veloce |  non crescente in veloce |
+| **31** | **343.866** | **253.347** | **1.099** | veloce |  scartata (non crescente) da veloce |
 | 32 | 343.877 | 261.813 | 1.128 | veloce |  |
 | 33 | 343.899 | 270.719 | 1.150 | veloce |  |
 | 34 | 343.914 | 278.940 | 1.174 | veloce |  |
@@ -20227,7 +20405,7 @@ Lenta: 29 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.007794;
 
 ### B20150
 
-Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.009552; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.009552; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20276,7 +20454,7 @@ Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.009552; 
 
 ### B20200
 
-Lenta: 8 righe, veloce: 36 righe (minima inclusa in entrambe); iF5 = -0.010437; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 8 righe, veloce: 36 righe (minima inclusa in entrambe); iF5 = -0.010437; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20325,7 +20503,7 @@ Lenta: 8 righe, veloce: 36 righe (minima inclusa in entrambe); iF5 = -0.010437; 
 
 ### B20250
 
-Lenta: 17 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.010191; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 17 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.010191; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20374,7 +20552,7 @@ Lenta: 17 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.010191;
 
 ### B20300
 
-Lenta: 37 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.008412; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 37 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.008412; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20423,7 +20601,7 @@ Lenta: 37 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.008412; 
 
 ### B20350
 
-Lenta: 19 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.007740; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 19 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.007740; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20472,7 +20650,7 @@ Lenta: 19 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.007740;
 
 ### B20400
 
-Lenta: 23 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.008953; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 23 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.008953; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20521,7 +20699,7 @@ Lenta: 23 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.008953;
 
 ### B20450
 
-Lenta: 4 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.009949; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 4 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.009949; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20570,7 +20748,7 @@ Lenta: 4 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.009949; 
 
 ### B20500
 
-Lenta: 25 righe, veloce: 19 righe (minima inclusa in entrambe); iF5 = -0.010742; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 25 righe, veloce: 19 righe (minima inclusa in entrambe); iF5 = -0.010742; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20619,7 +20797,7 @@ Lenta: 25 righe, veloce: 19 righe (minima inclusa in entrambe); iF5 = -0.010742;
 
 ### B20550
 
-Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.009913; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.009913; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20668,7 +20846,7 @@ Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.009913; 
 
 ### B20600
 
-Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.012063; transizione: sovrapposte; non crescenti nella tabella: 5.
+Lenta: 36 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.012063; transizione: aggiunto; righe scartate: 5.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20707,17 +20885,17 @@ Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.012063; 
 | 33 | 339.256 | 258.458 | 0.940 | lenta |  |
 | 34 | 339.275 | 265.895 | 0.956 | lenta |  |
 | 35 | 339.287 | 273.196 | 0.976 | lenta |  |
-| 36 | 339.291 | 280.962 | 1.002 | veloce |  |
+| 36 | 339.291 | 280.962 | 1.002 | veloce |  punto aggiunto in fondo alla tabella lenta |
 | 37 | 339.293 | 289.388 | 1.031 | veloce |  |
-| **38** | **339.237** | **297.533** | **1.094** | veloce |  non crescente in veloce |
-| **39** | **339.230** | **305.540** | **1.128** | veloce |  non crescente in veloce |
-| **40** | **339.237** | **312.917** | **1.150** | veloce |  non crescente in veloce |
-| **41** | **339.258** | **320.412** | **1.164** | veloce |  non crescente in veloce |
-| **42** | **339.283** | **327.582** | **1.173** | veloce |  non crescente in veloce |
+| **38** | **339.237** | **297.533** | **1.094** | veloce |  scartata (non crescente) da veloce |
+| **39** | **339.230** | **305.540** | **1.128** | veloce |  scartata (non crescente) da veloce |
+| **40** | **339.237** | **312.917** | **1.150** | veloce |  scartata (non crescente) da veloce |
+| **41** | **339.258** | **320.412** | **1.164** | veloce |  scartata (non crescente) da veloce |
+| **42** | **339.283** | **327.582** | **1.173** | veloce |  scartata (non crescente) da veloce |
 
 ### B20650
 
-Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.010927; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.010927; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20766,7 +20944,7 @@ Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.010927; 
 
 ### B20700
 
-Lenta: 4 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.012699; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 4 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.012699; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20815,7 +20993,7 @@ Lenta: 4 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.012699; 
 
 ### B20750
 
-Lenta: 7 righe, veloce: 37 righe (minima inclusa in entrambe); iF5 = -0.013557; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 7 righe, veloce: 37 righe (minima inclusa in entrambe); iF5 = -0.013557; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20864,7 +21042,7 @@ Lenta: 7 righe, veloce: 37 righe (minima inclusa in entrambe); iF5 = -0.013557; 
 
 ### B20800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009326; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009326; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20913,7 +21091,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009326; 
 
 ### B20850
 
-Lenta: 12 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.010346; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 12 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.010346; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -20962,7 +21140,7 @@ Lenta: 12 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.010346;
 
 ### B20900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008996; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008996; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21011,7 +21189,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008996; 
 
 ### B20950
 
-Lenta: 22 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.012195; transizione: aggiunto; non crescenti nella tabella: 1.
+Lenta: 21 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.012195; transizione: aggiunto; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21031,7 +21209,7 @@ Lenta: 22 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.012195;
 | 14 | 334.164 | 103.762 | 0.769 | lenta |  |
 | 15 | 334.240 | 113.811 | 0.781 | lenta |  |
 | 16 | 334.272 | 122.347 | 0.814 | lenta |  |
-| **17** | **334.266** | **131.280** | **0.878** | lenta |  non crescente in lenta |
+| **17** | **334.266** | **131.280** | **0.878** | lenta |  scartata (non crescente) da lenta |
 | 18 | 334.310 | 139.966 | 0.898 | lenta |  |
 | 19 | 334.342 | 147.561 | 0.918 | lenta |  |
 | 20 | 334.364 | 156.511 | 0.954 | lenta |  |
@@ -21060,7 +21238,7 @@ Lenta: 22 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.012195;
 
 ### B21000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012259; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012259; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21109,7 +21287,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012259; 
 
 ### B21050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011341; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011341; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21158,7 +21336,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011341; 
 
 ### B21100
 
-Lenta: 6 righe, veloce: 38 righe (minima inclusa in entrambe); iF5 = -0.011044; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 6 righe, veloce: 38 righe (minima inclusa in entrambe); iF5 = -0.011044; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21207,7 +21385,7 @@ Lenta: 6 righe, veloce: 38 righe (minima inclusa in entrambe); iF5 = -0.011044; 
 
 ### B21150
 
-Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.014334; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.014334; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21256,7 +21434,7 @@ Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.014334; 
 
 ### B21200
 
-Lenta: 3 righe, veloce: 41 righe (minima inclusa in entrambe); iF5 = -0.016204; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 3 righe, veloce: 41 righe (minima inclusa in entrambe); iF5 = -0.016204; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21305,7 +21483,7 @@ Lenta: 3 righe, veloce: 41 righe (minima inclusa in entrambe); iF5 = -0.016204; 
 
 ### B21250
 
-Lenta: 13 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.020186; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 13 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.020186; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21354,7 +21532,7 @@ Lenta: 13 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.020186;
 
 ### B21300
 
-Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.017808; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.017808; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21403,7 +21581,7 @@ Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.017808;
 
 ### B21350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010712; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010712; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21452,7 +21630,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010712; 
 
 ### B21400
 
-Lenta: 20 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.010030; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 20 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.010030; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21501,7 +21679,7 @@ Lenta: 20 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.010030;
 
 ### B21450
 
-Lenta: 37 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.006068; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 37 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.006068; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21550,7 +21728,7 @@ Lenta: 37 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.006068; 
 
 ### B21500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007046; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007046; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21599,7 +21777,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007046; 
 
 ### B21550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008166; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008166; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21648,7 +21826,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008166; 
 
 ### B21600
 
-Lenta: 27 righe, veloce: 17 righe (minima inclusa in entrambe); iF5 = -0.008194; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 27 righe, veloce: 17 righe (minima inclusa in entrambe); iF5 = -0.008194; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21697,7 +21875,7 @@ Lenta: 27 righe, veloce: 17 righe (minima inclusa in entrambe); iF5 = -0.008194;
 
 ### B21650
 
-Lenta: 7 righe, veloce: 36 righe (minima inclusa in entrambe); iF5 = -0.008012; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 7 righe, veloce: 36 righe (minima inclusa in entrambe); iF5 = -0.008012; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21746,7 +21924,7 @@ Lenta: 7 righe, veloce: 36 righe (minima inclusa in entrambe); iF5 = -0.008012; 
 
 ### B21700
 
-Lenta: 4 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.009840; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 4 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.009840; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21795,7 +21973,7 @@ Lenta: 4 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.009840; 
 
 ### B21750
 
-Lenta: 9 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.011242; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 9 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.011242; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21844,7 +22022,7 @@ Lenta: 9 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.011242; 
 
 ### B21800
 
-Lenta: 26 righe, veloce: 17 righe (minima inclusa in entrambe); iF5 = -0.008502; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 26 righe, veloce: 17 righe (minima inclusa in entrambe); iF5 = -0.008502; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21893,7 +22071,7 @@ Lenta: 26 righe, veloce: 17 righe (minima inclusa in entrambe); iF5 = -0.008502;
 
 ### B21850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006439; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006439; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21942,7 +22120,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006439; 
 
 ### B21900
 
-Lenta: 16 righe, veloce: 28 righe (minima inclusa in entrambe); iF5 = -0.007770; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 16 righe, veloce: 28 righe (minima inclusa in entrambe); iF5 = -0.007770; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -21991,7 +22169,7 @@ Lenta: 16 righe, veloce: 28 righe (minima inclusa in entrambe); iF5 = -0.007770;
 
 ### B21950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012404; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012404; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22040,7 +22218,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012404; 
 
 ### B22000
 
-Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.014859; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.014859; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22089,7 +22267,7 @@ Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.014859; 
 
 ### B22050
 
-Lenta: 9 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.016838; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 9 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.016838; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22138,7 +22316,7 @@ Lenta: 9 righe, veloce: 35 righe (minima inclusa in entrambe); iF5 = -0.016838; 
 
 ### B22100
 
-Lenta: 9 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.013444; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 9 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.013444; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22187,7 +22365,7 @@ Lenta: 9 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.013444; 
 
 ### B22150
 
-Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.008154; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.008154; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22236,7 +22414,7 @@ Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.008154; 
 
 ### B22200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009721; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009721; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22285,7 +22463,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009721; 
 
 ### B22250
 
-Lenta: 17 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.012545; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 17 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.012545; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22334,7 +22512,7 @@ Lenta: 17 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.012545;
 
 ### B22300
 
-Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.012664; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.012664; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22383,7 +22561,7 @@ Lenta: 1 righe, veloce: 42 righe (minima inclusa in entrambe); iF5 = -0.012664; 
 
 ### B22350
 
-Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.017296; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.017296; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22432,7 +22610,7 @@ Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.017296;
 
 ### B22400
 
-Lenta: 26 righe, veloce: 18 righe (minima inclusa in entrambe); iF5 = -0.010382; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 26 righe, veloce: 18 righe (minima inclusa in entrambe); iF5 = -0.010382; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22481,7 +22659,7 @@ Lenta: 26 righe, veloce: 18 righe (minima inclusa in entrambe); iF5 = -0.010382;
 
 ### B22450
 
-Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.010111; transizione: sovrapposte; non crescenti nella tabella: 14.
+Lenta: 27 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.010111; transizione: sovrapposte; righe scartate: 14.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22512,25 +22690,25 @@ Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.010111; 
 | 25 | 317.682 | 294.816 | 0.704 | lenta |  |
 | 26 | 317.727 | 306.430 | 0.713 | lenta |  |
 | 27 | 317.775 | 318.287 | 0.721 | lenta |  |
-| **28** | **317.758** | **329.560** | **0.753** | lenta |  non crescente in lenta |
-| **29** | **317.485** | **341.151** | **0.918** | lenta |  non crescente in lenta |
-| **30** | **317.483** | **351.894** | **0.948** | lenta |  non crescente in lenta |
-| **31** | **317.542** | **363.404** | **0.943** | lenta |  non crescente in lenta |
-| **32** | **317.570** | **374.247** | **0.955** | lenta |  non crescente in lenta |
-| **33** | **317.609** | **385.486** | **0.961** | lenta |  non crescente in lenta |
-| **34** | **317.647** | **396.268** | **0.966** | lenta |  non crescente in lenta |
-| **35** | **317.687** | **406.753** | **0.968** | lenta |  non crescente in lenta |
-| **36** | **317.729** | **417.603** | **0.970** | lenta |  non crescente in lenta |
+| **28** | **317.758** | **329.560** | **0.753** | lenta |  scartata (non crescente) da lenta |
+| **29** | **317.485** | **341.151** | **0.918** | lenta |  scartata (non crescente) da lenta |
+| **30** | **317.483** | **351.894** | **0.948** | lenta |  scartata (non crescente) da lenta |
+| **31** | **317.542** | **363.404** | **0.943** | lenta |  scartata (non crescente) da lenta |
+| **32** | **317.570** | **374.247** | **0.955** | lenta |  scartata (non crescente) da lenta |
+| **33** | **317.609** | **385.486** | **0.961** | lenta |  scartata (non crescente) da lenta |
+| **34** | **317.647** | **396.268** | **0.966** | lenta |  scartata (non crescente) da lenta |
+| **35** | **317.687** | **406.753** | **0.968** | lenta |  scartata (non crescente) da lenta |
+| **36** | **317.729** | **417.603** | **0.970** | lenta |  scartata (non crescente) da lenta |
 | 37 | 317.717 | 429.389 | 1.005 | veloce |  |
-| **38** | **317.713** | **440.433** | **1.032** | veloce |  non crescente in veloce |
-| **39** | **317.713** | **451.806** | **1.059** | veloce |  non crescente in veloce |
-| **40** | **317.711** | **462.449** | **1.085** | veloce |  non crescente in veloce |
-| **41** | **317.643** | **473.866** | **1.157** | veloce |  non crescente in veloce |
-| **42** | **317.554** | **484.895** | **1.249** | veloce |  non crescente in veloce |
+| **38** | **317.713** | **440.433** | **1.032** | veloce |  scartata (non crescente) da veloce |
+| **39** | **317.713** | **451.806** | **1.059** | veloce |  scartata (non crescente) da veloce |
+| **40** | **317.711** | **462.449** | **1.085** | veloce |  scartata (non crescente) da veloce |
+| **41** | **317.643** | **473.866** | **1.157** | veloce |  scartata (non crescente) da veloce |
+| **42** | **317.554** | **484.895** | **1.249** | veloce |  scartata (non crescente) da veloce |
 
 ### B22500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011960; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011960; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22579,7 +22757,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011960; 
 
 ### B22550
 
-Lenta: 32 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.005517; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 32 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.005517; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22628,7 +22806,7 @@ Lenta: 32 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.005517;
 
 ### B22600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009805; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009805; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22677,7 +22855,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009805; 
 
 ### B22650
 
-Lenta: 28 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.006686; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 28 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.006686; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22726,7 +22904,7 @@ Lenta: 28 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.006686;
 
 ### B22700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004815; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004815; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22775,7 +22953,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004815; 
 
 ### B22750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003858; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003858; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22824,7 +23002,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003858; 
 
 ### B22800
 
-Lenta: 12 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.006833; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 12 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.006833; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22873,7 +23051,7 @@ Lenta: 12 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.006833;
 
 ### B22850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013850; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013850; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22922,7 +23100,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013850; 
 
 ### B22900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013677; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013677; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -22971,7 +23149,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013677; 
 
 ### B22950
 
-Lenta: 25 righe, veloce: 18 righe (minima inclusa in entrambe); iF5 = -0.014173; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 25 righe, veloce: 18 righe (minima inclusa in entrambe); iF5 = -0.014173; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23020,7 +23198,7 @@ Lenta: 25 righe, veloce: 18 righe (minima inclusa in entrambe); iF5 = -0.014173;
 
 ### B23000
 
-Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.012538; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.012538; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23069,7 +23247,7 @@ Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.012538; 
 
 ### B23050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009355; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009355; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23118,7 +23296,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009355; 
 
 ### B23100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009367; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009367; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23167,7 +23345,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009367; 
 
 ### B23150
 
-Lenta: 11 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.009041; transizione: sovrapposte; non crescenti nella tabella: 7.
+Lenta: 11 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.009041; transizione: sovrapposte; righe scartate: 7.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23179,7 +23357,7 @@ Lenta: 11 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.009041;
 | 6 | 309.488 | 55.886 | 0.826 | lenta |  |
 | 7 | 309.612 | 69.875 | 0.868 | lenta |  |
 | 8 | 309.627 | 83.532 | 1.017 | veloce |  |
-| **9** | **309.597** | **97.544** | **1.235** | veloce |  non crescente in veloce |
+| **9** | **309.597** | **97.544** | **1.235** | veloce |  scartata (non crescente) da veloce |
 | 10 | 309.676 | 112.022 | 1.279 | veloce |  |
 | 11 | 309.744 | 125.690 | 1.318 | veloce |  |
 | 12 | 309.860 | 138.659 | 1.269 | veloce |  |
@@ -23193,12 +23371,12 @@ Lenta: 11 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.009041;
 | 20 | 310.803 | 247.670 | 0.960 | lenta |  |
 | 21 | 310.815 | 260.845 | 1.001 | veloce |  |
 | 22 | 310.818 | 273.752 | 1.048 | veloce |  |
-| **23** | **310.803** | **285.946** | **1.108** | veloce |  non crescente in veloce |
-| **24** | **310.776** | **298.092** | **1.179** | veloce |  non crescente in veloce |
-| **25** | **310.761** | **311.543** | **1.247** | veloce |  non crescente in veloce |
-| **26** | **310.790** | **323.673** | **1.266** | veloce |  non crescente in veloce |
-| **27** | **310.817** | **335.926** | **1.287** | veloce |  non crescente in veloce |
-| **28** | **310.811** | **347.501** | **1.338** | veloce |  non crescente in veloce |
+| **23** | **310.803** | **285.946** | **1.108** | veloce |  scartata (non crescente) da veloce |
+| **24** | **310.776** | **298.092** | **1.179** | veloce |  scartata (non crescente) da veloce |
+| **25** | **310.761** | **311.543** | **1.247** | veloce |  scartata (non crescente) da veloce |
+| **26** | **310.790** | **323.673** | **1.266** | veloce |  scartata (non crescente) da veloce |
+| **27** | **310.817** | **335.926** | **1.287** | veloce |  scartata (non crescente) da veloce |
+| **28** | **310.811** | **347.501** | **1.338** | veloce |  scartata (non crescente) da veloce |
 | 29 | 310.849 | 359.336 | 1.344 | veloce |  |
 | 30 | 310.884 | 370.307 | 1.349 | veloce |  |
 | 31 | 310.921 | 382.090 | 1.355 | veloce |  |
@@ -23216,7 +23394,7 @@ Lenta: 11 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.009041;
 
 ### B23200
 
-Lenta: 30 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.007950; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 30 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.007950; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23265,7 +23443,7 @@ Lenta: 30 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.007950;
 
 ### B23250
 
-Lenta: 33 righe, veloce: 11 righe (minima inclusa in entrambe); iF5 = -0.004703; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 33 righe, veloce: 11 righe (minima inclusa in entrambe); iF5 = -0.004703; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23314,7 +23492,7 @@ Lenta: 33 righe, veloce: 11 righe (minima inclusa in entrambe); iF5 = -0.004703;
 
 ### B23300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005368; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005368; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23363,7 +23541,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005368; 
 
 ### B23350
 
-Lenta: 17 righe, veloce: 26 righe (minima inclusa in entrambe); iF5 = -0.010143; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 17 righe, veloce: 26 righe (minima inclusa in entrambe); iF5 = -0.010143; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23412,7 +23590,7 @@ Lenta: 17 righe, veloce: 26 righe (minima inclusa in entrambe); iF5 = -0.010143;
 
 ### B23400
 
-Lenta: 15 righe, veloce: 28 righe (minima inclusa in entrambe); iF5 = -0.012865; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 15 righe, veloce: 28 righe (minima inclusa in entrambe); iF5 = -0.012865; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23461,7 +23639,7 @@ Lenta: 15 righe, veloce: 28 righe (minima inclusa in entrambe); iF5 = -0.012865;
 
 ### B23450
 
-Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.014341; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.014341; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23510,7 +23688,7 @@ Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.014341; 
 
 ### B23500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013108; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013108; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23559,7 +23737,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013108; 
 
 ### B23550
 
-Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.009831; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.009831; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23608,7 +23786,7 @@ Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.009831;
 
 ### B23600
 
-Lenta: 4 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.006751; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 4 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.006751; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23657,7 +23835,7 @@ Lenta: 4 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.006751; 
 
 ### B23650
 
-Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.005116; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.005116; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23706,7 +23884,7 @@ Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.005116; 
 
 ### B23700
 
-Lenta: 14 righe, veloce: 30 righe (minima inclusa in entrambe); iF5 = -0.005171; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 14 righe, veloce: 30 righe (minima inclusa in entrambe); iF5 = -0.005171; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23755,7 +23933,7 @@ Lenta: 14 righe, veloce: 30 righe (minima inclusa in entrambe); iF5 = -0.005171;
 
 ### B23750
 
-Lenta: 17 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.007166; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 17 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.007166; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23804,7 +23982,7 @@ Lenta: 17 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.007166;
 
 ### B23800
 
-Lenta: 20 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.010172; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 20 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.010172; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23853,7 +24031,7 @@ Lenta: 20 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.010172;
 
 ### B23850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011941; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011941; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23902,7 +24080,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011941; 
 
 ### B23900
 
-Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.014122; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.014122; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -23951,7 +24129,7 @@ Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.014122; 
 
 ### B23950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011010; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011010; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24000,7 +24178,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011010; 
 
 ### B24000
 
-Lenta: 3 righe, veloce: 41 righe (minima inclusa in entrambe); iF5 = -0.008928; transizione: aggiunto; non crescenti nella tabella: 1.
+Lenta: 3 righe, veloce: 40 righe (minima inclusa in entrambe); iF5 = -0.008928; transizione: aggiunto; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24043,13 +24221,13 @@ Lenta: 3 righe, veloce: 41 righe (minima inclusa in entrambe); iF5 = -0.008928; 
 | 37 | 303.749 | 471.819 | 1.261 | veloce |  |
 | 38 | 303.775 | 484.422 | 1.274 | veloce |  |
 | 39 | 303.792 | 497.526 | 1.295 | veloce |  |
-| **40** | **303.774** | **509.740** | **1.341** | veloce |  non crescente in veloce |
+| **40** | **303.774** | **509.740** | **1.341** | veloce |  scartata (non crescente) da veloce |
 | 41 | 303.802 | 522.418 | 1.352 | veloce |  |
 | 42 | 303.839 | 534.518 | 1.353 | veloce |  |
 
 ### B24050
 
-Lenta: 19 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.007975; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 19 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.007975; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24098,7 +24276,7 @@ Lenta: 19 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.007975;
 
 ### B24100
 
-Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.007045; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.007045; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24147,7 +24325,7 @@ Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.007045; 
 
 ### B24150
 
-Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.007027; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.007027; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24196,7 +24374,7 @@ Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.007027;
 
 ### B24200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006259; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006259; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24245,7 +24423,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006259; 
 
 ### B24250
 
-Lenta: 31 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.009129; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 31 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.009129; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24294,7 +24472,7 @@ Lenta: 31 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.009129;
 
 ### B24300
 
-Lenta: 12 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.009380; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 12 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.009380; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24343,7 +24521,7 @@ Lenta: 12 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.009380;
 
 ### B24350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010964; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010964; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24392,7 +24570,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010964; 
 
 ### B24400
 
-Lenta: 40 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.011150; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 40 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.011150; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24441,7 +24619,7 @@ Lenta: 40 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.011150; 
 
 ### B24450
 
-Lenta: 34 righe, veloce: 9 righe (minima inclusa in entrambe); iF5 = -0.008659; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 34 righe, veloce: 9 righe (minima inclusa in entrambe); iF5 = -0.008659; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24490,7 +24668,7 @@ Lenta: 34 righe, veloce: 9 righe (minima inclusa in entrambe); iF5 = -0.008659; 
 
 ### B24500
 
-Lenta: 29 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.008127; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 29 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.008127; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24539,7 +24717,7 @@ Lenta: 29 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.008127;
 
 ### B24550
 
-Lenta: 15 righe, veloce: 28 righe (minima inclusa in entrambe); iF5 = -0.008664; transizione: sovrapposte; non crescenti nella tabella: 1.
+Lenta: 15 righe, veloce: 27 righe (minima inclusa in entrambe); iF5 = -0.008664; transizione: sovrapposte; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24583,12 +24761,12 @@ Lenta: 15 righe, veloce: 28 righe (minima inclusa in entrambe); iF5 = -0.008664;
 | 38 | 299.185 | 486.772 | 1.228 | veloce |  |
 | 39 | 299.209 | 496.751 | 1.238 | veloce |  |
 | 40 | 299.219 | 505.318 | 1.253 | veloce |  |
-| **41** | **299.217** | **513.812** | **1.275** | veloce |  non crescente in veloce |
+| **41** | **299.217** | **513.812** | **1.275** | veloce |  scartata (non crescente) da veloce |
 | 42 | 299.236 | 521.311 | 1.281 | veloce |  |
 
 ### B24600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007580; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007580; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24637,7 +24815,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007580; 
 
 ### B24650
 
-Lenta: 20 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.007366; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 20 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.007366; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24686,7 +24864,7 @@ Lenta: 20 righe, veloce: 24 righe (minima inclusa in entrambe); iF5 = -0.007366;
 
 ### B24700
 
-Lenta: 6 righe, veloce: 38 righe (minima inclusa in entrambe); iF5 = -0.007108; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 6 righe, veloce: 38 righe (minima inclusa in entrambe); iF5 = -0.007108; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24735,7 +24913,7 @@ Lenta: 6 righe, veloce: 38 righe (minima inclusa in entrambe); iF5 = -0.007108; 
 
 ### B24750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006861; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006861; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24784,7 +24962,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006861; 
 
 ### B24800
 
-Lenta: 10 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.006570; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 10 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.006570; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24833,7 +25011,7 @@ Lenta: 10 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.006570;
 
 ### B24850
 
-Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.006155; transizione: sovrapposte; non crescenti nella tabella: 6.
+Lenta: 35 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.006155; transizione: sovrapposte; righe scartate: 6.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24872,17 +25050,17 @@ Lenta: 37 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.006155; 
 | 33 | 297.219 | 419.206 | 0.907 | lenta |  |
 | 34 | 297.242 | 430.881 | 0.923 | lenta |  |
 | 35 | 297.256 | 442.153 | 0.941 | lenta |  |
-| **36** | **297.255** | **452.945** | **0.964** | lenta |  non crescente in lenta |
-| **37** | **297.245** | **463.229** | **0.990** | lenta |  non crescente in lenta |
+| **36** | **297.255** | **452.945** | **0.964** | lenta |  scartata (non crescente) da lenta |
+| **37** | **297.245** | **463.229** | **0.990** | lenta |  scartata (non crescente) da lenta |
 | 38 | 297.220 | 471.739 | 1.021 | veloce |  |
-| **39** | **297.180** | **479.751** | **1.058** | veloce |  non crescente in veloce |
-| **40** | **297.150** | **486.633** | **1.088** | veloce |  non crescente in veloce |
-| **41** | **297.136** | **493.015** | **1.110** | veloce |  non crescente in veloce |
-| **42** | **297.130** | **498.591** | **1.126** | veloce |  non crescente in veloce |
+| **39** | **297.180** | **479.751** | **1.058** | veloce |  scartata (non crescente) da veloce |
+| **40** | **297.150** | **486.633** | **1.088** | veloce |  scartata (non crescente) da veloce |
+| **41** | **297.136** | **493.015** | **1.110** | veloce |  scartata (non crescente) da veloce |
+| **42** | **297.130** | **498.591** | **1.126** | veloce |  scartata (non crescente) da veloce |
 
 ### B24900
 
-Lenta: 32 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.006528; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 32 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.006528; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24931,7 +25109,7 @@ Lenta: 32 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.006528;
 
 ### B24950
 
-Lenta: 21 righe, veloce: 23 righe (minima inclusa in entrambe); iF5 = -0.005585; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 21 righe, veloce: 23 righe (minima inclusa in entrambe); iF5 = -0.005585; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -24980,7 +25158,7 @@ Lenta: 21 righe, veloce: 23 righe (minima inclusa in entrambe); iF5 = -0.005585;
 
 ### B25000
 
-Lenta: 36 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.006100; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 36 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.006100; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25029,7 +25207,7 @@ Lenta: 36 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.006100; 
 
 ### B25050
 
-Lenta: 8 righe, veloce: 36 righe (minima inclusa in entrambe); iF5 = -0.006104; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 8 righe, veloce: 36 righe (minima inclusa in entrambe); iF5 = -0.006104; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25078,7 +25256,7 @@ Lenta: 8 righe, veloce: 36 righe (minima inclusa in entrambe); iF5 = -0.006104; 
 
 ### B25100
 
-Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.007667; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.007667; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25127,7 +25305,7 @@ Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.007667;
 
 ### B25150
 
-Lenta: 30 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.008097; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 30 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.008097; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25176,7 +25354,7 @@ Lenta: 30 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.008097;
 
 ### B25200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006076; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006076; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25225,7 +25403,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006076; 
 
 ### B25250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005281; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005281; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25274,7 +25452,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005281; 
 
 ### B25300
 
-Lenta: 34 righe, veloce: 10 righe (minima inclusa in entrambe); iF5 = -0.002983; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 34 righe, veloce: 10 righe (minima inclusa in entrambe); iF5 = -0.002983; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25323,7 +25501,7 @@ Lenta: 34 righe, veloce: 10 righe (minima inclusa in entrambe); iF5 = -0.002983;
 
 ### B25350
 
-Lenta: 33 righe, veloce: 11 righe (minima inclusa in entrambe); iF5 = -0.002666; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 33 righe, veloce: 11 righe (minima inclusa in entrambe); iF5 = -0.002666; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25372,7 +25550,7 @@ Lenta: 33 righe, veloce: 11 righe (minima inclusa in entrambe); iF5 = -0.002666;
 
 ### B25400
 
-Lenta: 21 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.004973; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 21 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.004973; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25421,7 +25599,7 @@ Lenta: 21 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.004973;
 
 ### B25450
 
-Lenta: 31 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.004681; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 31 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.004681; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25470,7 +25648,7 @@ Lenta: 31 righe, veloce: 12 righe (minima inclusa in entrambe); iF5 = -0.004681;
 
 ### B25500
 
-Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.007259; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.007259; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25519,7 +25697,7 @@ Lenta: 15 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.007259;
 
 ### B25550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010848; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010848; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25568,7 +25746,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010848; 
 
 ### B25600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.014986; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.014986; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25617,7 +25795,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.014986; 
 
 ### B25650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.023603; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.023603; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25666,7 +25844,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.023603; 
 
 ### B25700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.024075; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.024075; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25715,7 +25893,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.024075; 
 
 ### B25800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.020056; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.020056; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25764,7 +25942,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.020056; 
 
 ### B25850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013030; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013030; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25813,7 +25991,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013030; 
 
 ### B25900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010491; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010491; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25862,7 +26040,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010491; 
 
 ### B25950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009319; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009319; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25911,7 +26089,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009319; 
 
 ### B26000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006171; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006171; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -25960,7 +26138,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006171; 
 
 ### B26050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003542; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003542; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26009,7 +26187,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003542; 
 
 ### B26100
 
-Lenta: 36 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.004763; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 36 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.004763; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26058,7 +26236,7 @@ Lenta: 36 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.004763; 
 
 ### B26150
 
-Lenta: 28 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.004676; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 28 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.004676; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26107,7 +26285,7 @@ Lenta: 28 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.004676;
 
 ### B26200
 
-Lenta: 19 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.006969; transizione: aggiunto; non crescenti nella tabella: 2.
+Lenta: 19 righe, veloce: 23 righe (minima inclusa in entrambe); iF5 = -0.006969; transizione: aggiunto; righe scartate: 2.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26132,8 +26310,8 @@ Lenta: 19 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.006969;
 | 19 | 283.830 | 236.146 | 1.019 | veloce |  punto aggiunto in fondo alla tabella lenta |
 | 20 | 283.866 | 250.549 | 1.052 | veloce |  |
 | 21 | 283.895 | 264.668 | 1.088 | veloce |  |
-| **22** | **283.889** | **278.643** | **1.150** | veloce |  non crescente in veloce |
-| **23** | **283.877** | **291.917** | **1.216** | veloce |  non crescente in veloce |
+| **22** | **283.889** | **278.643** | **1.150** | veloce |  scartata (non crescente) da veloce |
+| **23** | **283.877** | **291.917** | **1.216** | veloce |  scartata (non crescente) da veloce |
 | 24 | 283.911 | 304.949 | 1.238 | veloce |  |
 | 25 | 283.955 | 319.038 | 1.256 | veloce |  |
 | 26 | 284.002 | 331.626 | 1.263 | veloce |  |
@@ -26156,7 +26334,7 @@ Lenta: 19 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.006969;
 
 ### B26250
 
-Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.011046; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.011046; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26205,7 +26383,7 @@ Lenta: 5 righe, veloce: 39 righe (minima inclusa in entrambe); iF5 = -0.011046; 
 
 ### B26300
 
-Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.012780; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.012780; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26254,7 +26432,7 @@ Lenta: 11 righe, veloce: 33 righe (minima inclusa in entrambe); iF5 = -0.012780;
 
 ### B26350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010437; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010437; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26303,7 +26481,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010437; 
 
 ### B26400
 
-Lenta: 30 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.009003; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 30 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.009003; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26352,7 +26530,7 @@ Lenta: 30 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.009003;
 
 ### B26450
 
-Lenta: 28 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.004433; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 28 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.004433; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26401,7 +26579,7 @@ Lenta: 28 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.004433;
 
 ### B26500
 
-Lenta: 22 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.002779; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 22 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.002779; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26450,7 +26628,7 @@ Lenta: 22 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.002779;
 
 ### B26550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003882; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003882; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26499,7 +26677,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003882; 
 
 ### B26600
 
-Lenta: 14 righe, veloce: 30 righe (minima inclusa in entrambe); iF5 = -0.006121; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 14 righe, veloce: 30 righe (minima inclusa in entrambe); iF5 = -0.006121; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26548,7 +26726,7 @@ Lenta: 14 righe, veloce: 30 righe (minima inclusa in entrambe); iF5 = -0.006121;
 
 ### B26650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007946; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007946; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26597,7 +26775,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007946; 
 
 ### B26700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006503; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006503; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26646,7 +26824,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006503; 
 
 ### B26750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006259; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006259; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26695,7 +26873,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006259; 
 
 ### B26800
 
-Lenta: 21 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.008064; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 21 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.008064; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26744,7 +26922,7 @@ Lenta: 21 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.008064;
 
 ### B26850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007696; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007696; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26793,7 +26971,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007696; 
 
 ### B26900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007580; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007580; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26842,7 +27020,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007580; 
 
 ### B26950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008207; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008207; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26891,7 +27069,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008207; 
 
 ### B27000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007304; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007304; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26940,7 +27118,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007304; 
 
 ### B27050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007812; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007812; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -26989,7 +27167,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007812; 
 
 ### B27100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006191; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006191; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27038,7 +27216,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006191; 
 
 ### B27150
 
-Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.006572; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.006572; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27087,7 +27265,7 @@ Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.006572; 
 
 ### B27200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006543; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006543; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27136,7 +27314,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006543; 
 
 ### B27250
 
-Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.008545; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.008545; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27185,7 +27363,7 @@ Lenta: 36 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.008545; 
 
 ### B27300
 
-Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.017185; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.017185; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27234,7 +27412,7 @@ Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.017185; 
 
 ### B27350
 
-Lenta: 39 righe, veloce: 4 righe (minima inclusa in entrambe); iF5 = -0.011742; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 39 righe, veloce: 4 righe (minima inclusa in entrambe); iF5 = -0.011742; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27283,7 +27461,7 @@ Lenta: 39 righe, veloce: 4 righe (minima inclusa in entrambe); iF5 = -0.011742; 
 
 ### B27400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009676; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009676; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27332,7 +27510,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009676; 
 
 ### B27450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006007; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006007; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27381,7 +27559,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006007; 
 
 ### B27500
 
-Lenta: 18 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.006079; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 18 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.006079; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27430,7 +27608,7 @@ Lenta: 18 righe, veloce: 25 righe (minima inclusa in entrambe); iF5 = -0.006079;
 
 ### B27550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004846; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004846; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27479,7 +27657,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004846; 
 
 ### B27600
 
-Lenta: 13 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.003556; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 13 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.003556; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27528,7 +27706,7 @@ Lenta: 13 righe, veloce: 31 righe (minima inclusa in entrambe); iF5 = -0.003556;
 
 ### B27650
 
-Lenta: 27 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.007696; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 27 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.007696; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27577,7 +27755,7 @@ Lenta: 27 righe, veloce: 16 righe (minima inclusa in entrambe); iF5 = -0.007696;
 
 ### B27700
 
-Lenta: 30 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.008662; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 30 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.008662; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27626,7 +27804,7 @@ Lenta: 30 righe, veloce: 13 righe (minima inclusa in entrambe); iF5 = -0.008662;
 
 ### B27750
 
-Lenta: 24 righe, veloce: 19 righe (minima inclusa in entrambe); iF5 = -0.007083; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 24 righe, veloce: 19 righe (minima inclusa in entrambe); iF5 = -0.007083; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27675,7 +27853,7 @@ Lenta: 24 righe, veloce: 19 righe (minima inclusa in entrambe); iF5 = -0.007083;
 
 ### B27800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009049; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009049; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27724,7 +27902,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009049; 
 
 ### B27850
 
-Lenta: 12 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.005333; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 12 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.005333; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27773,7 +27951,7 @@ Lenta: 12 righe, veloce: 32 righe (minima inclusa in entrambe); iF5 = -0.005333;
 
 ### B27900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010710; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010710; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27822,7 +28000,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010710; 
 
 ### B27950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009245; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009245; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27871,7 +28049,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009245; 
 
 ### B28000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007052; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007052; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27920,7 +28098,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007052; 
 
 ### B28050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008109; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008109; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -27969,7 +28147,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008109; 
 
 ### B28100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006199; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006199; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28018,7 +28196,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006199; 
 
 ### B28150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006854; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006854; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28067,7 +28245,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006854; 
 
 ### B28200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011018; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011018; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28116,7 +28294,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011018; 
 
 ### B28250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006369; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006369; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28165,7 +28343,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006369; 
 
 ### B28300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007750; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007750; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28214,7 +28392,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007750; 
 
 ### B28350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007028; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007028; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28263,7 +28441,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007028; 
 
 ### B28400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004426; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004426; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28312,7 +28490,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004426; 
 
 ### B28450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010315; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010315; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28361,7 +28539,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010315; 
 
 ### B28500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007115; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007115; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28410,7 +28588,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007115; 
 
 ### B28550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005200; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005200; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28459,7 +28637,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005200; 
 
 ### B28600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006265; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006265; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28508,7 +28686,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006265; 
 
 ### B28650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007715; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007715; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28557,7 +28735,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007715; 
 
 ### B28700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007133; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007133; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28606,7 +28784,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007133; 
 
 ### B28750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008326; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008326; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28655,7 +28833,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008326; 
 
 ### B28800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011468; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011468; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28704,7 +28882,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011468; 
 
 ### B28850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004489; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004489; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28753,7 +28931,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004489; 
 
 ### B28900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004832; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004832; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28802,7 +28980,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004832; 
 
 ### B28950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004811; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004811; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28851,7 +29029,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004811; 
 
 ### B29000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001061; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001061; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28900,7 +29078,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001061; 
 
 ### B29050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006872; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006872; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28949,7 +29127,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006872; 
 
 ### B29100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004129; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004129; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -28998,7 +29176,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004129; 
 
 ### B29150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.019587; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.019587; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29047,7 +29225,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.019587; 
 
 ### B29200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.018980; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.018980; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29096,7 +29274,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.018980; 
 
 ### B29300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.022172; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.022172; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29145,7 +29323,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.022172; 
 
 ### B29350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008182; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008182; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29194,7 +29372,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008182; 
 
 ### B29400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005743; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005743; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29243,7 +29421,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005743; 
 
 ### B29450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002598; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002598; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29292,7 +29470,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002598; 
 
 ### B29500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001872; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001872; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29341,7 +29519,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001872; 
 
 ### B29550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002060; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002060; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29390,7 +29568,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002060; 
 
 ### B29600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001582; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001582; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29439,7 +29617,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001582; 
 
 ### B29650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005381; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005381; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29488,7 +29666,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005381; 
 
 ### B29700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004460; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004460; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29537,7 +29715,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004460; 
 
 ### B29750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005237; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005237; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29586,7 +29764,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005237; 
 
 ### B29800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003855; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003855; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29635,7 +29813,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003855; 
 
 ### B29850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003210; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003210; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29684,7 +29862,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003210; 
 
 ### B29900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001910; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001910; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29733,7 +29911,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001910; 
 
 ### B29950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002695; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002695; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29782,7 +29960,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002695; 
 
 ### B30000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000977; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000977; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29831,7 +30009,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000977; 
 
 ### B30050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001798; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001798; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29880,7 +30058,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001798; 
 
 ### B30100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011130; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011130; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29929,7 +30107,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011130; 
 
 ### B30150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004122; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004122; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -29978,7 +30156,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004122; 
 
 ### B30200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002893; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002893; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30027,7 +30205,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002893; 
 
 ### B30250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002539; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002539; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30076,7 +30254,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002539; 
 
 ### B30300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007741; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007741; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30125,7 +30303,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007741; 
 
 ### B30350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010264; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010264; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30174,7 +30352,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010264; 
 
 ### B30400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.016665; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.016665; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30223,7 +30401,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.016665; 
 
 ### B30450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010354; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010354; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30272,7 +30450,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010354; 
 
 ### B30500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003906; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003906; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30321,7 +30499,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003906; 
 
 ### B30550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002732; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002732; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30370,7 +30548,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002732; 
 
 ### B30600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000127; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000127; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30419,7 +30597,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000127; 
 
 ### B30650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006919; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006919; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30468,7 +30646,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006919; 
 
 ### B30700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008365; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008365; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30517,7 +30695,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008365; 
 
 ### B30750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006917; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006917; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30566,7 +30744,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006917; 
 
 ### B30800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006341; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006341; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30615,7 +30793,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006341; 
 
 ### B30850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005942; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005942; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30664,7 +30842,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005942; 
 
 ### B30900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006041; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006041; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30713,7 +30891,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006041; 
 
 ### B30950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007232; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007232; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30762,7 +30940,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007232; 
 
 ### B31000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002264; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002264; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30811,7 +30989,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002264; 
 
 ### B31050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001047; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001047; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30860,7 +31038,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001047; 
 
 ### B31100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002432; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002432; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30909,7 +31087,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002432; 
 
 ### B31150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001266; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001266; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -30958,7 +31136,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001266; 
 
 ### B31200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007473; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007473; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31007,7 +31185,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007473; 
 
 ### B31250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006031; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006031; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31056,7 +31234,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006031; 
 
 ### B31300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001770; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001770; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31105,7 +31283,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001770; 
 
 ### B31350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006027; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006027; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31154,7 +31332,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006027; 
 
 ### B31400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002414; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002414; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31203,7 +31381,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002414; 
 
 ### B31450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004649; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004649; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31252,7 +31430,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004649; 
 
 ### B31500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005660; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005660; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31301,7 +31479,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005660; 
 
 ### B31550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002266; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002266; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31350,7 +31528,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002266; 
 
 ### B31600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003231; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003231; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31399,7 +31577,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003231; 
 
 ### B31650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000039; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000039; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31448,7 +31626,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000039; 
 
 ### B31700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000397; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000397; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31497,7 +31675,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000397; 
 
 ### B31750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001974; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001974; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31546,7 +31724,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001974; 
 
 ### B31800
 
-Lenta: 41 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.001016; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 41 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.001016; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31595,7 +31773,7 @@ Lenta: 41 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.001016; 
 
 ### B31850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003876; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003876; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31644,7 +31822,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003876; 
 
 ### B31900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004926; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004926; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31693,7 +31871,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004926; 
 
 ### B31950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001550; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001550; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31742,7 +31920,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001550; 
 
 ### B32000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002845; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002845; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31791,7 +31969,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002845; 
 
 ### B32050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002096; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002096; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31840,7 +32018,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002096; 
 
 ### B32100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007573; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007573; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31889,7 +32067,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007573; 
 
 ### B32150
 
-Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.010532; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.010532; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31938,7 +32116,7 @@ Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.010532; 
 
 ### B32200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009561; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009561; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -31987,7 +32165,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009561; 
 
 ### B32250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010833; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010833; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32036,7 +32214,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010833; 
 
 ### B32300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002905; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002905; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32085,7 +32263,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002905; 
 
 ### B32350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002113; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002113; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32134,7 +32312,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002113; 
 
 ### B32400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006930; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006930; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32183,7 +32361,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006930; 
 
 ### B32450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008695; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008695; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32232,7 +32410,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008695; 
 
 ### B32500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013105; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013105; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32281,7 +32459,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013105; 
 
 ### B32550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013267; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013267; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32330,7 +32508,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.013267; 
 
 ### B32600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008087; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008087; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32379,7 +32557,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008087; 
 
 ### B32650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004250; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004250; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32428,7 +32606,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004250; 
 
 ### B32700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003487; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003487; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32477,7 +32655,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003487; 
 
 ### B32750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001902; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001902; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32526,7 +32704,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001902; 
 
 ### B32800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003494; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003494; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32575,7 +32753,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003494; 
 
 ### B32850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005770; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005770; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32624,7 +32802,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005770; 
 
 ### B32900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004103; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004103; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32673,7 +32851,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004103; 
 
 ### B32950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002947; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002947; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32722,7 +32900,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002947; 
 
 ### B33000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003059; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003059; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32771,7 +32949,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003059; 
 
 ### B33050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000996; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000996; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32820,7 +32998,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000996; 
 
 ### B33100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001705; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001705; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32869,7 +33047,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.001705; 
 
 ### B33150
 
-Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.005078; transizione: sovrapposte; non crescenti nella tabella: 4.
+Lenta: 21 righe, veloce: 18 righe (minima inclusa in entrambe); iF5 = -0.005078; transizione: sovrapposte; righe scartate: 4.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32893,11 +33071,11 @@ Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.005078;
 | 18 | 240.980 | 284.495 | 0.768 | lenta |  |
 | 19 | 241.009 | 301.031 | 0.797 | lenta |  |
 | 20 | 241.028 | 319.536 | 0.834 | lenta |  |
-| **21** | **241.023** | **337.348** | **0.884** | lenta |  non crescente in lenta |
+| **21** | **241.023** | **337.348** | **0.884** | lenta |  scartata (non crescente) da lenta |
 | 22 | 241.048 | 355.655 | 0.917 | lenta |  |
 | 23 | 240.874 | 368.110 | 1.074 | veloce |  |
-| **24** | **240.865** | **385.245** | **1.131** | veloce |  non crescente in veloce |
-| **25** | **240.870** | **402.599** | **1.177** | veloce |  non crescente in veloce |
+| **24** | **240.865** | **385.245** | **1.131** | veloce |  scartata (non crescente) da veloce |
+| **25** | **240.870** | **402.599** | **1.177** | veloce |  scartata (non crescente) da veloce |
 | 26 | 240.906 | 420.404 | 1.197 | veloce |  |
 | 27 | 240.942 | 437.802 | 1.215 | veloce |  |
 | 28 | 240.978 | 454.872 | 1.231 | veloce |  |
@@ -32907,7 +33085,7 @@ Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.005078;
 | 32 | 241.111 | 519.766 | 1.283 | veloce |  |
 | 33 | 241.139 | 533.613 | 1.294 | veloce |  |
 | 34 | 241.162 | 545.083 | 1.302 | veloce |  |
-| **35** | **241.154** | **541.220** | **1.299** | veloce |  non crescente in veloce |
+| **35** | **241.154** | **541.220** | **1.299** | veloce |  scartata (non crescente) da veloce |
 | 36 | 241.174 | 551.118 | 1.306 | veloce |  |
 | 37 | 241.193 | 560.427 | 1.312 | veloce |  |
 | 38 | 241.210 | 568.855 | 1.317 | veloce |  |
@@ -32918,7 +33096,7 @@ Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.005078;
 
 ### B33200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005636; transizione: una_sola; non crescenti nella tabella: 2.
+Lenta: 40 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005636; transizione: una_sola; righe scartate: 2.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -32956,18 +33134,18 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005636; 
 | 32 | 241.551 | 512.456 | 0.770 | lenta |  |
 | 33 | 241.600 | 525.629 | 0.768 | lenta |  |
 | 34 | 241.638 | 536.456 | 0.768 | lenta |  |
-| **35** | **241.625** | **532.774** | **0.768** | lenta |  non crescente in lenta |
+| **35** | **241.625** | **532.774** | **0.768** | lenta |  scartata (non crescente) da lenta |
 | 36 | 241.658 | 542.344 | 0.768 | lenta |  |
 | 37 | 241.688 | 551.489 | 0.768 | lenta |  |
 | 38 | 241.715 | 560.337 | 0.770 | lenta |  |
 | 39 | 241.740 | 568.932 | 0.771 | lenta |  |
 | 40 | 241.769 | 577.086 | 0.771 | lenta |  |
 | 41 | 241.779 | 580.959 | 0.772 | lenta |  |
-| **42** | **241.778** | **582.115** | **0.774** | lenta |  non crescente in lenta |
+| **42** | **241.778** | **582.115** | **0.774** | lenta |  scartata (non crescente) da lenta |
 
 ### B33250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008251; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008251; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33005,7 +33183,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008251; 
 | 32 | 241.557 | 529.538 | 0.591 | lenta |  |
 | 33 | 241.613 | 544.146 | 0.590 | lenta |  |
 | 34 | 241.657 | 555.702 | 0.589 | lenta |  |
-| **35** | **241.642** | **551.701** | **0.590** | lenta |  non crescente in lenta |
+| **35** | **241.642** | **551.701** | **0.590** | lenta |  scartata (non crescente) da lenta |
 | 36 | 241.680 | 561.952 | 0.589 | lenta |  |
 | 37 | 241.716 | 571.730 | 0.589 | lenta |  |
 | 38 | 241.747 | 580.654 | 0.589 | lenta |  |
@@ -33016,7 +33194,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008251; 
 
 ### B33300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006267; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006267; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33054,7 +33232,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006267; 
 | 32 | 241.432 | 529.529 | 0.554 | lenta |  |
 | 33 | 241.492 | 544.189 | 0.552 | lenta |  |
 | 34 | 241.538 | 555.700 | 0.550 | lenta |  |
-| **35** | **241.523** | **551.699** | **0.551** | lenta |  non crescente in lenta |
+| **35** | **241.523** | **551.699** | **0.551** | lenta |  scartata (non crescente) da lenta |
 | 36 | 241.564 | 561.962 | 0.549 | lenta |  |
 | 37 | 241.602 | 571.766 | 0.548 | lenta |  |
 | 38 | 241.637 | 580.726 | 0.547 | lenta |  |
@@ -33065,7 +33243,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006267; 
 
 ### B33350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005106; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005106; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33103,7 +33281,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005106; 
 | 32 | 241.362 | 529.422 | 0.494 | lenta |  |
 | 33 | 241.424 | 543.855 | 0.492 | lenta |  |
 | 34 | 241.474 | 555.381 | 0.491 | lenta |  |
-| **35** | **241.457** | **551.419** | **0.491** | lenta |  non crescente in lenta |
+| **35** | **241.457** | **551.419** | **0.491** | lenta |  scartata (non crescente) da lenta |
 | 36 | 241.501 | 561.587 | 0.490 | lenta |  |
 | 37 | 241.541 | 571.276 | 0.489 | lenta |  |
 | 38 | 241.578 | 580.106 | 0.489 | lenta |  |
@@ -33114,7 +33292,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005106; 
 
 ### B33400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004241; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004241; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33152,7 +33330,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004241; 
 | 32 | 241.201 | 529.534 | 0.515 | lenta |  |
 | 33 | 241.273 | 543.845 | 0.512 | lenta |  |
 | 34 | 241.325 | 555.695 | 0.511 | lenta |  |
-| **35** | **241.308** | **551.701** | **0.511** | lenta |  non crescente in lenta |
+| **35** | **241.308** | **551.701** | **0.511** | lenta |  scartata (non crescente) da lenta |
 | 36 | 241.353 | 561.955 | 0.510 | lenta |  |
 | 37 | 241.393 | 571.726 | 0.510 | lenta |  |
 | 38 | 241.429 | 580.650 | 0.509 | lenta |  |
@@ -33163,7 +33341,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004241; 
 
 ### B33450
 
-Lenta: 22 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.005286; transizione: aggiunto; non crescenti nella tabella: 1.
+Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.005286; transizione: aggiunto; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33201,7 +33379,7 @@ Lenta: 22 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.005286;
 | 32 | 239.693 | 529.526 | 1.131 | veloce |  |
 | 33 | 239.730 | 543.661 | 1.132 | veloce |  |
 | 34 | 239.763 | 555.695 | 1.132 | veloce |  |
-| **35** | **239.752** | **551.709** | **1.132** | veloce |  non crescente in veloce |
+| **35** | **239.752** | **551.709** | **1.132** | veloce |  scartata (non crescente) da veloce |
 | 36 | 239.780 | 561.963 | 1.132 | veloce |  |
 | 37 | 239.811 | 571.726 | 1.128 | veloce |  |
 | 38 | 239.832 | 580.653 | 1.130 | veloce |  |
@@ -33212,7 +33390,7 @@ Lenta: 22 righe, veloce: 22 righe (minima inclusa in entrambe); iF5 = -0.005286;
 
 ### B33500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003504; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003504; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33250,7 +33428,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003504; 
 | 32 | 240.063 | 529.525 | 0.741 | lenta |  |
 | 33 | 240.094 | 543.549 | 0.746 | lenta |  |
 | 34 | 240.122 | 555.698 | 0.749 | lenta |  |
-| **35** | **240.113** | **551.697** | **0.748** | lenta |  non crescente in lenta |
+| **35** | **240.113** | **551.697** | **0.748** | lenta |  scartata (non crescente) da lenta |
 | 36 | 240.134 | 561.968 | 0.752 | lenta |  |
 | 37 | 240.154 | 571.725 | 0.756 | lenta |  |
 | 38 | 240.169 | 580.649 | 0.761 | lenta |  |
@@ -33261,7 +33439,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003504; 
 
 ### B33550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003363; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003363; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33299,7 +33477,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003363; 
 | 32 | 240.135 | 521.849 | 0.588 | lenta |  |
 | 33 | 240.179 | 535.643 | 0.590 | lenta |  |
 | 34 | 240.214 | 547.492 | 0.593 | lenta |  |
-| **35** | **240.202** | **543.568** | **0.592** | lenta |  non crescente in lenta |
+| **35** | **240.202** | **543.568** | **0.592** | lenta |  scartata (non crescente) da lenta |
 | 36 | 240.232 | 553.619 | 0.594 | lenta |  |
 | 37 | 240.259 | 563.181 | 0.597 | lenta |  |
 | 38 | 240.283 | 571.938 | 0.599 | lenta |  |
@@ -33310,7 +33488,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003363; 
 
 ### B33600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002864; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002864; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33348,7 +33526,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002864; 
 | 32 | 239.934 | 529.527 | 0.653 | lenta |  |
 | 33 | 239.982 | 543.768 | 0.653 | lenta |  |
 | 34 | 240.021 | 555.692 | 0.653 | lenta |  |
-| **35** | **240.008** | **551.693** | **0.653** | lenta |  non crescente in lenta |
+| **35** | **240.008** | **551.693** | **0.653** | lenta |  scartata (non crescente) da lenta |
 | 36 | 240.048 | 561.959 | 0.651 | lenta |  |
 | 37 | 240.078 | 571.724 | 0.651 | lenta |  |
 | 38 | 240.106 | 580.652 | 0.652 | lenta |  |
@@ -33359,7 +33537,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002864; 
 
 ### B33650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000352; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000352; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33397,7 +33575,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000352; 
 | 32 | 239.756 | 529.582 | 0.551 | lenta |  |
 | 33 | 239.808 | 543.969 | 0.550 | lenta |  |
 | 34 | 239.850 | 555.696 | 0.550 | lenta |  |
-| **35** | **239.836** | **551.716** | **0.550** | lenta |  non crescente in lenta |
+| **35** | **239.836** | **551.716** | **0.550** | lenta |  scartata (non crescente) da lenta |
 | 36 | 239.871 | 561.929 | 0.550 | lenta |  |
 | 37 | 239.903 | 571.655 | 0.551 | lenta |  |
 | 38 | 239.931 | 580.541 | 0.551 | lenta |  |
@@ -33408,7 +33586,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.000352; 
 
 ### B33700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003179; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003179; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33446,7 +33624,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003179; 
 | 32 | 239.521 | 529.423 | 0.676 | lenta |  |
 | 33 | 239.574 | 543.707 | 0.675 | lenta |  |
 | 34 | 239.616 | 555.017 | 0.674 | lenta |  |
-| **35** | **239.602** | **551.154** | **0.674** | lenta |  non crescente in lenta |
+| **35** | **239.602** | **551.154** | **0.674** | lenta |  scartata (non crescente) da lenta |
 | 36 | 239.639 | 561.026 | 0.674 | lenta |  |
 | 37 | 239.673 | 570.322 | 0.673 | lenta |  |
 | 38 | 239.703 | 578.707 | 0.673 | lenta |  |
@@ -33457,7 +33635,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003179; 
 
 ### B33750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002575; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002575; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33495,7 +33673,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002575; 
 | 32 | 239.236 | 529.423 | 0.705 | lenta |  |
 | 33 | 239.282 | 543.692 | 0.708 | lenta |  |
 | 34 | 239.319 | 555.014 | 0.709 | lenta |  |
-| **35** | **239.306** | **551.142** | **0.709** | lenta |  non crescente in lenta |
+| **35** | **239.306** | **551.142** | **0.709** | lenta |  scartata (non crescente) da lenta |
 | 36 | 239.348 | 561.025 | 0.707 | lenta |  |
 | 37 | 239.379 | 570.324 | 0.708 | lenta |  |
 | 38 | 239.406 | 578.707 | 0.709 | lenta |  |
@@ -33506,7 +33684,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002575; 
 
 ### B33800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002461; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002461; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33544,7 +33722,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002461; 
 | 32 | 238.864 | 529.424 | 0.775 | lenta |  |
 | 33 | 238.906 | 543.601 | 0.777 | lenta |  |
 | 34 | 238.940 | 555.018 | 0.779 | lenta |  |
-| **35** | **238.929** | **551.150** | **0.778** | lenta |  non crescente in lenta |
+| **35** | **238.929** | **551.150** | **0.778** | lenta |  scartata (non crescente) da lenta |
 | 36 | 238.958 | 561.022 | 0.779 | lenta |  |
 | 37 | 238.987 | 570.320 | 0.780 | lenta |  |
 | 38 | 239.012 | 578.706 | 0.781 | lenta |  |
@@ -33555,7 +33733,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.002461; 
 
 ### V00000
 
-Lenta: 10 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.011401; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 10 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.011401; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33604,7 +33782,7 @@ Lenta: 10 righe, veloce: 34 righe (minima inclusa in entrambe); iF5 = -0.011401;
 
 ### V00050
 
-Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.011985; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.011985; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33653,7 +33831,7 @@ Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.011985; 
 
 ### V00100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011387; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011387; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33702,7 +33880,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.011387; 
 
 ### V00150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009125; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009125; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33751,7 +33929,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009125; 
 
 ### V00200
 
-Lenta: 37 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.011971; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 37 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.011971; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33800,7 +33978,7 @@ Lenta: 37 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.011971; 
 
 ### V00250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008858; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008858; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33849,7 +34027,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008858; 
 
 ### V00300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009809; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009809; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33898,7 +34076,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009809; 
 
 ### V00350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012322; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012322; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33947,7 +34125,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.012322; 
 
 ### V00450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010365; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010365; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -33996,7 +34174,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.010365; 
 
 ### V00500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009476; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009476; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34045,7 +34223,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.009476; 
 
 ### V00550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005941; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005941; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34094,7 +34272,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005941; 
 
 ### V00600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007641; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007641; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34143,7 +34321,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007641; 
 
 ### V00650
 
-Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.007310; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.007310; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34192,7 +34370,7 @@ Lenta: 41 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.007310; 
 
 ### V00700
 
-Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.008006; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.008006; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34241,7 +34419,7 @@ Lenta: 35 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.008006; 
 
 ### V00750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008578; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008578; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34290,7 +34468,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.008578; 
 
 ### V00800
 
-Lenta: 29 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.005831; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 29 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.005831; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34339,7 +34517,7 @@ Lenta: 29 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.005831;
 
 ### V00850
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006292; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006292; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34388,7 +34566,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006292; 
 
 ### V00900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005619; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005619; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34437,7 +34615,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005619; 
 
 ### V00950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006098; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006098; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34486,7 +34664,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006098; 
 
 ### V01000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007658; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007658; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34535,7 +34713,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007658; 
 
 ### V01050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007471; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007471; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34584,7 +34762,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007471; 
 
 ### V01100
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006818; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006818; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34633,7 +34811,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006818; 
 
 ### V01150
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005742; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005742; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34682,7 +34860,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005742; 
 
 ### V01200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005638; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005638; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34731,7 +34909,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005638; 
 
 ### V01250
 
-Lenta: 37 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.006095; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 37 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.006095; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34780,7 +34958,7 @@ Lenta: 37 righe, veloce: 7 righe (minima inclusa in entrambe); iF5 = -0.006095; 
 
 ### V01300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005286; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005286; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34829,7 +35007,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005286; 
 
 ### V01350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005137; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005137; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34878,7 +35056,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005137; 
 
 ### V01400
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004453; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004453; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34927,7 +35105,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004453; 
 
 ### V01450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005599; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005599; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -34976,7 +35154,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005599; 
 
 ### V01500
 
-Lenta: 30 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.005914; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 30 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.005914; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35025,7 +35203,7 @@ Lenta: 30 righe, veloce: 14 righe (minima inclusa in entrambe); iF5 = -0.005914;
 
 ### V01550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005897; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005897; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35074,7 +35252,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005897; 
 
 ### V01600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006956; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006956; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35123,7 +35301,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006956; 
 
 ### V01650
 
-Lenta: 38 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.005178; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 38 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.005178; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35172,7 +35350,7 @@ Lenta: 38 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.005178; 
 
 ### V01700
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004789; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004789; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35221,7 +35399,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004789; 
 
 ### V01750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004835; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004835; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35270,7 +35448,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004835; 
 
 ### V01800
 
-Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.004601; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.004601; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35319,7 +35497,7 @@ Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.004601; 
 
 ### V01850
 
-Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.003890; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.003890; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35368,7 +35546,7 @@ Lenta: 39 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.003890; 
 
 ### V01900
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004928; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004928; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35417,7 +35595,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004928; 
 
 ### V01950
 
-Lenta: 14 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.005009; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 14 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.005009; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35466,7 +35644,7 @@ Lenta: 14 righe, veloce: 29 righe (minima inclusa in entrambe); iF5 = -0.005009;
 
 ### V02000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004613; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004613; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35515,7 +35693,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004613; 
 
 ### V02050
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005497; transizione: una_sola; non crescenti nella tabella: 1.
+Lenta: 41 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005497; transizione: una_sola; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35559,12 +35737,12 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005497; 
 | 38 | 388.721 | 27.156 | 0.570 | lenta |  |
 | 39 | 388.727 | 27.429 | 0.572 | lenta |  |
 | 40 | 388.733 | 27.680 | 0.573 | lenta |  |
-| **41** | **388.732** | **27.955** | **0.579** | lenta |  non crescente in lenta |
+| **41** | **388.732** | **27.955** | **0.579** | lenta |  scartata (non crescente) da lenta |
 | 42 | 388.739 | 28.192 | 0.580 | lenta |  |
 
 ### V02100
 
-Lenta: 36 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.005503; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 36 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.005503; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35613,7 +35791,7 @@ Lenta: 36 righe, veloce: 8 righe (minima inclusa in entrambe); iF5 = -0.005503; 
 
 ### V02150
 
-Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.005806; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.005806; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35662,7 +35840,7 @@ Lenta: 22 righe, veloce: 21 righe (minima inclusa in entrambe); iF5 = -0.005806;
 
 ### V02200
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006389; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006389; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35711,7 +35889,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006389; 
 
 ### V02250
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005602; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005602; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35760,7 +35938,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005602; 
 
 ### V02300
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004498; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004498; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35809,7 +35987,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004498; 
 
 ### V02350
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006209; transizione: una_sola; non crescenti nella tabella: 3.
+Lenta: 39 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006209; transizione: una_sola; righe scartate: 3.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35852,13 +36030,13 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006209; 
 | 37 | 386.879 | 19.666 | 0.674 | lenta |  |
 | 38 | 386.879 | 19.738 | 0.676 | lenta |  |
 | 39 | 386.879 | 19.794 | 0.678 | lenta |  |
-| **40** | **386.879** | **19.851** | **0.680** | lenta |  non crescente in lenta |
-| **41** | **386.879** | **19.889** | **0.682** | lenta |  non crescente in lenta |
-| **42** | **386.879** | **19.935** | **0.683** | lenta |  non crescente in lenta |
+| **40** | **386.879** | **19.851** | **0.680** | lenta |  scartata (non crescente) da lenta |
+| **41** | **386.879** | **19.889** | **0.682** | lenta |  scartata (non crescente) da lenta |
+| **42** | **386.879** | **19.935** | **0.683** | lenta |  scartata (non crescente) da lenta |
 
 ### V02400
 
-Lenta: 38 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.006232; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 38 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.006232; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35907,7 +36085,7 @@ Lenta: 38 righe, veloce: 6 righe (minima inclusa in entrambe); iF5 = -0.006232; 
 
 ### V02450
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005375; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005375; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -35956,7 +36134,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005375; 
 
 ### V02500
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006280; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006280; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -36005,7 +36183,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006280; 
 
 ### V02550
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005236; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005236; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -36054,7 +36232,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005236; 
 
 ### V02600
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003601; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003601; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -36103,7 +36281,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.003601; 
 
 ### V02650
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007065; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007065; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -36152,7 +36330,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007065; 
 
 ### V02700
 
-Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.005726; transizione: sovrapposte; non crescenti nella tabella: 0.
+Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.005726; transizione: sovrapposte; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -36201,7 +36379,7 @@ Lenta: 38 righe, veloce: 5 righe (minima inclusa in entrambe); iF5 = -0.005726; 
 
 ### V02750
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004790; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004790; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -36250,7 +36428,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.004790; 
 
 ### V02800
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005283; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005283; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -36299,7 +36477,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.005283; 
 
 ### V02850
 
-Lenta: 40 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.004798; transizione: sovrapposte; non crescenti nella tabella: 1.
+Lenta: 40 righe, veloce: 2 righe (minima inclusa in entrambe); iF5 = -0.004798; transizione: sovrapposte; righe scartate: 1.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -36316,7 +36494,7 @@ Lenta: 40 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.004798; 
 | 11 | 383.325 | 10.068 | 0.882 | lenta |  |
 | 12 | 383.326 | 11.095 | 0.971 | lenta |  |
 | 13 | 383.326 | 11.996 | 1.049 | veloce |  |
-| **14** | **383.292** | **12.407** | **1.190** | veloce |  non crescente in veloce |
+| **14** | **383.292** | **12.407** | **1.190** | veloce |  scartata (non crescente) da veloce |
 | 15 | 383.476 | 12.944 | 0.785 | lenta |  |
 | 16 | 383.628 | 13.480 | 0.605 | lenta |  |
 | 17 | 383.830 | 13.918 | 0.448 | lenta |  |
@@ -36348,7 +36526,7 @@ Lenta: 40 righe, veloce: 3 righe (minima inclusa in entrambe); iF5 = -0.004798; 
 
 ### V02900
 
-Lenta: 29 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.005416; transizione: aggiunto; non crescenti nella tabella: 0.
+Lenta: 29 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.005416; transizione: aggiunto; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -36397,7 +36575,7 @@ Lenta: 29 righe, veloce: 15 righe (minima inclusa in entrambe); iF5 = -0.005416;
 
 ### V02950
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006116; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006116; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|
@@ -36446,7 +36624,7 @@ Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.006116; 
 
 ### V03000
 
-Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007480; transizione: una_sola; non crescenti nella tabella: 0.
+Lenta: 42 righe, veloce: 1 righe (minima inclusa in entrambe); iF5 = -0.007480; transizione: una_sola; righe scartate: 0.
 
 | Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |
 |--:|--:|--:|--:|---|---|

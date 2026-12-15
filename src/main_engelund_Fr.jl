@@ -10,8 +10,8 @@
     - γ_den = Q² / (g Ω² (-iF5)), con iF5 pendenza del FONDO (talweg) su stencil ±2 sezioni (const stencil_F5),
       negativa verso valle, ridotta agli estremi dell'asta, indipendente dallo scalino;
     - numero di Froude Fr = Q / (Ω √(g Ω / W)), che divide le righe fra tabella lenta e veloce;
-    - nessuno scarto di righe per livello non crescente: le righe con WSE non crescente DENTRO una
-      tabella sono tenute e segnalate (avvisi.txt, report.md).
+    - righe con WSE non crescente DENTRO una tabella (lenta o veloce, in ordine di scalino): SCARTATE da quella
+      tabella e segnalate (avvisi.txt, report.md, crocette grigie nei grafici), vedi scarta_non_crescenti.
     Righe con Q = 0 (riga iniziale vuota di BASEMENT): escluse e contate. Righe con Q ≠ 0 e Ω_Engelund = 0:
     non si ricostruiscono, elenco in righe_asciutte.md e arresto.
     Riga minima (fondo + h_dry, Ks = Ks_dry) in ENTRAMBE le tabelle.
@@ -165,6 +165,27 @@ function allarga_stencil(talweg, s, j, h0, i_media)
     return -abs(i_media), n, true
 end
 
+#= RIGHE NON CRESCENTI
+    tab: una tabella (lenta o veloce) in ordine di scalino, con la riga minima in testa. Una riga è tenuta solo
+    se il suo WSE supera quello di tutte le righe tenute prima (quindi anche della riga minima); le altre sono
+    scartate, perché nel modello 1D il livello deve crescere strettamente lungo la tabella (derivate _s finite e
+    positive). Restituisce la tabella ripulita e l'elenco delle righe scartate (NamedTuple).
+=#
+function scarta_non_crescenti(tab, nome)
+    tieni = trues(nrow(tab))
+    scartate = NamedTuple[]
+    wmax = -Inf
+    for i in 1:nrow(tab)
+        if tab.WSE[i] > wmax
+            wmax = tab.WSE[i]
+        else
+            tieni[i] = false
+            push!(scartate, (tabella = nome, scalino = tab.scalino[i], WSE = tab.WSE[i], Q = tab.Q[i], Fr = tab.Fr[i], WSE_max = wmax))
+        end
+    end
+    return tab[tieni, :], scartate
+end
+
 #= ZONA DI TRANSIZIONE
     Se le due tabelle (escluse le righe minime) non si sovrappongono in WSE, cioè il WSE minimo della superiore
     è maggiore del WSE massimo dell'inferiore, resta una fascia di livelli non coperta. Il punto più basso della
@@ -309,17 +330,18 @@ function process_reach(nomi, s, dati, geo, z_argine)
         t.aggiunta = falses(nrow(t))
         lenta = t[t.regime .== :lenta, :]
         veloce = vcat(t[1:1, :], t[t.regime .== :veloce, :])
+        # righe non crescenti scartate PRIMA della zona di transizione: il punto aggiunto viene da righe tenute
+        lenta, sc_L = scarta_non_crescenti(lenta, "lenta")
+        veloce, sc_V = scarta_non_crescenti(veloce, "veloce")
+        scartate = vcat(sc_L, sc_V)
+        for c in scartate
+            push!(avvisi, @sprintf("%-6s scalino %2d  WSE=%8.3f  Q=%7.3f  Fr=%.3f  livello non crescente nella tabella %s (max precedente %.3f): riga SCARTATA",
+                n, c.scalino, c.WSE, c.Q, c.Fr, c.tabella, c.WSE_max))
+        end
         lenta, veloce, esito = transizione(lenta, veloce)
         for tab in (lenta, veloce)
             for c in ("Ω", "β", "γ_den", "W", "RH", "ΔQ", "Fr")
                 tab[!, c*"_s"] = slope(tab[!, c], tab.WSE)
-            end
-        end
-        for (nm, tb) in (("lenta", lenta), ("veloce", veloce))
-            for i in 2:nrow(tb)
-                tb.WSE[i] > maximum(tb.WSE[1:i-1]) && continue
-                push!(avvisi, @sprintf("%-6s scalino %2d  WSE=%8.3f  Q=%7.3f  Fr=%.3f  livello non crescente nella tabella %s (riga tenuta)",
-                    n, tb.scalino[i], tb.WSE[i], tb.Q[i], tb.Fr[i], nm))
             end
         end
         esito.stato == :aggiunto && push!(avvisi, @sprintf("%-6s punto aggiunto in fondo alla tabella %s: scalino %d, ΔWSE = %.3f m",
@@ -327,7 +349,7 @@ function process_reach(nomi, s, dati, geo, z_argine)
         for k in findall(.!t.minima)
             Ks_lim[1] <= t.Ks[k] <= Ks_lim[2] || push!(avvisi, @sprintf("%-6s WSE=%8.3f  Q=%7.3f  Ks=%.2f", n, t.WSE[k], t.Q[k], t.Ks[k]))
         end
-        res[n] = (t = t, lenta = lenta, veloce = veloce, esito = esito, iF5 = Sj)
+        res[n] = (t = t, lenta = lenta, veloce = veloce, esito = esito, iF5 = Sj, scartate = scartate)
     end
     geometria = DataFrame("local_slope" => local_slope, "x_coord_[m]" => s, "talweg_[m]" => talweg,
         "argine_dx_[m]" => [z_argine[n*"_dx"] for n in nomi], "argine_sx_[m]" => [z_argine[n*"_sx"] for n in nomi])
@@ -381,7 +403,8 @@ end
 #= GRAFICO DI UNA SEZIONE
     Sezione inclinata con i livelli degli scalini, poi le grandezze in funzione del livello. Lenta in
     blu, veloce in rosso. La riga minima (primo punto di ogni tabella) NON è collegata agli altri punti: rombo
-    vuoto. Il punto aggiunto nella zona di transizione ha una stella vuota. Se le due tabelle non si raccordano
+    vuoto. Il punto aggiunto nella zona di transizione ha una stella vuota. Le righe scartate perché non crescenti
+    sono crocette grigie. Se le due tabelle non si raccordano
     (sovrapposte), l'ultimo punto della lenta e il primo della
     veloce sono uniti da una linea grigia tratteggiata. Nove riquadri (3×3); la pendenza iF5 non è tracciata.
 =#
@@ -399,6 +422,8 @@ function plot_section(r, n, geo, path)
             any(mn) && scatter!(p, x[mn], tab.WSE[mn]; color = :white, markerstrokecolor = c, marker = :diamond, ms = 4.5)
             any(ag) && scatter!(p, x[ag], tab.WSE[ag]; color = :white, markerstrokecolor = c, marker = :star5, ms = 6)
         end
+        sc = findall(in(Set(c.scalino for c in r.scartate)), r.t.scalino)
+        isempty(sc) || scatter!(p, r.t[sc, col], r.t.WSE[sc]; color = :gray40, marker = :xcross, ms = 3.5)
         if !any(L.aggiunta) && !any(V.aggiunta) && nrow(L) > 1 && nrow(V) > 1
             plot!(p, [L[end, col], V[2, col]], [L.WSE[end], V.WSE[2]]; color = :gray50, ls = :dot, lw = 1)
         end
@@ -420,7 +445,7 @@ function plot_section(r, n, geo, path)
         pannello(:Fr, "Numero di Froude (tratt.: Fr = 1)", "Fr [-]"; vline1 = true),
     ]
     fig = plot(pannelli...; layout = (3, 3), size = (1300, 1100), left_margin = 4mm, bottom_margin = 3mm,
-               plot_title = "$n - Engelund (blu: lenta, rosso: veloce; rombo vuoto: riga minima; stella: punto aggiunto)", plot_titlefontsize = 10)
+               plot_title = "$n - Engelund (blu: lenta, rosso: veloce; rombo vuoto: riga minima; stella: punto aggiunto; x grigia: scartata)", plot_titlefontsize = 10)
     savefig(fig, path)
 end
 
@@ -439,13 +464,8 @@ function scrivi_report(path, caso, tutte, nomi_ord, avvisi, nQ0, allargate)
     stato(n) = tutte[n].esito.stato
     sovr = [n for n in nomi_ord if stato(n) == :sovrapposte]
     agg = [n for n in nomi_ord if stato(n) == :aggiunto]
-    # righe non crescenti: dentro la tabella (come scritta) e globali (senza cambio di regime)
-    dentro = Dict{String,Vector{Tuple{String,Int}}}()
-    for n in nomi_ord, (nm, tb) in (("lenta", tutte[n].lenta), ("veloce", tutte[n].veloce))
-        for i in 2:nrow(tb)
-            tb.WSE[i] > maximum(tb.WSE[1:i-1]) || push!(get!(dentro, n, Tuple{String,Int}[]), (nm, tb.scalino[i]))
-        end
-    end
+    # righe non crescenti: dentro la tabella (scartate) e globali (senza cambio di regime)
+    dentro = Dict(n => [(c.tabella, c.scalino) for c in tutte[n].scartate] for n in nomi_ord if !isempty(tutte[n].scartate))
     senza = NamedTuple[]
     cambio = 0
     for n in nomi_ord
@@ -481,13 +501,13 @@ function scrivi_report(path, caso, tutte, nomi_ord, avvisi, nQ0, allargate)
             - Sezioni con sola lenta: **$(length(soloL))**; sola veloce (nessuna riga lenta BASEMENT): **$(length(soloV))**; entrambe: **$(length(entr))**
             - Zona di transizione (una tabella sopra l'altra): punto **aggiunto** in **$(length(agg))** sezioni; tabelle **sovrapposte** in WSE (nessun buco, nulla da aggiungere): **$(length(sovr))**; una sola tabella con righe BASEMENT: **$(length(soloL) + length(soloV))**
             - Sezioni con iF5 ≥ 0 a ±$stencil_F5 (stencil allargato, vedi sotto): **$(length(allargate))**, di cui con fallback alla pendenza media dell'asta: **$(count(c -> c.fallback, allargate))**
-            - Righe con WSE non crescente DENTRO la propria tabella (tenute): **$ndentro** in $(length(dentro)) sezioni
+            - Righe con WSE non crescente DENTRO la propria tabella, **scartate** (elenco sotto e in avvisi.txt): **$ndentro** in $(length(dentro)) sezioni
             - Righe in cui il livello non supera il massimo precedente (scalini BASEMENT, ordine di scalino): **$(length(senza) + cambio)**,
               di cui con cambio di regime rispetto alla riga del massimo: **$cambio**, **senza** cambio di regime: **$(length(senza))**
 
             ## Sezioni in evidenza
 
-            | Sezione | Righe lente | Righe veloci | Transizione | Non crescenti nella tabella |
+            | Sezione | Righe lente | Righe veloci | Transizione | Scartate (non crescenti) |
             |---|--:|--:|---|--:|""")
         for n in SEZ_EVIDENZA
             n in nomi_ord || continue
@@ -511,6 +531,16 @@ function scrivi_report(path, caso, tutte, nomi_ord, avvisi, nQ0, allargate)
                 println(io, @sprintf("| %d | [%s](#%s) | %+.6f | %d | %+.6f | %s |", c.indice, c.sezione, lowercase(c.sezione), c.iF5, c.h, c.iF5_finale, c.fallback ? "sì (media asta)" : "no"))
             end
         end
+        println(io, "\n## Righe scartate (WSE non crescente dentro la tabella)\n")
+        if ndentro == 0
+            println(io, "Nessuna riga scartata.")
+        else
+            println(io, "Scorrendo ogni tabella per scalino (riga minima in testa), la riga è scartata se il suo WSE non supera il massimo delle righe tenute prima. Lo scarto è fatto prima della zona di transizione.\n")
+            println(io, "| Sezione | Tabella | Scalino | WSE [m] | WSE max precedente [m] | Q [m³/s] | Fr |\n|---|---|--:|--:|--:|--:|--:|")
+            for n in nomi_ord, c in tutte[n].scartate
+                println(io, @sprintf("| [%s](#%s) | %s | %d | %.3f | %.3f | %.3f | %.3f |", n, lowercase(n), c.tabella, c.scalino, c.WSE, c.WSE_max, c.Q, c.Fr))
+            end
+        end
         println(io, "\n## Livello non crescente senza cambio di regime\n")
         if isempty(senza)
             println(io, "Nessun caso.")
@@ -526,17 +556,17 @@ function scrivi_report(path, caso, tutte, nomi_ord, avvisi, nQ0, allargate)
         ordine = vcat(filter(in(nomi_ord), SEZ_EVIDENZA), setdiff(nomi_ord, SEZ_EVIDENZA))
         println(io, join(["[$n](#$(lowercase(n)))" for n in ordine], " · "))
         println(io, "\n## Dettaglio per sezione\n")
-        println(io, "Per ogni sezione: scalino (0 = riga minima), WSE, Q (BASEMENT; ricostruita per la riga minima), Fr, regime e tabella di appartenenza. In **grassetto** le righe con WSE non crescente dentro la propria tabella.\n")
+        println(io, "Per ogni sezione: scalino (0 = riga minima), WSE, Q (BASEMENT; ricostruita per la riga minima), Fr, regime e tabella di appartenenza. In **grassetto** le righe scartate dalla propria tabella perché con WSE non crescente.\n")
         for n in ordine
             r = tutte[n]
             nd = get(dentro, n, Tuple{String,Int}[])
             println(io, "### $n\n")
-            println(io, "Lenta: $(nrow(r.lenta)) righe, veloce: $(nrow(r.veloce)) righe (minima inclusa in entrambe); iF5 = $(@sprintf("%.6f", r.iF5)); transizione: $(r.esito.stato); non crescenti nella tabella: $(length(nd)).\n")
+            println(io, "Lenta: $(nrow(r.lenta)) righe, veloce: $(nrow(r.veloce)) righe (minima inclusa in entrambe); iF5 = $(@sprintf("%.6f", r.iF5)); transizione: $(r.esito.stato); righe scartate: $(length(nd)).\n")
             println(io, "| Scalino | WSE [m] | Q [m³/s] | Fr | Regime | Nota |\n|--:|--:|--:|--:|---|---|")
             for row in eachrow(r.t)
                 bad = any(x -> x[2] == row.scalino && !row.minima, nd)
                 nota = row.minima ? "minima (in entrambe)" : ""
-                bad && (nota *= " non crescente in " * join([x[1] for x in nd if x[2] == row.scalino], "/"))
+                bad && (nota *= " scartata (non crescente) da " * join([x[1] for x in nd if x[2] == row.scalino], "/"))
                 (r.esito.stato == :aggiunto && row.scalino == r.esito.scalino && !row.minima) && (nota *= " punto aggiunto in fondo alla tabella $(r.esito.tab)")
                 f = bad ? "**" : ""
                 println(io, @sprintf("| %s%d%s | %s%.3f%s | %s%.3f%s | %s%.3f%s | %s | %s |", f, row.scalino, f, f, row.WSE, f, f, row.Q, f, f, row.Fr, f, row.regime, nota))
@@ -558,19 +588,23 @@ function righe_csv(num, tb)
     return d
 end
 
-# controlli interni sulle tabelle finali: Fr (escluse riga minima e punto aggiunto) e ogni scalino in una sola tabella
+# controlli interni sulle tabelle finali: Fr (escluse riga minima e punto aggiunto), ogni scalino in una sola tabella
+# o fra le scartate, WSE strettamente crescente in ogni tabella
 function verifica_interna(tutte, nomi_ord)
-    nL = nV = nscal = 0
+    nL = nV = nscal = ncresc = 0
     for n in nomi_ord
         r = tutte[n]
         L, V = r.lenta, r.veloce
         nL += count((L.Fr .> 1.0) .& .!L.minima .& .!L.aggiunta)
         nV += count((V.Fr .<= 1.0) .& .!V.minima .& .!V.aggiunta)
         sL = L.scalino[.!L.minima .& .!L.aggiunta]; sV = V.scalino[.!V.minima .& .!V.aggiunta]
-        isempty(intersect(sL, sV)) && sort(vcat(sL, sV)) == sort(r.t.scalino[.!r.t.minima]) || (nscal += 1)
+        sS = [c.scalino for c in r.scartate]
+        allunique(vcat(sL, sV, sS)) && sort(vcat(sL, sV, sS)) == sort(r.t.scalino[.!r.t.minima]) || (nscal += 1)
+        ncresc += count(tb -> !all(diff(tb.WSE) .> 0), (L, V))
     end
-    println("Verifica interna: Fr > 1 nelle lente $nL, Fr <= 1 nelle veloci $nV, sezioni con scalini non in una sola tabella $nscal")
-    return nL == 0 && nV == 0 && nscal == 0
+    println("Verifica interna: Fr > 1 nelle lente $nL, Fr <= 1 nelle veloci $nV, sezioni con scalini non in una sola tabella $nscal, " *
+            "tabelle con WSE non strettamente crescente $ncresc")
+    return nL == 0 && nV == 0 && nscal == 0 && ncresc == 0
 end
 
 #= SCELTA DEL FILE DELLA GEOMETRIA (output/nodestrings/nodestring_inclinate_<mesh>.jld2)
@@ -684,7 +718,7 @@ function main(caso, scelta_nodestring)
     err_max < 1e-10 || printstyled("ATTENZIONE: le due espressioni di γ_den non coincidono\n"; color = :red, bold = true)
 
     tipi = ["Reference elevation" => "Reference elevation diversa dalla quota minima",
-            "livello non crescente nella tabella" => "righe con livello non crescente dentro una tabella (tenute)",
+            "riga SCARTATA" => "righe con livello non crescente dentro una tabella (scartate)",
             "punto aggiunto" => "punti aggiunti nella zona di transizione",
             "stencil allargato" => "sezioni con stencil di iF5 allargato",
             "righe con Q = 0" => "sezioni con righe Q = 0 escluse",
