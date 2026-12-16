@@ -78,7 +78,7 @@ print(fileh5)
 
 section_pattern = re.compile(r'^[NVB]\d+$')
 
-nodestring_names_saved = []
+nodestring_names_saved = ['B16470_1', 'B16470_2', 'B16470_3']
 
 for input_file in fileh5:
     with h5py.File(input_file, 'r') as f:
