@@ -55,6 +55,54 @@ function read_csv(path, colonne)
     return d
 end
 
+#= SEZIONI DIVISE DA MURI (es. B16470 in Brenta_40_10h_borgo20, mesh 10_borgo20)
+    Se per una sezione di centerpoints.csv manca <prefisso><nome>.csv ma ci sono <prefisso><nome>_1.csv,
+    <nome>_2.csv, ... (una nodestring BASEMENT per ogni parte fra i muri; nella geometria le parti sono
+    già riunite in <nome> da nodestring_mapper.jl), le parti vengono riunite in automatico:
+    - portata: somma delle parti;
+    - livello e Reference elevation: quelli della parte centrale (la ((n+1)÷2)-esima, per B16470 la _2,
+      che contiene il fondo della sezione e porta quasi tutta la portata);
+    - area bagnata (serve solo a decidere se la riga è bagnata): somma delle parti, 0 dove la parte
+      centrale è asciutta (lì il livello non c'è); se capita con le altre parti bagnate si avvisa.
+    Restituisce i dati per sezione, il prefisso, le parti delle sezioni divise e gli avvisi.
+=#
+function leggi_sezioni(InputFolder, nomi)
+    colonne = [COL_WSE, COL_Q, COL_A, COL_ZREF]
+    files = readdir(InputFolder)
+    prefissi = Set(f[1:end-length(n)-4] for n in nomi for f in files if endswith(f, n * ".csv") && f != n * ".csv")
+    length(prefissi) == 1 || stop_with("ERRORE: prefissi dei file delle sezioni non univoci: $(collect(prefissi))")
+    prefisso = only(prefissi)
+    file(n) = joinpath(InputFolder, prefisso * n * ".csv")
+    dati, divise, avvisi = Dict{String,DataFrame}(), Dict{String,Vector{String}}(), String[]
+    for n in nomi
+        if isfile(file(n))
+            dati[n] = read_csv(file(n), colonne)
+            continue
+        end
+        parti = String[]
+        while isfile(file(n * "_$(length(parti) + 1)")); push!(parti, n * "_$(length(parti) + 1)"); end
+        length(parti) >= 2 || continue                       # né intera né divisa: errore più sotto
+        d = [read_csv(file(p), colonne) for p in parti]
+        all(nrow(x) == nrow(d[1]) for x in d) || stop_with("ERRORE: le parti $(join(parti, " ")) hanno numeri di righe diversi")
+        c = (length(parti) + 1) ÷ 2                          # parte centrale
+        A = sum(x[!, COL_A] for x in d)
+        secca = d[c][!, COL_A] .== 0
+        k = count(secca .& (A .> 0))
+        k > 0 && push!(avvisi, "$n: in $k righe la parte centrale $(parti[c]) è asciutta e le altre no: righe trattate come asciutte")
+        A[secca] .= 0.0
+        dati[n] = DataFrame(COL_WSE => d[c][!, COL_WSE], COL_Q => sum(x[!, COL_Q] for x in d),
+                            COL_A => A, COL_ZREF => d[c][!, COL_ZREF])
+        divise[n] = parti
+        push!(avvisi, "$n: sezione divisa da muri, riunite le parti $(join(parti, " ")) (Q = somma, livello di $(parti[c]))")
+    end
+    mancanti = [n for n in nomi if !haskey(dati, n)]
+    isempty(mancanti) || stop_with("ERRORE: mancano i file delle sezioni $(join(mancanti, " "))")
+    for (n, p) in sort(collect(divise))
+        println("Sezione divisa: $n = $(join(p, " + ")) (Q = somma delle parti, livello di $(p[(length(p) + 1) ÷ 2]))")
+    end
+    return dati, prefisso, divise, avvisi
+end
+
 #= GEOMETRIA CON ENGELUND
     Sezione = spezzata (s, z), s dalla sponda sinistra. Per il livello η, su ogni pannello (punti i,
     i+1) i tiranti agli estremi sono hL = η - z[i], hR = η - z[i+1]; se un estremo è asciutto il
@@ -347,21 +395,15 @@ function main(caso, scelta_nodestring)
     senza_arg = [n*l for n in cp.nome for l in ("_sx", "_dx") if !haskey(z_argine, n*l)]
     isempty(senza_arg) || stop_with("ERRORE: in bankpoints.csv mancano $(join(senza_arg, " "))")
 
-    # prefisso dei file delle sezioni: unico per tutte
-    files = readdir(InputFolder)
-    prefissi = Set(f[1:end-length(n)-4] for n in cp.nome for f in files if endswith(f, n * ".csv") && f != n * ".csv")
-    length(prefissi) == 1 || stop_with("ERRORE: prefissi dei file delle sezioni non univoci: $(collect(prefissi))")
-    prefisso = only(prefissi)
-    mancanti = [n for n in cp.nome if !isfile(joinpath(InputFolder, prefisso * n * ".csv"))]
-    isempty(mancanti) || stop_with("ERRORE: mancano i file delle sezioni $(join(mancanti, " "))")
-    dati = Dict(n => read_csv(joinpath(InputFolder, prefisso * n * ".csv"), [COL_WSE, COL_Q, COL_A, COL_ZREF]) for n in cp.nome)
+    # file delle sezioni (prefisso unico per tutte; sezioni divise da muri riunite, vedi leggi_sezioni)
+    dati, prefisso, divise, avvisi_lettura = leggi_sezioni(InputFolder, cp.nome)
     println("Input:  $InputFolder ($(nrow(cp)) sezioni, file $(prefisso)<nome>.csv)")
     println("Geometria: $NodestringFile")
     println("Output: $OutputFolder")
 
     # aste: lettera del nome, in ordine alfabetico; sezioni ordinate per s_m
     cp.asta = first.(cp.nome, 1)
-    tabella, geometria, topologia, avvisi = DataFrame[], DataFrame[], DataFrame[], String[]
+    tabella, geometria, topologia, avvisi = DataFrame[], DataFrame[], DataFrame[], copy(avvisi_lettura)
     scarti = Tuple{String,Vector{String}}[]
     tabelle_tutte = Dict{String,DataFrame}()
     n0 = 0

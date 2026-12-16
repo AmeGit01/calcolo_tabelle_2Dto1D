@@ -80,6 +80,54 @@ function read_csv(path, colonne)
     return d
 end
 
+#= SEZIONI DIVISE DA MURI (es. B16470 in Brenta_40_10h_borgo20, mesh 10_borgo20)
+    Se per una sezione di centerpoints.csv manca <prefisso><nome>.csv ma ci sono <prefisso><nome>_1.csv,
+    <nome>_2.csv, ... (una nodestring BASEMENT per ogni parte fra i muri; nella geometria le parti sono
+    già riunite in <nome> da nodestring_mapper.jl), le parti vengono riunite in automatico:
+    - portata: somma delle parti;
+    - livello e Reference elevation: quelli della parte centrale (la ((n+1)÷2)-esima, per B16470 la _2,
+      che contiene il fondo della sezione e porta quasi tutta la portata);
+    - area bagnata (serve solo a decidere se la riga è bagnata): somma delle parti, 0 dove la parte
+      centrale è asciutta (lì il livello non c'è); se capita con le altre parti bagnate si avvisa.
+    Restituisce i dati per sezione, il prefisso, le parti delle sezioni divise e gli avvisi.
+=#
+function leggi_sezioni(InputFolder, nomi)
+    colonne = [COL_WSE, COL_Q, COL_A, COL_ZREF]
+    files = readdir(InputFolder)
+    prefissi = Set(f[1:end-length(n)-4] for n in nomi for f in files if endswith(f, n * ".csv") && f != n * ".csv")
+    length(prefissi) == 1 || stop_with("ERRORE: prefissi dei file delle sezioni non univoci: $(collect(prefissi))")
+    prefisso = only(prefissi)
+    file(n) = joinpath(InputFolder, prefisso * n * ".csv")
+    dati, divise, avvisi = Dict{String,DataFrame}(), Dict{String,Vector{String}}(), String[]
+    for n in nomi
+        if isfile(file(n))
+            dati[n] = read_csv(file(n), colonne)
+            continue
+        end
+        parti = String[]
+        while isfile(file(n * "_$(length(parti) + 1)")); push!(parti, n * "_$(length(parti) + 1)"); end
+        length(parti) >= 2 || continue                       # né intera né divisa: errore più sotto
+        d = [read_csv(file(p), colonne) for p in parti]
+        all(nrow(x) == nrow(d[1]) for x in d) || stop_with("ERRORE: le parti $(join(parti, " ")) hanno numeri di righe diversi")
+        c = (length(parti) + 1) ÷ 2                          # parte centrale
+        A = sum(x[!, COL_A] for x in d)
+        secca = d[c][!, COL_A] .== 0
+        k = count(secca .& (A .> 0))
+        k > 0 && push!(avvisi, "$n: in $k righe la parte centrale $(parti[c]) è asciutta e le altre no: righe trattate come asciutte")
+        A[secca] .= 0.0
+        dati[n] = DataFrame(COL_WSE => d[c][!, COL_WSE], COL_Q => sum(x[!, COL_Q] for x in d),
+                            COL_A => A, COL_ZREF => d[c][!, COL_ZREF])
+        divise[n] = parti
+        push!(avvisi, "$n: sezione divisa da muri, riunite le parti $(join(parti, " ")) (Q = somma, livello di $(parti[c]))")
+    end
+    mancanti = [n for n in nomi if !haskey(dati, n)]
+    isempty(mancanti) || stop_with("ERRORE: mancano i file delle sezioni $(join(mancanti, " "))")
+    for (n, p) in sort(collect(divise))
+        println("Sezione divisa: $n = $(join(p, " + ")) (Q = somma delle parti, livello di $(p[(length(p) + 1) ÷ 2]))")
+    end
+    return dati, prefisso, divise, avvisi
+end
+
 #= GEOMETRIA CON ENGELUND
     Sezione = spezzata (s, z), s dalla sponda sinistra. Per il livello η, su ogni pannello (punti i,
     i+1) i tiranti agli estremi sono hL = η - z[i], hR = η - z[i+1]; se un estremo è asciutto il
@@ -126,9 +174,11 @@ end
     Controlli (arresto): un solo .h5; numero di passi = righe dei file delle sezioni; BottomEl delle celle = quote
     della spezzata (stessa mesh); portata della nodestring in RESULTS/NodeStrg/StateVar = Discharge dei file
     (stessa simulazione, passi allineati).
+    Sezioni divise da muri (divise: nome => parti, da leggi_sezioni): la portata del .h5 è la somma delle
+    nodestring delle parti e i punti della sommità dei muri (elemento 0) hanno u_n = 0.
     Restituisce Dict nome => matrice (scalini × punti della spezzata) di u_n e il percorso del file.
 =#
-function leggi_velocita(InputFolder, NodestringFile, I, nomi, dati)
+function leggi_velocita(InputFolder, NodestringFile, I, nomi, dati, divise)
     h5s = filter(f -> endswith(lowercase(f), ".h5"), readdir(InputFolder))
     isempty(h5s) && stop_with("ERRORE: con \"beta\" serve il file di risultati BASEMENT (.h5) in $InputFolder: non trovato")
     length(h5s) == 1 || stop_with("ERRORE: più file .h5 in $InputFolder ($(join(h5s, ", "))): ne serve uno solo")
@@ -148,16 +198,18 @@ function leggi_velocita(InputFolder, NodestringFile, I, nomi, dati)
         hmin = only(read(f["Parameters/MinWaterDepth"]))
         zb = vec(read(f["CellsAll/BottomEl"]))
         sn = String.(read(f["NodeStrg/StrNames"]))
-        col = Dict(n => findfirst(==(n), sn) for n in nomi)
-        senza = [n for n in nomi if col[n] === nothing]
+        # colonne delle nodestring nel .h5: per le sezioni divise da muri quelle delle parti (Q = somma)
+        col = Dict(n => [findfirst(==(p), sn) for p in get(divise, n, [n])] for n in nomi)
+        senza = [p for n in nomi for (p, c) in zip(get(divise, n, [n]), col[n]) if c === nothing]
         isempty(senza) || stop_with("ERRORE: nodestring assenti in $H5File: $(join(senza, " "))")
         for n in nomi
             j = idx[n]
-            el = I.elemento[j]
+            el = filter(>(0), I.elemento[j])          # elemento 0 = sommità di un muro (sezioni divise)
             maximum(el) <= length(zb) || stop_with("ERRORE: $n elementi oltre il numero di celle di $H5File: mesh diversa da $NodestringFile?")
-            err = maximum(abs.(zb[el] .- I.z[j]))
+            err = maximum(abs.(zb[el] .- I.z[j][I.elemento[j] .> 0]))
             err <= tol_zref || stop_with(@sprintf("ERRORE: %s quote delle celle di %s diverse dalla spezzata (fino a %.3f m): mesh diversa da %s?", n, H5File, err, NodestringFile))
-            for (t, e) in zip(I.tratto[j], el)
+            for (t, e) in zip(I.tratto[j], I.elemento[j])
+                e == 0 && continue
                 haskey(normale, (n, t)) && normale[(n, t)][3] == e || stop_with("ERRORE: $n tratto $t: elemento diverso fra $NodestringFile e $PiatteFile")
             end
         end
@@ -166,10 +218,12 @@ function leggi_velocita(InputFolder, NodestringFile, I, nomi, dati)
             S = read(f["RESULTS/NodeStrg/StateVar/" * p])
             for n in nomi
                 Qf = dati[n][k, COL_Q]
-                abs(S[2, col[n]] - Qf) <= 1e-6 * max(1.0, abs(Qf)) ||
-                    stop_with(@sprintf("ERRORE: %s scalino %d: portata %.4f in %s, %.4f nel file della sezione (simulazioni o passi diversi)", n, k, S[2, col[n]], H5File, Qf))
+                Qh = sum(S[2, c] for c in col[n])
+                abs(Qh - Qf) <= 1e-6 * max(1.0, abs(Qf)) ||
+                    stop_with(@sprintf("ERRORE: %s scalino %d: portata %.4f in %s, %.4f nel file della sezione (simulazioni o passi diversi)", n, k, Qh, H5File, Qf))
                 j = idx[n]
                 for (i, (t, e)) in enumerate(zip(I.tratto[j], I.elemento[j]))
+                    e == 0 && continue                     # sommità di un muro: u = 0
                     nx, ny, _ = normale[(n, t)]
                     h = A[1, e] - zb[e]
                     u[n][k, i] = h > hmin ? (A[2, e] * nx + A[3, e] * ny) / h : 0.0
@@ -776,20 +830,15 @@ function main(caso, scelta_nodestring, beta::Bool)
     senza_arg = [n*l for n in cp.nome for l in ("_sx", "_dx") if !haskey(z_argine, n*l)]
     isempty(senza_arg) || stop_with("ERRORE: in bankpoints.csv mancano $(join(senza_arg, " "))")
 
-    files = readdir(InputFolder)
-    prefissi = Set(f[1:end-length(n)-4] for n in cp.nome for f in files if endswith(f, n * ".csv") && f != n * ".csv")
-    length(prefissi) == 1 || stop_with("ERRORE: prefissi dei file delle sezioni non univoci: $(collect(prefissi))")
-    prefisso = only(prefissi)
-    mancanti = [n for n in cp.nome if !isfile(joinpath(InputFolder, prefisso * n * ".csv"))]
-    isempty(mancanti) || stop_with("ERRORE: mancano i file delle sezioni $(join(mancanti, " "))")
-    dati = Dict(n => read_csv(joinpath(InputFolder, prefisso * n * ".csv"), [COL_WSE, COL_Q, COL_A, COL_ZREF]) for n in cp.nome)
-    u, H5File = beta ? leggi_velocita(InputFolder, NodestringFile, I, cp.nome, dati) : (nothing, nothing)
+    # file delle sezioni (prefisso unico per tutte; sezioni divise da muri riunite, vedi leggi_sezioni)
+    dati, prefisso, divise, avvisi_lettura = leggi_sezioni(InputFolder, cp.nome)
+    u, H5File = beta ? leggi_velocita(InputFolder, NodestringFile, I, cp.nome, dati, divise) : (nothing, nothing)
     println("Input:  $InputFolder ($(nrow(cp)) sezioni, file $(prefisso)<nome>.csv)")
     println("Geometria: $NodestringFile")
     println("Output: $OutputFolder   (stencil_F5 = $stencil_F5, politica contropendenze: $politica_contropendenze)")
 
     cp.asta = first.(cp.nome, 1)
-    lenta, veloce, geometria, topologia, avvisi = DataFrame[], DataFrame[], DataFrame[], DataFrame[], String[]
+    lenta, veloce, geometria, topologia, avvisi = DataFrame[], DataFrame[], DataFrame[], DataFrame[], copy(avvisi_lettura)
     err_max = 0.0
     contro_tutte = NamedTuple[]
     asciutte_tutte = NamedTuple[]

@@ -40,7 +40,7 @@ la mesh da `input/mesh/` e scrivono in `output/nodestrings/`.
 | [nodestring_mapper.jl](src/nodestring_mapper.jl) | `input/mesh/*computational-mesh.2dm` | `output/nodestrings/nodestring_piatte_<mesh>.jld2`, `nodestring_inclinate_<mesh>.jld2` | geometria delle sezioni dalla mesh scelta come argomento, per gli script `_EN` |
 | [main_engelund.jl](src/main_engelund.jl) | `input/<caso>`, `output/nodestrings/nodestring_inclinate_<mesh>.jld2` (2° argomento) | `output/<caso>_EN/`: `tabella_sezioni.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv`, `avvisi.txt`, `report.md`, `grafici/` | tabelle delle sezioni con Engelund, sulla geometria inclinata; γ_den = Ks²·RH^(4/3)/g con Ks costante (30) |
 | [main_engelund_Fr.jl](src/main_engelund_Fr.jl) | `input/<caso>` (con `beta` come 3° argomento anche il suo `.h5`), `output/nodestrings/nodestring_inclinate_<mesh>.jld2` (2° argomento) | `output/<caso>_EN_Fr/` (`_EN_Fr_beta/` con `beta`): `tabella_sezioni_lenta.csv`, `tabella_sezioni_veloce.csv`, `localslope_xcoord.csv`, `topologia_sezioni.csv`, `avvisi.txt`, `report.md`, `grafici/` (più `contropendenze.md` e `righe_asciutte.md` se si ferma) | come `main_engelund.jl`, ma due tabelle per sezione (corrente lenta Fr ≤ 1 / veloce Fr > 1) e pendenza del fondo iF5 su 5 sezioni |
-| [test_mapper.jl](src/test_mapper.jl) | `output/nodestrings/*_<mesh>.jld2` | `output/nodestrings/test_mapper_<mesh>.svg` | controllo visivo di 10 sezioni a caso della geometria |
+| [test_mapper.jl](src/test_mapper.jl) | `output/nodestrings/*_<mesh>.jld2` | `output/nodestrings/test_mapper_<mesh>.svg` | controllo visivo di 10 sezioni a caso della geometria, più le sezioni divise da muri |
 
 I primi due lavorano sui risultati 2D, gli altri due **solo sugli output già salvati**, quindi si
 possono rilanciare in ogni momento senza rifare il calcolo. Comandi pronti da copiare, dalla
@@ -945,6 +945,7 @@ cartelle dei singoli casi. Lo script va rilanciato solo se cambia la mesh.
 julia --project=. src/nodestring_mapper.jl                                  # solo se in input/mesh/ c'è una sola mesh
 julia --project=. src/nodestring_mapper.jl 10_computational-mesh.2dm        # -> *_10.jld2
 julia --project=. src/nodestring_mapper.jl 10_20h_computational-mesh.2dm    # -> *_10_20h.jld2
+julia --project=. src/nodestring_mapper.jl 10_borgo20_computational-mesh.2dm # -> *_10_borgo20.jld2 (quote sui nodi)
 ```
 
 L'argomento è il nome di un file di `input/mesh/` (un percorso viene ridotto al nome). I file di
@@ -963,10 +964,16 @@ compilazione di Julia.
 
 Mesh di calcolo BASEMENT in formato SMS 2dm:
 
-- `ND id x y z`: nodi numerati in ordine. Le quote dei nodi sono nulle e non vengono usate.
-- `E3T id n1 n2 n3 materiale quota`: triangoli numerati in ordine (`NUM_MATERIALS_PER_ELEM 2`: il
-  primo valore è l'indice del materiale, il secondo la **quota del fondo dell'elemento**).
-  Elementi quadrangolari (`E4Q`) non sono ammessi.
+- `ND id x y z`: nodi numerati in ordine.
+- `E3T id n1 n2 n3 materiale [quota]`: triangoli numerati in ordine. Elementi quadrangolari
+  (`E4Q`) non sono ammessi. La **quota del fondo dell'elemento** si ricava in uno di due modi
+  (`quota_elementi` nel meta dei `.jld2` dice quale):
+  - mesh con quota sugli elementi (`NUM_MATERIALS_PER_ELEM 2`, es. `10_computational-mesh.2dm`):
+    dopo il materiale c'è la quota dell'elemento; le quote dei nodi sono nulle e non vengono usate;
+  - mesh con quota sui nodi (`NUM_MATERIALS_PER_ELEM 1`, es. `10_borgo20_computational-mesh.2dm`):
+    `E3T` ha solo il materiale e la quota dell'elemento è la **media delle quote dei tre nodi**. È
+    quello che fa BASEMENT: in `scalini_40_borgo20_results.h5` `CellsAll/BottomEl` coincide
+    esattamente con questa media.
 - `NS n1 n2 … -nk nome`: nodestring, anche su più righe; l'ultimo nodo ha il segno meno ed è
   seguito dal nome.
 
@@ -1006,6 +1013,29 @@ lunghezza media e numero medio di tratti.
   nodestring, e sono quelli usati negli script `_EN`. I triangoli di valle sono salvati comunque.
 - **Normale** `(nx, ny)`: unitaria, perpendicolare al tratto, rivolta verso valle.
 - **Quota** `z`: quella dell'elemento, costante su tutto il triangolo.
+
+### Sezioni divise da muri (es. `B16470` nella mesh `10_borgo20`)
+
+Una sezione può essere spezzata in più nodestring `<nome>_1`, `<nome>_2`, … numerate da sinistra a
+destra (in `10_borgo20`: `B16470_1`, `_2`, `_3`, separate da due pile larghe 2 m che la mesh lascia
+fuori). Lo script le riconosce dal nome e le **riunisce in una sola sezione `<nome>`**, usata come
+tutte le altre (in `centerpoints.csv` c'è infatti solo `B16470`), come se fra una parte e la
+successiva ci fosse un **muro spesso `MURO_SPESSORE` = 2 m**:
+
+- in `nodestring_piatte` i nodi delle parti sono in fila e `s` salta di 2 m fra la fine di una
+  parte e l'inizio della successiva; non c'è nessun tratto a cavallo del muro e i tratti sono
+  numerati di seguito. La colonna `parti` dà il numero di nodi di ogni parte (`[n]` per le sezioni
+  normali);
+- in `nodestring_inclinate` il fondo dell'elemento accanto al muro prosegue in piano fino alla
+  faccia del muro; il muro è una coppia di tratti verticali con la sommità a **`MURO_SOPRA` = 1 m
+  sopra il punto più alto della sezione**. I punti della sommità hanno `tratto = 0` ed
+  `elemento = 0`.
+
+Con `engelund()` i tratti verticali non danno area né larghezza, solo perimetro bagnato (le facce
+dei muri): su `B16470` Ω, W e p della sezione unita coincidono con la somma delle tre parti più le
+facce bagnate dei muri, finché il livello resta sotto la sommità (382,95 m). Lo script avvisa se la
+distanza reale fra due parti differisce da 2 m di più di 0,5 m (in `B16470` è 1,99 e 2,00 m) e si
+ferma se `<nome>` esiste anche intera o se le parti non sono numerate 1, 2, …
 
 ### `nodestring_piatte_<mesh>.jld2`
 
@@ -1111,7 +1141,8 @@ Colonne di `sezioni`:
 ## Controllo della geometria (`test_mapper.jl`)
 
 Controllo visivo dei due file JLD2: sceglie **10 sezioni a caso**, diverse a ogni lancio (i nomi
-sono stampati a terminale), e le disegna leggendo **solo** `nodestring_piatte_<mesh>.jld2` e
+sono stampati a terminale), più **sempre tutte le sezioni divise da muri** (es. `B16470` in
+`10_borgo20`, con i muri in grigio in tutti e tre i riquadri), e le disegna leggendo **solo** `nodestring_piatte_<mesh>.jld2` e
 `nodestring_inclinate_<mesh>.jld2` della mesh scelta. Se i due file non contengono le stesse sezioni si ferma.
 
 ```bash
@@ -1207,6 +1238,31 @@ un'altra mesh sovrascrive il primo.
     penultima).
 11. **Scrittura** dei file e dei grafici.
 
+### Sezioni divise da muri (es. `B16470` in `Brenta_40_10h_borgo20`)
+
+Se per una sezione di `centerpoints.csv` non c'è `<prefisso><nome>.csv` ma ci sono
+`<prefisso><nome>_1.csv`, `_2.csv`, … (una nodestring BASEMENT per ogni parte fra i muri), lo script
+le riunisce **in automatico** (funzione `leggi_sezioni`, uguale in `main_engelund_Fr.jl`):
+
+- **portata** = somma delle parti;
+- **livello** e `Reference elevation` = quelli della **parte centrale** (la ((n+1)÷2)-esima: per
+  `B16470` la `_2`, che contiene il fondo e porta quasi tutta la portata, 121 m³/s su 141 all'ultimo
+  scalino);
+- area bagnata (serve solo a decidere se la riga è bagnata) = somma delle parti, 0 dove la parte
+  centrale è asciutta.
+
+La geometria è quella della sezione unita con i muri, costruita da `nodestring_mapper.jl` (vedi
+[Sezioni divise da muri](#sezioni-divise-da-muri-es-b16470-nella-mesh-10_borgo20)). La riunione è
+stampata a terminale e scritta in testa ad `avvisi.txt`. Con `beta` (`main_engelund_Fr.jl`) la
+portata di controllo del `.h5` è la somma delle nodestring delle parti e i punti della sommità dei
+muri hanno u_n = 0. In `Brenta_40_10h_borgo20` il livello della parte centrale arriva al massimo a
+382,57 m, sotto la sommità dei muri (382,95 m).
+
+```bash
+julia --project=. src/main_engelund.jl    Brenta_40_10h_borgo20 10_borgo20
+julia --project=. src/main_engelund_Fr.jl Brenta_40_10h_borgo20 10_borgo20 [beta]
+```
+
 ### Grafici
 
 Un file `grafici/<nome>.svg` per sezione: la sezione inclinata con i livelli
@@ -1255,6 +1311,8 @@ julia --project=. src/main_engelund_Fr.jl Brenta_completo_40_20h 10_20h beta  # 
 ```
 
 Il terzo argomento è facoltativo: vuoto (o `""`) dà β = 1 come prima; `beta` calcola β (punto 10).
+Le sezioni divise da muri (es. `B16470`) sono riunite come in `main_engelund.jl` (vedi
+[Sezioni divise da muri](#sezioni-divise-da-muri-es-b16470-in-brenta_40_10h_borgo20)), anche con `beta`.
 
 **Differenze rispetto a `main_engelund.jl`**
 

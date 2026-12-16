@@ -1,6 +1,7 @@
 #= TEST_MAPPER
     Controllo visivo della topologia prodotta da nodestring_mapper.jl. Sceglie 10 sezioni a caso
-    (diverse a ogni lancio) e le disegna leggendo SOLO output/nodestrings/nodestring_piatte_<mesh>.jld2 e
+    (diverse a ogni lancio), più sempre tutte le sezioni divise da muri (es. B16470 nella mesh
+    10_borgo20, muri in grigio), e le disegna leggendo SOLO output/nodestrings/nodestring_piatte_<mesh>.jld2 e
     output/nodestrings/nodestring_inclinate_<mesh>.jld2. Per ogni sezione tre riquadri:
     - pianta: triangoli di monte (pieni, colore = quota) e di valle (contorno), nodestring, nodi,
       primo nodo (sponda sinistra, cerchio) e freccia verso valle (normale media dei tratti);
@@ -41,7 +42,10 @@ function main(scelta)
     mesh = d["meta"]["mesh"]
     I.nome == S.nome || (println(stderr, "ERRORE: i due file non hanno le stesse sezioni, rilanciare nodestring_mapper.jl"); exit(1))
 
-    scelte = sort(randperm(length(S.nome))[1:min(N_SEZIONI, length(S.nome))])
+    # sezioni divise da muri (colonna "parti", assente nei file vecchi): sempre incluse
+    divise = hasproperty(S, :parti) ? findall(p -> length(p) > 1, S.parti) : Int[]
+    altre = setdiff(randperm(length(S.nome)), divise)
+    scelte = sort([divise; altre[1:min(N_SEZIONI, length(altre))]])
     println("Sezioni: ", join(S.nome[scelte], " "))
 
     cmap = cgrad(:viridis)
@@ -69,7 +73,15 @@ function main(scelta)
         for i in monte
             plot!(p1, tri(i)...; seriestype = :shape, fillcolor = col(T.z[i]), linecolor = :black, lw = 0.4)
         end
-        plot!(p1, S.x[j] .- x0, S.y[j] .- y0; color = :red, lw = 2)
+        # nodestring, una linea per parte (fra due parti c'è un muro, non un tratto)
+        fine = hasproperty(S, :parti) ? cumsum(S.parti[j]) : [length(S.x[j])]
+        for (a, b) in zip([1; fine[1:end-1] .+ 1], fine)
+            plot!(p1, S.x[j][a:b] .- x0, S.y[j][a:b] .- y0; color = :red, lw = 2)
+        end
+        # muri fra le parti: dal nodo finale di una parte al primo della successiva
+        for b in fine[1:end-1]
+            plot!(p1, S.x[j][b:b+1] .- x0, S.y[j][b:b+1] .- y0; color = :gray30, lw = 4)
+        end
         scatter!(p1, S.x[j] .- x0, S.y[j] .- y0; color = :red, ms = 2, msw = 0)
         scatter!(p1, [0.0], [0.0]; color = :white, markerstrokecolor = :red, ms = 5, msw = 1.5)
         # freccia verso valle dal punto medio della sezione, lunga 1/4 della sezione
@@ -94,14 +106,22 @@ function main(scelta)
         plot!(p2, gradini(valle)...; color = :gray50, ls = :dash, lw = 1)
         plot!(p2, gradini(monte)...; color = :black, lw = 1.5)
         vline!(p2, S.s[j]; color = :red, alpha = 0.25, lw = 0.5)
+        for b in fine[1:end-1]                       # muri: fascia grigia fra le parti
+            vspan!(p2, [S.s[j][b], S.s[j][b+1]]; color = :gray40, alpha = 0.5)
+        end
 
         # --- sezione inclinata
-        p3 = plot(; legend = false, title = @sprintf("%s inclinata  (%d punti)", S.nome[j], length(I.s[j])),
+        p3 = plot(; legend = false, title = @sprintf("%s inclinata  (%d punti%s)", S.nome[j], length(I.s[j]),
+                  length(fine) > 1 ? ", $(length(fine) - 1) muri" : ""),
                   titlefontsize = 9, tickfontsize = 6, xlabel = "s dalla sponda sinistra [m]",
                   ylabel = "z [m]", guidefontsize = 7, xlims = (0, S.lunghezza[j]))
         plot!(p3, gradini(monte)...; color = :gray70, lw = 1)
+        for b in fine[1:end-1]
+            vspan!(p3, [S.s[j][b], S.s[j][b+1]]; color = :gray40, alpha = 0.5)
+        end
         plot!(p3, I.s[j], I.z[j]; color = :blue, lw = 1.5)
-        scatter!(p3, I.s[j], I.z[j]; color = :blue, ms = 3, msw = 0)
+        reali = I.elemento[j] .!= 0                  # i punti della sommità dei muri hanno elemento 0
+        scatter!(p3, I.s[j][reali], I.z[j][reali]; color = :blue, ms = 3, msw = 0)
         f = findall(==(I.i_fondo[j]), I.tratto[j])
         scatter!(p3, I.s[j][f], I.z[j][f]; color = :orange, ms = 4, msw = 0)
 
@@ -110,7 +130,7 @@ function main(scelta)
 
     legenda = "pianta: triangoli di monte pieni (colore = quota), di valle grigi; nodestring rossa,\n" *
               "cerchio = primo nodo (sponda sx), freccia = verso valle.  profilo: monte nero, valle tratteggiato.\n" *
-              "inclinata: spezzata blu fra i centri dei tratti, punti arancioni a 1/4 e 3/4 del tratto più basso"
+              "inclinata: spezzata blu fra i centri dei tratti, punti arancioni a 1/4 e 3/4 del tratto più basso; muri in grigio"
     fig = plot(pannelli...; layout = (length(scelte), 3), size = (1600, 330 * length(scelte) + 75),
                plot_title = "test_mapper - $mesh\n$legenda", plot_titlefontsize = 9,
                plot_titlevspan = 75 / (330 * length(scelte) + 75),
