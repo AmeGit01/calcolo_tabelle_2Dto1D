@@ -4,3 +4,4 @@ BM_results/inputs/scalini_20_results.h5 filter=lfs diff=lfs merge=lfs -text
 BM_results/inputs/scalini_40_results.h5 filter=lfs diff=lfs merge=lfs -text
 BM_results/inputs/scalini_40_20h_results.h5 filter=lfs diff=lfs merge=lfs -text
 input/Brenta_completo_40_20h/scalini_40_20h_results.h5 filter=lfs diff=lfs merge=lfs -text
+BM_results/inputs/scalini_40_borgo20_results.h5 filter=lfs diff=lfs merge=lfs -text
